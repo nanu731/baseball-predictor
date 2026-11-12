@@ -34,6 +34,8 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   await page.locator('#evidence-track').selectOption('preseason');
   try{
    assert.match(await page.locator('.method-copy').innerText(),/three logistic regularization/);
+   assert.match(await page.locator('#experimental-research').innerText(),/not a new untouched test/);
+   assert.match(await page.locator('#experimental-research').innerText(),/includes zero/);
    assert.match(await page.locator('#model-results').innerText(),/Post-evaluation descriptive diagnostics/);
    assert.match(await page.locator('#model-results').innerText(),/independent-binomial approximation/);
    const data=await (await context.request.get(base+'/api/model.json')).json();

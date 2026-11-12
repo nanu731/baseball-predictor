@@ -52,6 +52,15 @@ export function validateEvidence(data){
     }
   }
   if(data.forecast_archive)validateForecastArchive(data.forecast_archive,data);
+  if(data.experimental_research){
+    const r=data.experimental_research;
+    requireValue(r.status==='experimental_shadow_initialization_only'&&r.promotion==='none'&&r.evaluation_scope==='reused_development_data_not_untouched_test','research scope');
+    requireValue(r.initialization?.observed_games===0&&r.initialization.processed_through_date===null&&r.initialization.live_state_verified===false,'research initialization');
+    validateModel(r.model);
+    const x=r.exploratory_2025,ci=x?.paired_14day_log_loss_difference_95;
+    requireValue(x?.model?.n===2426&&probability(x.model.accuracy)&&finite(x.model.log_loss)&&probability(x.model.brier),'exploratory scores');
+    requireValue(Array.isArray(ci)&&ci.length===2&&ci.every(finite)&&ci[0]<=ci[1]&&Number.isSafeInteger(x.n_blocks),'exploratory interval');
+  }
   if(data.publication_receipts){
     requireValue(Array.isArray(data.publication_receipts),'publication receipts');
     for(const row of data.publication_receipts){

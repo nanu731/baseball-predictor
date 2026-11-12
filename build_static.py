@@ -106,7 +106,7 @@ def public_receipts():
         return []
     allowed_paths = {'/' + name for name in ('index.html', 'styles.css', '404.html', 'app.mjs',
                      'static_schedule.mjs', 'public_contract.mjs', 'api/model.json', 'api/forecasts.json',
-                     'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json')}
+                     'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json', 'api/reset-research.json')}
     result = []
     for line in path.read_text().splitlines():
         row = json.loads(line)
@@ -118,6 +118,29 @@ def public_receipts():
         public['public_assets_sha256'] = {key: value for key, value in row['public_assets_sha256'].items() if key in allowed_paths}
         result.append(public)
     return result
+
+
+def public_research():
+    artifact = json.loads((ROOT / 'reset_artifact.json').read_text())
+    report = json.loads((ROOT / 'reset_exploratory_2025.json').read_text())
+    state = artifact['initial_state']
+    if (artifact['status'] != 'experimental_shadow_initialization_only' or artifact['promotion'] != 'none'
+            or state['processed_through_date'] is not None or any(team['games'] for team in state['teams'].values())
+            or report['status'] != 'already_used_2025_development_not_untouched_test'):
+        raise ValueError('Experimental research changed scope; review before publication')
+    year = report['years']['2025']
+    comparison = year['comparisons']['vs_preseason']['blocks']['14']
+    return {
+        'status': artifact['status'], 'promotion': artifact['promotion'],
+        'evaluation_scope': 'reused_development_data_not_untouched_test', 'development_seasons': [2023, 2024, 2025],
+        'model_version': artifact['model_version'], 'model': public_model(artifact['model']),
+        'initialization': {'processed_through_date': None, 'observed_games': 0, 'live_state_verified': False},
+        'exploratory_2025': {'model': score(year['metrics']['reset']), 'preseason_comparator': score(year['metrics']['preseason']),
+                             'paired_14day_log_loss_difference_95': comparison['intervals_95']['log_loss_difference_vs_baseline'],
+                             'n_blocks': comparison['n_blocks']},
+        'source_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+                          for name in ('reset_artifact.json', 'reset_exploratory_2025.json')},
+    }
 
 
 def build(output):
@@ -159,6 +182,7 @@ def build(output):
         'preseason_artifact_sha256': hashlib.sha256((ROOT / 'preseason_artifact.json').read_bytes()).hexdigest(),
         'forecast_archive': public_forecasts(),
         'publication_receipts': public_receipts(),
+        'experimental_research': public_research(),
     }
     assert evidence['preseason_artifact']['input_season'] == 2026
     assert evidence['preseason_artifact']['target_season'] == 2027
@@ -168,6 +192,7 @@ def build(output):
     write('model.json', evidence)
     write('forecasts.json', evidence['forecast_archive'])
     write('publications.json', evidence['publication_receipts'])
+    write('reset-research.json', evidence['experimental_research'])
     replay_keys = ('game_id', 'season', 'official_date', 'home_team_id', 'away_team_id', 'home_score',
                    'away_score', 'home_win', 'home_win_probability', 'baseline_home_probability',
                    'elo_difference', 'season_win_pct_difference', 'season_run_diff_difference',
