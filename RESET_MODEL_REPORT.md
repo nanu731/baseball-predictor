@@ -282,7 +282,35 @@ The model state scorer alone does not certify these issuance conditions.
 Run `test_reset.py` for independently executable synthetic
 coverage, late-observation, empty-day, reschedule and score-gate examples.
 
-Remaining integration milestone: Data/App must connect verified complete-day
-witnesses to this interface and archive actual T1 issuance receipts and separate
-settlements. The current fixed-preseason ledger does not demonstrate that
-integration; no deployed T1 shadow capture is asserted in this report.
+## Guarded capture integration verified after the model handoff
+
+Data commit `ee3cade` adds runnable `capture_shadow.py`. It rebuilds date witnesses
+from archived source bytes, checks hashes and exact schedule/result coverage,
+requires every calendar date from January1, and uses the operational model
+interfaces above. It verifies the committed artifact/runtime and initialization.
+The manual issue path enforces a non-future target-date horizon, verified pregame
+status, known start and the start-minus60-minute deadline. Eligible T1 records
+embed an immutable P0 reference issued at the same recorded time. Outcomes append
+separately through the shared archive; original P0 forecasts are not rewritten.
+
+Model Lab inspected that code and independently ran15 capture/runtime checks,
+all passing. These include synthetic issuance, a reschedule retaining identity,
+final settlement, missing-date/result rejection, source-tamper rejection,
+future-observation rejection, repeated suspended exclusions and missed deadlines.
+Synthetic sources/clocks exist only in temporary test directories and are not
+prospective forecasting evidence. Data reports38 combined collection/archive/
+runtime checks; Model Lab's independently rerun subset is the15 stated here.
+
+The recorded real attempt for2027-04-01 on2026-11-12 returned `not_ready` because
+the target is beyond today's issuance horizon and lacks a verified prior-day
+prefix. Model Lab inspected `t1_capture_status.json` and the zero-byte real
+`t1_forecast_ledger.jsonl`: **zero real T1 forecasts**, processed date null and
+publication verification false. No model or original result was changed by
+this integration, and no2027 result request was made by that rejected attempt.
+
+The remaining milestone is operating this guarded path on actual eligible dates,
+retaining timely issuance/publication receipts and collecting future outcomes
+under the frozen prospective plan. Manual executable integration is now present;
+unattended operation, actual2027 feed coverage, public T1 publication and superior
+prospective performance remain unverified. A public research summary is not a
+claim that this runtime is already issuing forecasts.
