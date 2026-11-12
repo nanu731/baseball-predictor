@@ -48,3 +48,9 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Local model training environment and downloaded datasets
+.venv/
+__pycache__/
+data/
+.DS_Store
