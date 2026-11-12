@@ -240,3 +240,41 @@ enable review, not automatically replace the deployed model or guarantee95/100.
 Pitching, lineup/roster/injury adjustments and full2020-history removal were
 not attempted. The only new fitted candidate was T1. Prospective2027 performance,
 real-time coverage and publication timing are still unmeasured.
+
+## Independently testable runtime interface
+
+`train_reset.initialize_state(season, totals)` builds a zero-game template from
+validated previous-full-season summaries. `advance_verified_date(state, batch,
+cutoff_utc)` returns a new state or raises `ValueError`; it never mutates the
+input on failure. `score_state(state, model, home, away, official_date)` returns
+one clipped home probability only when prior-date coverage is current. It raises
+on unavailable state; callers must explicitly label any separate P0 fallback.
+The lower-level `apply_date` helper is for verified historical reconstruction
+and must not bypass the operational witness gate.
+
+Required batch fields:
+
+- `official_date`: source calendar label `YYYY-MM-DD`, not converted from UTC.
+- `observed_at`, `cutoff_utc`: actual timezone-aware UTC timestamps; each completed
+  outcome also has `observed_at`, no later than batch observation or cutoff.
+- `source_sha256`: hash of Data's archived complete-day source response.
+- `source_total_games`, `expected_game_ids`: explicit count and unique string IDs.
+- `completed_games`: game ID, season, source official date, canonical Retrosheet
+  home/away team IDs, nonnegative integer scores, consistent home_win, observed_at.
+- `excluded_games`: game ID and reason, one of cancelled, postponed, suspended,
+  forfeit, tie or upheld_protest. A postponed identity may later complete once;
+  the other excluded identities and already-completed games cannot be applied.
+- `unknown_ids`: must be empty; `batch_complete`: must be true.
+
+Expected IDs must exactly match the disjoint completed/excluded union. An empty
+calendar day needs explicit zero, empty IDs and a valid coverage witness; absence
+of rows is not evidence. Dates advance one day at a time beginning January1.
+Data must verify the underlying snapshot/status/completeness, not merely populate
+these fields. The model validates witness consistency and timing, not network
+source authenticity. Run `test_reset.py` for independently executable synthetic
+coverage, late-observation, empty-day, reschedule and score-gate examples.
+
+Remaining integration milestone: Data/App must connect verified complete-day
+witnesses to this interface and archive actual T1 issuance receipts and separate
+settlements. The current fixed-preseason ledger does not demonstrate that
+integration; no deployed T1 shadow capture is asserted in this report.
