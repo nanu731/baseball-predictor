@@ -7,6 +7,7 @@ Read PROJECT_BRIEF.md for the user's objective, work ownership and delivery gate
 - Execute authorized tasks directly and commit completed steps with specific messages.
 - Explain non-obvious technical choices briefly. Ask before moving, renaming or reorganizing existing files, adding dependencies, or deleting work.
 - Approved training dependencies: scikit-learn, pandas and their required numerical packages. Other dependency additions still require approval.
+- The user additionally approved pinned free Wrangler for a private GitHub Actions forecast/publication workflow. Keep the existing $0 spending cap; no paid fallback.
 - Never invent results, review scores, data, source claims or user content. Use explicit unavailable states or TODO markers.
 - Use primary-source research via the requested Matt Pocock and ECC workflows; consequential modeling or architecture decisions use LLM Council. Keep routine work proportionate.
 - UI work uses Taste, Impeccable, Apple Design, UI UX Pro Max and Laws of UX. Prefer accessible, readable interfaces with honest data freshness and model limitations.
