@@ -1,0 +1,1342 @@
+{
+  "selected": {
+    "name": "preseason_logistic_C0.01",
+    "family": "logistic",
+    "columns": [
+      "prior_win_pct_difference",
+      "prior_run_diff_difference"
+    ],
+    "C": 0.01
+  },
+  "validation_candidates": [
+    {
+      "spec": {
+        "name": "preseason_logistic_C0.01",
+        "family": "logistic",
+        "columns": [
+          "prior_win_pct_difference",
+          "prior_run_diff_difference"
+        ],
+        "C": 0.01
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5517525773195876,
+        "log_loss": 0.6852561797547907,
+        "brier": 0.2460779101709183,
+        "roc_auc": 0.5705064229249013,
+        "confusion_matrix": [
+          [
+            926,
+            1394
+          ],
+          [
+            780,
+            1750
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 175,
+            "mean_probability": 0.3767383708573542,
+            "observed_home_win_rate": 0.4114285714285714
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1531,
+            "mean_probability": 0.4631527236160231,
+            "observed_home_win_rate": 0.46244284781188766
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2230,
+            "mean_probability": 0.552308726817734,
+            "observed_home_win_rate": 0.526457399103139
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 880,
+            "mean_probability": 0.6337063093190709,
+            "observed_home_win_rate": 0.6272727272727273
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 34,
+            "mean_probability": 0.7138063877869364,
+            "observed_home_win_rate": 0.7058823529411765
+          }
+        ],
+        "ece": 0.014584955700036985
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5565181518151815,
+          "log_loss": 0.6852741237914369,
+          "brier": 0.24607198122836252,
+          "roc_auc": 0.5714620389567874,
+          "confusion_matrix": [
+            [
+              473,
+              687
+            ],
+            [
+              388,
+              876
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 105,
+              "mean_probability": 0.37774116608286207,
+              "observed_home_win_rate": 0.4
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 756,
+              "mean_probability": 0.4619526071259983,
+              "observed_home_win_rate": 0.4576719576719577
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1074,
+              "mean_probability": 0.5533849805019795,
+              "observed_home_win_rate": 0.537243947858473
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 461,
+              "mean_probability": 0.6345561435325321,
+              "observed_home_win_rate": 0.6052060737527115
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 28,
+              "mean_probability": 0.713141974173605,
+              "observed_home_win_rate": 0.7142857142857143
+            }
+          ],
+          "ece": 0.015045884694437517
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5469909315746084,
+          "log_loss": 0.6852382505112498,
+          "brier": 0.24608383422564012,
+          "roc_auc": 0.5693209674783462,
+          "confusion_matrix": [
+            [
+              453,
+              707
+            ],
+            [
+              392,
+              874
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 70,
+              "mean_probability": 0.37523417801909237,
+              "observed_home_win_rate": 0.42857142857142855
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 775,
+              "mean_probability": 0.46432341789532483,
+              "observed_home_win_rate": 0.4670967741935484
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1156,
+              "mean_probability": 0.5513088163879073,
+              "observed_home_win_rate": 0.5164359861591695
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 419,
+              "mean_probability": 0.6327712888598688,
+              "observed_home_win_rate": 0.6515513126491647
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 6,
+              "mean_probability": 0.7169069846491499,
+              "observed_home_win_rate": 0.6666666666666666
+            }
+          ],
+          "ece": 0.022409819575357596
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "preseason_logistic_C0.1",
+        "family": "logistic",
+        "columns": [
+          "prior_win_pct_difference",
+          "prior_run_diff_difference"
+        ],
+        "C": 0.1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5517525773195876,
+        "log_loss": 0.6852565184174766,
+        "brier": 0.24607690405272745,
+        "roc_auc": 0.5708710985416383,
+        "confusion_matrix": [
+          [
+            940,
+            1380
+          ],
+          [
+            794,
+            1736
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 181,
+            "mean_probability": 0.37484693752491316,
+            "observed_home_win_rate": 0.4198895027624309
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1553,
+            "mean_probability": 0.4628131157877755,
+            "observed_home_win_rate": 0.4623309723116549
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2161,
+            "mean_probability": 0.5524013703130971,
+            "observed_home_win_rate": 0.5242943081906525
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 915,
+            "mean_probability": 0.6334085588545736,
+            "observed_home_win_rate": 0.6295081967213115
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 40,
+            "mean_probability": 0.7148647891921198,
+            "observed_home_win_rate": 0.675
+          }
+        ],
+        "ece": 0.015423558204665665
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5552805280528053,
+          "log_loss": 0.6852485364841633,
+          "brier": 0.24605697904886487,
+          "roc_auc": 0.5719281972937582,
+          "confusion_matrix": [
+            [
+              476,
+              684
+            ],
+            [
+              394,
+              870
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 105,
+              "mean_probability": 0.37526823385624075,
+              "observed_home_win_rate": 0.4
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 765,
+              "mean_probability": 0.46152926723722115,
+              "observed_home_win_rate": 0.46013071895424834
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1042,
+              "mean_probability": 0.5530338961194238,
+              "observed_home_win_rate": 0.5335892514395394
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 484,
+              "mean_probability": 0.6341695115573948,
+              "observed_home_win_rate": 0.6074380165289256
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 28,
+              "mean_probability": 0.7162936431831527,
+              "observed_home_win_rate": 0.7142857142857143
+            }
+          ],
+          "ece": 0.015231976171994966
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5482275350370981,
+          "log_loss": 0.6852644937704656,
+          "brier": 0.24609681263037086,
+          "roc_auc": 0.5692412975976466,
+          "confusion_matrix": [
+            [
+              464,
+              696
+            ],
+            [
+              400,
+              866
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 76,
+              "mean_probability": 0.37426488338294744,
+              "observed_home_win_rate": 0.4473684210526316
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 788,
+              "mean_probability": 0.46405949160144816,
+              "observed_home_win_rate": 0.46446700507614214
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1119,
+              "mean_probability": 0.5518123695175722,
+              "observed_home_win_rate": 0.515638963360143
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 431,
+              "mean_probability": 0.6325540319214752,
+              "observed_home_win_rate": 0.654292343387471
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 12,
+              "mean_probability": 0.7115307965463765,
+              "observed_home_win_rate": 0.5833333333333334
+            }
+          ],
+          "ece": 0.02360371507482225
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "preseason_logistic_C1",
+        "family": "logistic",
+        "columns": [
+          "prior_win_pct_difference",
+          "prior_run_diff_difference"
+        ],
+        "C": 1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5507216494845361,
+        "log_loss": 0.6852566593209033,
+        "brier": 0.2460768329221146,
+        "roc_auc": 0.5709170982690474,
+        "confusion_matrix": [
+          [
+            933,
+            1387
+          ],
+          [
+            792,
+            1738
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 181,
+            "mean_probability": 0.37453692165516733,
+            "observed_home_win_rate": 0.4198895027624309
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1544,
+            "mean_probability": 0.46245115806280257,
+            "observed_home_win_rate": 0.4637305699481865
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2170,
+            "mean_probability": 0.5522241598497744,
+            "observed_home_win_rate": 0.5230414746543779
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 915,
+            "mean_probability": 0.633616884626665,
+            "observed_home_win_rate": 0.6295081967213115
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 40,
+            "mean_probability": 0.7152754627628914,
+            "observed_home_win_rate": 0.675
+          }
+        ],
+        "ece": 0.016264149267911733
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5536303630363036,
+          "log_loss": 0.6852435719973954,
+          "brier": 0.2460542516083384,
+          "roc_auc": 0.571981053579223,
+          "confusion_matrix": [
+            [
+              471,
+              689
+            ],
+            [
+              393,
+              871
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 105,
+              "mean_probability": 0.374991134893822,
+              "observed_home_win_rate": 0.4
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 759,
+              "mean_probability": 0.46113366680379053,
+              "observed_home_win_rate": 0.4624505928853755
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1048,
+              "mean_probability": 0.5527521706157826,
+              "observed_home_win_rate": 0.5314885496183206
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 484,
+              "mean_probability": 0.6343123820188941,
+              "observed_home_win_rate": 0.6074380165289256
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 28,
+              "mean_probability": 0.7166657291525087,
+              "observed_home_win_rate": 0.7142857142857143
+            }
+          ],
+          "ece": 0.016082337397205805
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5478153338829349,
+          "log_loss": 0.6852697358551914,
+          "brier": 0.24609939561980365,
+          "roc_auc": 0.5692600234243068,
+          "confusion_matrix": [
+            [
+              462,
+              698
+            ],
+            [
+              399,
+              867
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 76,
+              "mean_probability": 0.3739093902070259,
+              "observed_home_win_rate": 0.4473684210526316
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 785,
+              "mean_probability": 0.46372501266865007,
+              "observed_home_win_rate": 0.46496815286624205
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1122,
+              "mean_probability": 0.5517309733232356,
+              "observed_home_win_rate": 0.5151515151515151
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 431,
+              "mean_probability": 0.6328358620330712,
+              "observed_home_win_rate": 0.654292343387471
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 12,
+              "mean_probability": 0.7120315078537846,
+              "observed_home_win_rate": 0.5833333333333334
+            }
+          ],
+          "ece": 0.02406967231081527
+        }
+      }
+    }
+  ],
+  "holdout": {
+    "n": 2426,
+    "accuracy": 0.560593569661995,
+    "log_loss": 0.6795754264356151,
+    "brier": 0.24333369000259158,
+    "roc_auc": 0.5757930803143569,
+    "confusion_matrix": [
+      [
+        378,
+        732
+      ],
+      [
+        334,
+        982
+      ]
+    ],
+    "calibration_bins": [
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "n": 51,
+        "mean_probability": 0.38561103273999575,
+        "observed_home_win_rate": 0.35294117647058826
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "n": 661,
+        "mean_probability": 0.46501620551689266,
+        "observed_home_win_rate": 0.47806354009077157
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "n": 1393,
+        "mean_probability": 0.5457649800946952,
+        "observed_home_win_rate": 0.5506101938262742
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "n": 321,
+        "mean_probability": 0.6310395088087798,
+        "observed_home_win_rate": 0.6697819314641744
+      }
+    ],
+    "ece": 0.012150103554635175
+  },
+  "baselines": {
+    "home_frequency": {
+      "n": 2426,
+      "accuracy": 0.5424567188788129,
+      "log_loss": 0.6897760481355258,
+      "brier": 0.2483160124651699,
+      "roc_auc": 0.5,
+      "confusion_matrix": [
+        [
+          0,
+          1110
+        ],
+        [
+          0,
+          1316
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 2426,
+          "mean_probability": 0.531567024524771,
+          "observed_home_win_rate": 0.5424567188788129
+        }
+      ],
+      "ece": 0.010889694354041857
+    }
+  },
+  "confidence_intervals_95": {
+    "accuracy": [
+      0.5411495761931086,
+      0.5800660384767143
+    ],
+    "log_loss": [
+      0.6741208627349504,
+      0.6851162409166065
+    ],
+    "brier": [
+      0.24063668495163767,
+      0.24605930457843264
+    ],
+    "log_loss_difference_vs_baseline": [
+      -0.015251195619110147,
+      -0.0050699011113559
+    ]
+  },
+  "monthly": {
+    "2025-03": {
+      "n": 67,
+      "accuracy": 0.6567164179104478,
+      "log_loss": 0.6724331608905261,
+      "brier": 0.2397136635564024,
+      "roc_auc": 0.5834896810506567,
+      "confusion_matrix": [
+        [
+          11,
+          15
+        ],
+        [
+          8,
+          33
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 19,
+          "mean_probability": 0.47005761539002616,
+          "observed_home_win_rate": 0.42105263157894735
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 47,
+          "mean_probability": 0.5477289767371462,
+          "observed_home_win_rate": 0.6808510638297872
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 1,
+          "mean_probability": 0.6545219613068134,
+          "observed_home_win_rate": 1.0
+        }
+      ],
+      "ece": 0.11243747499190768
+    },
+    "2025-04": {
+      "n": 391,
+      "accuracy": 0.6368286445012787,
+      "log_loss": 0.6578490160187948,
+      "brier": 0.23266175143603735,
+      "roc_auc": 0.6401118385160939,
+      "confusion_matrix": [
+        [
+          62,
+          94
+        ],
+        [
+          48,
+          187
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 2,
+          "mean_probability": 0.37136075553148346,
+          "observed_home_win_rate": 0.0
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 108,
+          "mean_probability": 0.46366614288728264,
+          "observed_home_win_rate": 0.4444444444444444
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 224,
+          "mean_probability": 0.5443187243676173,
+          "observed_home_win_rate": 0.6294642857142857
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 57,
+          "mean_probability": 0.6360520502737015,
+          "observed_home_win_rate": 0.8070175438596491
+        }
+      ],
+      "ece": 0.08091126296404662
+    },
+    "2025-05": {
+      "n": 410,
+      "accuracy": 0.5536585365853659,
+      "log_loss": 0.6802772752401314,
+      "brier": 0.2436794099225023,
+      "roc_auc": 0.5846531234370907,
+      "confusion_matrix": [
+        [
+          69,
+          130
+        ],
+        [
+          53,
+          158
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 10,
+          "mean_probability": 0.3906036825167282,
+          "observed_home_win_rate": 0.5
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 112,
+          "mean_probability": 0.46551354012026397,
+          "observed_home_win_rate": 0.42857142857142855
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 229,
+          "mean_probability": 0.5443855772512833,
+          "observed_home_win_rate": 0.5152838427947598
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 59,
+          "mean_probability": 0.6315896424052275,
+          "observed_home_win_rate": 0.6779661016949152
+        }
+      ],
+      "ece": 0.03568777550472621
+    },
+    "2025-06": {
+      "n": 396,
+      "accuracy": 0.5202020202020202,
+      "log_loss": 0.6920235072913331,
+      "brier": 0.24943649946832647,
+      "roc_auc": 0.5315347507593354,
+      "confusion_matrix": [
+        [
+          66,
+          127
+        ],
+        [
+          63,
+          140
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 9,
+          "mean_probability": 0.3880950553014796,
+          "observed_home_win_rate": 0.3333333333333333
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 120,
+          "mean_probability": 0.46594358277508874,
+          "observed_home_win_rate": 0.5
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 220,
+          "mean_probability": 0.5499816341955238,
+          "observed_home_win_rate": 0.5181818181818182
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 47,
+          "mean_probability": 0.6278766748024315,
+          "observed_home_win_rate": 0.5531914893617021
+        }
+      ],
+      "ece": 0.0380954262712934
+    },
+    "2025-07": {
+      "n": 368,
+      "accuracy": 0.5190217391304348,
+      "log_loss": 0.6917218800712918,
+      "brier": 0.24930215619914617,
+      "roc_auc": 0.5086039203950322,
+      "confusion_matrix": [
+        [
+          49,
+          114
+        ],
+        [
+          63,
+          142
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 10,
+          "mean_probability": 0.3858532915754524,
+          "observed_home_win_rate": 0.4
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 102,
+          "mean_probability": 0.4673013671233157,
+          "observed_home_win_rate": 0.5784313725490197
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 202,
+          "mean_probability": 0.5473460185382567,
+          "observed_home_win_rate": 0.5544554455445545
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 54,
+          "mean_probability": 0.624720185528724,
+          "observed_home_win_rate": 0.5555555555555556
+        }
+      ],
+      "ece": 0.04523837475948513
+    },
+    "2025-08": {
+      "n": 420,
+      "accuracy": 0.5619047619047619,
+      "log_loss": 0.6806663500031482,
+      "brier": 0.24387768989344932,
+      "roc_auc": 0.5860183269287614,
+      "confusion_matrix": [
+        [
+          68,
+          131
+        ],
+        [
+          53,
+          168
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 14,
+          "mean_probability": 0.3826655376700271,
+          "observed_home_win_rate": 0.35714285714285715
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 107,
+          "mean_probability": 0.4606121137742092,
+          "observed_home_win_rate": 0.4485981308411215
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 245,
+          "mean_probability": 0.5446012045901442,
+          "observed_home_win_rate": 0.5346938775510204
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 54,
+          "mean_probability": 0.6284702549452085,
+          "observed_home_win_rate": 0.6851851851851852
+        }
+      ],
+      "ece": 0.016982654901821034
+    },
+    "2025-09": {
+      "n": 374,
+      "accuracy": 0.553475935828877,
+      "log_loss": 0.6764424783059052,
+      "brier": 0.24181480369598918,
+      "roc_auc": 0.5944971264367817,
+      "confusion_matrix": [
+        [
+          53,
+          121
+        ],
+        [
+          46,
+          154
+        ]
+      ],
+      "calibration_bins": [
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "n": 6,
+          "mean_probability": 0.3847830654435526,
+          "observed_home_win_rate": 0.16666666666666666
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "n": 93,
+          "mean_probability": 0.466319265328282,
+          "observed_home_win_rate": 0.4838709677419355
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "n": 226,
+          "mean_probability": 0.5439314757701145,
+          "observed_home_win_rate": 0.5265486725663717
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "n": 49,
+          "mean_probability": 0.6368962672958254,
+          "observed_home_win_rate": 0.7142857142857143
+        }
+      ],
+      "ece": 0.028506960277223287
+    }
+  },
+  "evaluated_model": {
+    "type": "logistic",
+    "feature_names": [
+      "prior_win_pct_difference",
+      "prior_run_diff_difference"
+    ],
+    "probability_clip": [
+      0.01,
+      0.99
+    ],
+    "coefficients": [
+      0.532707744236517,
+      0.2218655668659535
+    ],
+    "intercept": 0.12864446085096914
+  },
+  "sample_sizes": {
+    "2016": 2426,
+    "2017": 2430,
+    "2018": 2429,
+    "2019": 2425,
+    "2020": 896,
+    "2021": 2421,
+    "2022": 2429,
+    "2023": 2424,
+    "2024": 2426,
+    "2025": 2426
+  },
+  "split": {
+    "training": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "validation": [
+      2023,
+      2024
+    ],
+    "holdout": [
+      2025
+    ]
+  },
+  "plan_sha256": "8bb50816d2a1c0ac3fc82b3c7e30ba70b04f2daa60cc38bde0933cf6f29a4cb5",
+  "totals_sha256": "382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43",
+  "games_sha256": "09fe76e3b2b5112e521e67e80c9b6198bef97dad9262c49f9441796b957e10e2",
+  "training_code_sha256": "9cd204d96905462de83467e8172948dfd405524f9ed77461ddeee49a7f44fb08",
+  "shared_training_code_sha256": "83bfb3bfa0fba40efc02f31fd9a38c5a4afedac5e9d16936e188ca9d1a302fa6",
+  "requirements_sha256": "a2b6d7180ba78e1ab150275baa78128b328cd2283a6be0156b2d0ca29649cb16",
+  "data_manifest": {
+    "schema_version": 1,
+    "purpose": "separate prior-season-summary research inputs",
+    "generated_at": "2026-11-12T17:12:52.894696+00:00",
+    "rows": 360,
+    "csv_sha256": "382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43",
+    "team_aliases": {
+      "OAK": "ATH"
+    },
+    "availability_rule": "Season S totals are inputs only for seasons greater than S",
+    "includes_later_completed_games_and_ties": true,
+    "attribution": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at \"www.retrosheet.org\".",
+    "mlb_notice": "https://gdx.mlb.com/components/copyright.txt",
+    "scope": "2026 snapshot is individual noncommercial research; redistribution permission not established",
+    "seasons": [
+      {
+        "season": 2015,
+        "raw_games": 2429,
+        "retained_games": 2429,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2015-04-05",
+        "last_date": "2015-10-04",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2429,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2429,
+        "losses": 2429,
+        "ties": 0,
+        "games_played": 4858,
+        "runs_scored": 20647,
+        "runs_allowed": 20647,
+        "url": "https://www.retrosheet.org/gamelogs/gl2015.zip",
+        "fetched_at": "2026-11-12T15:59:57.457466+00:00",
+        "sha256": "3e5e02b2fc5cf4b0efc210ea461a7370d9f95ee02054109f5a8448a5408c060e",
+        "bytes": 450107,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2016,
+        "raw_games": 2428,
+        "retained_games": 2428,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2016-04-03",
+        "last_date": "2016-10-02",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2428,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2427,
+        "losses": 2427,
+        "ties": 2,
+        "games_played": 4856,
+        "runs_scored": 21744,
+        "runs_allowed": 21744,
+        "url": "https://www.retrosheet.org/gamelogs/gl2016.zip",
+        "fetched_at": "2026-11-12T15:59:58.428824+00:00",
+        "sha256": "c447193bc9d0084c95e1d3f3b5b8e68770b4e69f370082d29c58649e4f151819",
+        "bytes": 451072,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2017,
+        "raw_games": 2430,
+        "retained_games": 2430,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2017-04-02",
+        "last_date": "2017-10-01",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2430,
+        "min_team_games": 162,
+        "max_team_games": 162,
+        "wins": 2430,
+        "losses": 2430,
+        "ties": 0,
+        "games_played": 4860,
+        "runs_scored": 22582,
+        "runs_allowed": 22582,
+        "url": "https://www.retrosheet.org/gamelogs/gl2017.zip",
+        "fetched_at": "2026-11-12T15:59:59.079922+00:00",
+        "sha256": "9612a0200236c9661761ae33819ed0d0782450bbf38e4af95930ab2e8a75d933",
+        "bytes": 451026,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2018,
+        "raw_games": 2431,
+        "retained_games": 2431,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2018-03-29",
+        "last_date": "2018-10-01",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2431,
+        "min_team_games": 161,
+        "max_team_games": 163,
+        "wins": 2431,
+        "losses": 2431,
+        "ties": 0,
+        "games_played": 4862,
+        "runs_scored": 21630,
+        "runs_allowed": 21630,
+        "url": "https://www.retrosheet.org/gamelogs/gl2018.zip",
+        "fetched_at": "2026-11-12T15:59:59.778687+00:00",
+        "sha256": "7c1cc0348444b003152d86b585bf660746ae9f52ecc628ef31916a059987b779",
+        "bytes": 462655,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2019,
+        "raw_games": 2429,
+        "retained_games": 2429,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2019-03-20",
+        "last_date": "2019-09-29",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2429,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2429,
+        "losses": 2429,
+        "ties": 0,
+        "games_played": 4858,
+        "runs_scored": 23467,
+        "runs_allowed": 23467,
+        "url": "https://www.retrosheet.org/gamelogs/gl2019.zip",
+        "fetched_at": "2026-11-12T16:00:00.455371+00:00",
+        "sha256": "af624738230530f2f59e141c84cb31a97c2298727301e4be8308266f6e49d229",
+        "bytes": 465409,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2020,
+        "raw_games": 898,
+        "retained_games": 898,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2020-07-23",
+        "last_date": "2020-09-27",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 898,
+        "min_team_games": 58,
+        "max_team_games": 60,
+        "wins": 898,
+        "losses": 898,
+        "ties": 0,
+        "games_played": 1796,
+        "runs_scored": 8344,
+        "runs_allowed": 8344,
+        "url": "https://www.retrosheet.org/gamelogs/gl2020.zip",
+        "fetched_at": "2026-11-12T16:00:01.946446+00:00",
+        "sha256": "c5138dcda34809223085f036354e61a743958337c9e19a86036406819cfe9752",
+        "bytes": 175970,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2021,
+        "raw_games": 2429,
+        "retained_games": 2429,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2021-04-01",
+        "last_date": "2021-10-03",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2429,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2429,
+        "losses": 2429,
+        "ties": 0,
+        "games_played": 4858,
+        "runs_scored": 22010,
+        "runs_allowed": 22010,
+        "url": "https://www.retrosheet.org/gamelogs/gl2021.zip",
+        "fetched_at": "2026-11-12T16:00:02.658764+00:00",
+        "sha256": "19cc610732f3b15f69dbcfb72e048e512adcc8f38c39ae33f2d5fe4feb9a50bb",
+        "bytes": 465227,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2022,
+        "raw_games": 2430,
+        "retained_games": 2430,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2022-04-07",
+        "last_date": "2022-10-05",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2430,
+        "min_team_games": 162,
+        "max_team_games": 162,
+        "wins": 2430,
+        "losses": 2430,
+        "ties": 0,
+        "games_played": 4860,
+        "runs_scored": 20817,
+        "runs_allowed": 20817,
+        "url": "https://www.retrosheet.org/gamelogs/gl2022.zip",
+        "fetched_at": "2026-11-12T16:00:05.061643+00:00",
+        "sha256": "c1d5416ed28b172c70fb88e8afdfbccfddddd204d9dcb8e326c4052b3d2d7aa2",
+        "bytes": 475414,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2023,
+        "raw_games": 2430,
+        "retained_games": 2430,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2023-03-30",
+        "last_date": "2023-10-01",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2430,
+        "min_team_games": 162,
+        "max_team_games": 162,
+        "wins": 2430,
+        "losses": 2430,
+        "ties": 0,
+        "games_played": 4860,
+        "runs_scored": 22432,
+        "runs_allowed": 22432,
+        "url": "https://www.retrosheet.org/gamelogs/gl2023.zip",
+        "fetched_at": "2026-11-12T16:00:06.150052+00:00",
+        "sha256": "c1461a3ed965c428406f288201b7021fcf051e5b43cca9143c8f1f0b78c072e1",
+        "bytes": 473397,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2024,
+        "raw_games": 2429,
+        "retained_games": 2429,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2024-03-20",
+        "last_date": "2024-09-30",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2429,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2429,
+        "losses": 2429,
+        "ties": 0,
+        "games_played": 4858,
+        "runs_scored": 21343,
+        "runs_allowed": 21343,
+        "url": "https://www.retrosheet.org/gamelogs/gl2024.zip",
+        "fetched_at": "2026-11-12T16:00:09.555094+00:00",
+        "sha256": "3089e0a895e70a6fd244d31fe822bc4d856d0987458e86b5acc5df1aa297d250",
+        "bytes": 465881,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2025,
+        "raw_games": 2430,
+        "retained_games": 2430,
+        "excluded": {},
+        "team_count": 30,
+        "first_date": "2025-03-18",
+        "last_date": "2025-09-28",
+        "published_season_archive": true,
+        "teams": 30,
+        "games": 2430,
+        "min_team_games": 162,
+        "max_team_games": 162,
+        "wins": 2430,
+        "losses": 2430,
+        "ties": 0,
+        "games_played": 4860,
+        "runs_scored": 21614,
+        "runs_allowed": 21614,
+        "url": "https://www.retrosheet.org/gamelogs/gl2025.zip",
+        "fetched_at": "2026-11-12T16:00:10.352047+00:00",
+        "sha256": "f8a36120bc5f6925ffc914f964167f745e61a3421be9318e2ee24a576392693a",
+        "bytes": 466269,
+        "source": "retrosheet"
+      },
+      {
+        "season": 2026,
+        "teams": 30,
+        "games": 2429,
+        "min_team_games": 161,
+        "max_team_games": 162,
+        "wins": 2429,
+        "losses": 2429,
+        "ties": 0,
+        "games_played": 4858,
+        "runs_scored": 21769,
+        "runs_allowed": 21769,
+        "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason",
+        "fetched_at": "2026-11-12T17:09:56.395985+00:00",
+        "sha256": "0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f",
+        "bytes": 80986,
+        "scope": "single snapshot; individual noncommercial research; redistribution permission not established",
+        "source": "mlb_statsapi_single_snapshot",
+        "first_source_updated_at": "2026-09-27T21:21:55Z",
+        "last_source_updated_at": "2026-11-12T01:39:41Z",
+        "redistribution_permission_established": false
+      }
+    ]
+  },
+  "prediction_type": "fixed_preseason_prior"
+}

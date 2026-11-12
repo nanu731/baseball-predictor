@@ -1,0 +1,7878 @@
+{
+  "schema_version": 1,
+  "model_version": "mlb-preseason-v1-382d874f5eea",
+  "model": {
+    "type": "logistic",
+    "feature_names": [
+      "prior_win_pct_difference",
+      "prior_run_diff_difference"
+    ],
+    "probability_clip": [
+      0.01,
+      0.99
+    ],
+    "coefficients": [
+      0.47274282535060147,
+      0.23221042439927445
+    ],
+    "intercept": 0.13315514686891636
+  },
+  "target_season": 2027,
+  "input_season": 2026,
+  "trained_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "projection_status": "preseason_prior",
+  "preseason_matchups": [
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "ARI",
+      "features": [
+        -0.12499999999999994,
+        -0.5520833333333334
+      ],
+      "home_win_probability": 0.4864690017426055
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "ATH",
+      "features": [
+        -0.01041666666666663,
+        0.7343749999999999
+      ],
+      "home_win_probability": 0.5741394272743445
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.16666666666666669,
+        -1.109375
+      ],
+      "home_win_probability": 0.4493632479097968
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "BAL",
+      "features": [
+        -0.09110493019197208,
+        -0.3952606893542758
+      ],
+      "home_win_probability": 0.49957557318776263
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "BOS",
+      "features": [
+        -0.13020833333333331,
+        -0.9114583333333334
+      ],
+      "home_win_probability": 0.46504460722644436
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "CHA",
+      "features": [
+        -0.11458333333333331,
+        -0.796875
+      ],
+      "home_win_probability": 0.473510828294026
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "CHN",
+      "features": [
+        -0.14062499999999994,
+        -1.2708333333333335
+      ],
+      "home_win_probability": 0.4431407536283747
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "CIN",
+      "features": [
+        -0.06770833333333331,
+        0.328125
+      ],
+      "home_win_probability": 0.5442193113441716
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "CLE",
+      "features": [
+        -0.11979166666666669,
+        -0.5625
+      ],
+      "home_win_probability": 0.4864798297202285
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "COL",
+      "features": [
+        0.02083333333333337,
+        0.49479166666666663
+      ],
+      "home_win_probability": 0.5641199311317397
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "DET",
+      "features": [
+        -0.07291666666666663,
+        -0.875
+      ],
+      "home_win_probability": 0.4738987968543943
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "HOU",
+      "features": [
+        -0.09895833333333331,
+        -0.33854166666666674
+      ],
+      "home_win_probability": 0.5019400904342283
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "KCA",
+      "features": [
+        -0.036458333333333315,
+        0.11979166666666663
+      ],
+      "home_win_probability": 0.5358724115675478
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.19791666666666669,
+        -1.5520833333333335
+      ],
+      "home_win_probability": 0.4204762941681474
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "MIA",
+      "features": [
+        -0.09375,
+        -0.5208333333333334
+      ],
+      "home_win_probability": 0.49197383389814403
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.21354166666666669,
+        -1.6197916666666665
+      ],
+      "home_win_probability": 0.41485571947906685
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "MIN",
+      "features": [
+        -0.078125,
+        -0.20312500000000006
+      ],
+      "home_win_probability": 0.512261134198227
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "NYA",
+      "features": [
+        -0.16440335951134383,
+        -1.2277214223385688
+      ],
+      "home_win_probability": 0.44283724806811187
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "NYN",
+      "features": [
+        -0.0625,
+        -0.33854166666666674
+      ],
+      "home_win_probability": 0.5062486287106459
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "PHI",
+      "features": [
+        -0.13541666666666669,
+        -0.5833333333333334
+      ],
+      "home_win_probability": 0.4834265259670883
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "PIT",
+      "features": [
+        -0.10416666666666669,
+        -0.6510416666666667
+      ],
+      "home_win_probability": 0.48318944860583324
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "SDN",
+      "features": [
+        -0.15104166666666669,
+        -0.71875
+      ],
+      "home_win_probability": 0.4737367039387827
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "SEA",
+      "features": [
+        -0.07291666666666663,
+        -0.20312500000000006
+      ],
+      "home_win_probability": 0.5128762957137514
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "SFN",
+      "features": [
+        -0.015625,
+        -0.031250000000000056
+      ],
+      "home_win_probability": 0.5295933624442917
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "SLN",
+      "features": [
+        -0.078125,
+        -0.35416666666666674
+      ],
+      "home_win_probability": 0.5034951734837518
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.18749999999999994,
+        -0.953125
+      ],
+      "home_win_probability": 0.45591237119256284
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "TEX",
+      "features": [
+        -0.09375,
+        -0.265625
+      ],
+      "home_win_probability": 0.5067882361360948
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "TOR",
+      "features": [
+        -0.08854166666666663,
+        -0.265625
+      ],
+      "home_win_probability": 0.5074036626341295
+    },
+    {
+      "home_team_id": "ANA",
+      "away_team_id": "WAS",
+      "features": [
+        -0.078125,
+        -0.5364583333333334
+      ],
+      "home_win_probability": 0.4929131987110668
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "ANA",
+      "features": [
+        0.12499999999999994,
+        0.5520833333333334
+      ],
+      "home_win_probability": 0.5794333087159883
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "ATH",
+      "features": [
+        0.11458333333333331,
+        1.2864583333333333
+      ],
+      "home_win_probability": 0.619176093250477
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "ATL",
+      "features": [
+        -0.04166666666666674,
+        -0.5572916666666666
+      ],
+      "home_win_probability": 0.4960122332348077
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "BAL",
+      "features": [
+        0.03389506980802787,
+        0.1568226439790576
+      ],
+      "home_win_probability": 0.5462659348872921
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "BOS",
+      "features": [
+        -0.00520833333333337,
+        -0.359375
+      ],
+      "home_win_probability": 0.5118083847286738
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "CHA",
+      "features": [
+        0.01041666666666663,
+        -0.24479166666666669
+      ],
+      "home_win_probability": 0.5202979320902742
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "CHN",
+      "features": [
+        -0.015625,
+        -0.71875
+      ],
+      "home_win_probability": 0.4897182740175797
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "CIN",
+      "features": [
+        0.05729166666666663,
+        0.8802083333333334
+      ],
+      "home_win_probability": 0.5901614693510934
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "CLE",
+      "features": [
+        0.005208333333333259,
+        -0.010416666666666664
+      ],
+      "home_win_probability": 0.5332504767739813
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "COL",
+      "features": [
+        0.14583333333333331,
+        1.046875
+      ],
+      "home_win_probability": 0.6094955057241481
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "DET",
+      "features": [
+        0.052083333333333315,
+        -0.3229166666666667
+      ],
+      "home_win_probability": 0.5206863231680169
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "HOU",
+      "features": [
+        0.02604166666666663,
+        0.21354166666666666
+      ],
+      "home_win_probability": 0.5486091737023039
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "KCA",
+      "features": [
+        0.08854166666666663,
+        0.671875
+      ],
+      "home_win_probability": 0.5820097184105414
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "LAN",
+      "features": [
+        -0.07291666666666674,
+        -1.0
+      ],
+      "home_win_probability": 0.4666679818154535
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "MIA",
+      "features": [
+        0.031249999999999944,
+        0.03125
+      ],
+      "home_win_probability": 0.5387185622739021
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "MIL",
+      "features": [
+        -0.08854166666666674,
+        -1.0677083333333333
+      ],
+      "home_win_probability": 0.46092104227997055
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "MIN",
+      "features": [
+        0.046874999999999944,
+        0.3489583333333333
+      ],
+      "home_win_probability": 0.5588131627389257
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "NYA",
+      "features": [
+        -0.03940335951134388,
+        -0.6756380890052356
+      ],
+      "home_win_probability": 0.48941090454585423
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "NYN",
+      "features": [
+        0.062499999999999944,
+        0.21354166666666666
+      ],
+      "home_win_probability": 0.5528736245274533
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "PHI",
+      "features": [
+        -0.01041666666666674,
+        -0.03125
+      ],
+      "home_win_probability": 0.5302067116809763
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "PIT",
+      "features": [
+        0.02083333333333326,
+        -0.09895833333333334
+      ],
+      "home_win_probability": 0.5299702292815061
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "SDN",
+      "features": [
+        -0.02604166666666674,
+        -0.16666666666666666
+      ],
+      "home_win_probability": 0.5205240606035388
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "SEA",
+      "features": [
+        0.052083333333333315,
+        0.3489583333333333
+      ],
+      "home_win_probability": 0.5594201083662107
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "SFN",
+      "features": [
+        0.10937499999999994,
+        0.5208333333333333
+      ],
+      "home_win_probability": 0.5758608149435546
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "SLN",
+      "features": [
+        0.046874999999999944,
+        0.19791666666666666
+      ],
+      "home_win_probability": 0.5501491351677494
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "TBA",
+      "features": [
+        -0.0625,
+        -0.4010416666666667
+      ],
+      "home_win_probability": 0.5026206421688416
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "TEX",
+      "features": [
+        0.031249999999999944,
+        0.28645833333333337
+      ],
+      "home_win_probability": 0.553407227442087
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "TOR",
+      "features": [
+        0.036458333333333315,
+        0.28645833333333337
+      ],
+      "home_win_probability": 0.5540156746600701
+    },
+    {
+      "home_team_id": "ARI",
+      "away_team_id": "WAS",
+      "features": [
+        0.046874999999999944,
+        0.015625
+      ],
+      "home_win_probability": 0.5396523707838415
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "ANA",
+      "features": [
+        0.01041666666666663,
+        -0.7343749999999999
+      ],
+      "home_win_probability": 0.4918882170175973
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "ARI",
+      "features": [
+        -0.11458333333333331,
+        -1.2864583333333333
+      ],
+      "home_win_probability": 0.4452844082498735
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "ATL",
+      "features": [
+        -0.15625000000000006,
+        -1.84375
+      ],
+      "home_win_probability": 0.40881919968351366
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "BAL",
+      "features": [
+        -0.08068826352530545,
+        -1.1296356893542756
+      ],
+      "home_win_probability": 0.4582715785843243
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "BOS",
+      "features": [
+        -0.11979166666666669,
+        -1.6458333333333333
+      ],
+      "home_win_probability": 0.42417561752701577
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "CHA",
+      "features": [
+        -0.10416666666666669,
+        -1.53125
+      ],
+      "home_win_probability": 0.43249934053787514
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "CHN",
+      "features": [
+        -0.13020833333333331,
+        -2.005208333333333
+      ],
+      "home_win_probability": 0.40274749295891193
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "CIN",
+      "features": [
+        -0.057291666666666685,
+        -0.4062499999999999
+      ],
+      "home_win_probability": 0.5029338257263328
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "CLE",
+      "features": [
+        -0.10937500000000006,
+        -1.296875
+      ],
+      "home_win_probability": 0.4452951144202521
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "COL",
+      "features": [
+        0.03125,
+        -0.23958333333333326
+      ],
+      "home_win_probability": 0.5230572880859422
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "DET",
+      "features": [
+        -0.0625,
+        -1.609375
+      ],
+      "home_win_probability": 0.4328813346898097
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "HOU",
+      "features": [
+        -0.08854166666666669,
+        -1.0729166666666665
+      ],
+      "home_win_probability": 0.46062054619359055
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "KCA",
+      "features": [
+        -0.026041666666666685,
+        -0.6145833333333333
+      ],
+      "home_win_probability": 0.49453308765189835
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "LAN",
+      "features": [
+        -0.18750000000000006,
+        -2.286458333333333
+      ],
+      "home_win_probability": 0.3807364389451905
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "MIA",
+      "features": [
+        -0.08333333333333337,
+        -1.2552083333333333
+      ],
+      "home_win_probability": 0.4507322491764236
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "MIL",
+      "features": [
+        -0.20312500000000006,
+        -2.3541666666666665
+      ],
+      "home_win_probability": 0.37530305912025863
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "MIN",
+      "features": [
+        -0.06770833333333337,
+        -0.9375
+      ],
+      "home_win_probability": 0.4708952506084977
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "NYA",
+      "features": [
+        -0.1539866928446772,
+        -1.9620964223385688
+      ],
+      "home_win_probability": 0.40245165848860087
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "NYN",
+      "features": [
+        -0.05208333333333337,
+        -1.0729166666666665
+      ],
+      "home_win_probability": 0.4649054745976605
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "PHI",
+      "features": [
+        -0.12500000000000006,
+        -1.3177083333333333
+      ],
+      "home_win_probability": 0.4422776717068386
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "PIT",
+      "features": [
+        -0.09375000000000006,
+        -1.3854166666666665
+      ],
+      "home_win_probability": 0.4420435058415296
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "SDN",
+      "features": [
+        -0.14062500000000006,
+        -1.453125
+      ],
+      "home_win_probability": 0.43272173194610575
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "SEA",
+      "features": [
+        -0.0625,
+        -0.9375
+      ],
+      "home_win_probability": 0.471508759119402
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "SFN",
+      "features": [
+        -0.00520833333333337,
+        -0.765625
+      ],
+      "home_win_probability": 0.4882288850025571
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "SLN",
+      "features": [
+        -0.06770833333333337,
+        -1.0885416666666665
+      ],
+      "home_win_probability": 0.4621664037089864
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "TBA",
+      "features": [
+        -0.17708333333333331,
+        -1.6875
+      ],
+      "home_win_probability": 0.41522300802292855
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "TEX",
+      "features": [
+        -0.08333333333333337,
+        -0.9999999999999999
+      ],
+      "home_win_probability": 0.4654425554547557
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "TOR",
+      "features": [
+        -0.078125,
+        -0.9999999999999999
+      ],
+      "home_win_probability": 0.4660552174252253
+    },
+    {
+      "home_team_id": "ATH",
+      "away_team_id": "WAS",
+      "features": [
+        -0.06770833333333337,
+        -1.2708333333333333
+      ],
+      "home_win_probability": 0.4516628774814953
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "ANA",
+      "features": [
+        0.16666666666666669,
+        1.109375
+      ],
+      "home_win_probability": 0.6152782023120248
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "ARI",
+      "features": [
+        0.04166666666666674,
+        0.5572916666666666
+      ],
+      "home_win_probability": 0.5701006221475876
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "ATH",
+      "features": [
+        0.15625000000000006,
+        1.84375
+      ],
+      "home_win_probability": 0.6536583691494772
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "BAL",
+      "features": [
+        0.07556173647469461,
+        0.7141143106457242
+      ],
+      "home_win_probability": 0.5829028102980321
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "BOS",
+      "features": [
+        0.03645833333333337,
+        0.19791666666666663
+      ],
+      "home_win_probability": 0.5489301200428355
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "CHA",
+      "features": [
+        0.05208333333333337,
+        0.31249999999999994
+      ],
+      "home_win_probability": 0.5573324607193146
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "CHN",
+      "features": [
+        0.02604166666666674,
+        -0.16145833333333337
+      ],
+      "home_win_probability": 0.5269672680566911
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "CIN",
+      "features": [
+        0.09895833333333337,
+        1.4375
+      ],
+      "home_win_probability": 0.6256826845186787
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "CLE",
+      "features": [
+        0.046875,
+        0.546875
+      ],
+      "home_win_probability": 0.5701112450274767
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "COL",
+      "features": [
+        0.18750000000000006,
+        1.6041666666666665
+      ],
+      "home_win_probability": 0.6443508464227974
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "DET",
+      "features": [
+        0.09375000000000006,
+        0.23437499999999994
+      ],
+      "home_win_probability": 0.5577163557947634
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "HOU",
+      "features": [
+        0.06770833333333337,
+        0.7708333333333333
+      ],
+      "home_win_probability": 0.5852005142108365
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "KCA",
+      "features": [
+        0.13020833333333337,
+        1.2291666666666665
+      ],
+      "home_win_probability": 0.6177798742887746
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "LAN",
+      "features": [
+        -0.03125,
+        -0.44270833333333337
+      ],
+      "home_win_probability": 0.503895032109063
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "MIA",
+      "features": [
+        0.07291666666666669,
+        0.5885416666666666
+      ],
+      "home_win_probability": 0.5754912700877937
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "MIL",
+      "features": [
+        -0.046875,
+        -0.5104166666666666
+      ],
+      "home_win_probability": 0.4981178229263218
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "MIN",
+      "features": [
+        0.08854166666666669,
+        0.90625
+      ],
+      "home_win_probability": 0.595187691939704
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "NYA",
+      "features": [
+        0.002263307155322858,
+        -0.11834642233856896
+      ],
+      "home_win_probability": 0.5266606490047839
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "NYN",
+      "features": [
+        0.10416666666666669,
+        0.7708333333333333
+      ],
+      "home_win_probability": 0.5893780160730049
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "PHI",
+      "features": [
+        0.03125,
+        0.5260416666666666
+      ],
+      "home_win_probability": 0.5671127212130858
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "PIT",
+      "features": [
+        0.0625,
+        0.45833333333333326
+      ],
+      "home_win_probability": 0.5668796405610653
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "SDN",
+      "features": [
+        0.015625,
+        0.390625
+      ],
+      "home_win_probability": 0.5575559769576541
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "SEA",
+      "features": [
+        0.09375000000000006,
+        0.90625
+      ],
+      "home_win_probability": 0.5957807939203198
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "SFN",
+      "features": [
+        0.15104166666666669,
+        1.078125
+      ],
+      "home_win_probability": 0.6118062020620508
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "SLN",
+      "features": [
+        0.08854166666666669,
+        0.7552083333333333
+      ],
+      "home_win_probability": 0.5867096841864096
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "TBA",
+      "features": [
+        -0.02083333333333326,
+        0.15624999999999994
+      ],
+      "home_win_probability": 0.5398128415477692
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "TEX",
+      "features": [
+        0.07291666666666669,
+        0.84375
+      ],
+      "home_win_probability": 0.5899003688910002
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "TOR",
+      "features": [
+        0.07812500000000006,
+        0.84375
+      ],
+      "home_win_probability": 0.590495887617958
+    },
+    {
+      "home_team_id": "ATL",
+      "away_team_id": "WAS",
+      "features": [
+        0.08854166666666669,
+        0.5729166666666666
+      ],
+      "home_win_probability": 0.5764091698692596
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "ANA",
+      "features": [
+        0.09110493019197208,
+        0.3952606893542758
+      ],
+      "home_win_probability": 0.566603807006234
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "ARI",
+      "features": [
+        -0.03389506980802787,
+        -0.1568226439790576
+      ],
+      "home_win_probability": 0.5201679624127094
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "ATH",
+      "features": [
+        0.08068826352530545,
+        1.1296356893542756
+      ],
+      "home_win_probability": 0.6067361190323369
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "ATL",
+      "features": [
+        -0.07556173647469461,
+        -0.7141143106457242
+      ],
+      "home_win_probability": 0.48290893390815653
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "BOS",
+      "features": [
+        -0.03910340314136124,
+        -0.5161976439790577
+      ],
+      "home_win_probability": 0.49870070782575365
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "CHA",
+      "features": [
+        -0.023478403141361237,
+        -0.4016143106457243
+      ],
+      "home_win_probability": 0.5071987202177778
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "CHN",
+      "features": [
+        -0.04952006980802787,
+        -0.8755726439790577
+      ],
+      "home_win_probability": 0.47662400220239864
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "CIN",
+      "features": [
+        0.023396596858638763,
+        0.7233856893542758
+      ],
+      "home_win_probability": 0.5774205591215903
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "CLE",
+      "features": [
+        -0.028686736474694607,
+        -0.16723931064572425
+      ],
+      "home_win_probability": 0.5201787806803417
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "COL",
+      "features": [
+        0.11193826352530545,
+        0.8900523560209423
+      ],
+      "home_win_probability": 0.5969451540759781
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "DET",
+      "features": [
+        0.018188263525305448,
+        -0.4797393106457243
+      ],
+      "home_win_probability": 0.5075876797175461
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "HOU",
+      "features": [
+        -0.007853403141361237,
+        0.05671902268760906
+      ],
+      "home_win_probability": 0.5355930084208961
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "KCA",
+      "features": [
+        0.05464659685863876,
+        0.5150523560209423
+      ],
+      "home_win_probability": 0.5692003773090506
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "LAN",
+      "features": [
+        -0.10681173647469461,
+        -1.1568226439790577
+      ],
+      "home_win_probability": 0.4536421203297474
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "MIA",
+      "features": [
+        -0.0026450698080279222,
+        -0.1255726439790576
+      ],
+      "home_win_probability": 0.5256637850966581
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "MIL",
+      "features": [
+        -0.12243673647469461,
+        -1.224530977312391
+      ],
+      "home_win_probability": 0.4479208700771658
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "MIN",
+      "features": [
+        0.012979930191972078,
+        0.19213568935427572
+      ],
+      "home_win_probability": 0.5458476580912967
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "NYA",
+      "features": [
+        -0.07329842931937175,
+        -0.8324607329842932
+      ],
+      "home_win_probability": 0.47631717976121335
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "NYN",
+      "features": [
+        0.028604930191972078,
+        0.05671902268760906
+      ],
+      "home_win_probability": 0.539877293105244
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "PHI",
+      "features": [
+        -0.04431173647469461,
+        -0.1880726439790576
+      ],
+      "home_win_probability": 0.5171269624700012
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "PIT",
+      "features": [
+        -0.013061736474694607,
+        -0.2557809773123909
+      ],
+      "home_win_probability": 0.5168898952321976
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "SDN",
+      "features": [
+        -0.05993673647469461,
+        -0.3234893106457243
+      ],
+      "home_win_probability": 0.5074251777483538
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "SEA",
+      "features": [
+        0.018188263525305448,
+        0.19213568935427572
+      ],
+      "home_win_probability": 0.5464579638735614
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "SFN",
+      "features": [
+        0.07547993019197208,
+        0.3640106893542757
+      ],
+      "home_win_probability": 0.5630045235064229
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "SLN",
+      "features": [
+        0.012979930191972078,
+        0.04109402268760906
+      ],
+      "home_win_probability": 0.5371399106395964
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "TBA",
+      "features": [
+        -0.09639506980802787,
+        -0.5578643106457243
+      ],
+      "home_win_probability": 0.4895123286970088
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "TEX",
+      "features": [
+        -0.0026450698080279222,
+        0.12963568935427575
+      ],
+      "home_win_probability": 0.5404135130250272
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "TOR",
+      "features": [
+        0.002563263525305448,
+        0.12963568935427575
+      ],
+      "home_win_probability": 0.5410249810282919
+    },
+    {
+      "home_team_id": "BAL",
+      "away_team_id": "WAS",
+      "features": [
+        0.012979930191972078,
+        -0.1411976439790576
+      ],
+      "home_win_probability": 0.5266007979665457
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "ANA",
+      "features": [
+        0.13020833333333331,
+        0.9114583333333334
+      ],
+      "home_win_probability": 0.6002148336854274
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "ARI",
+      "features": [
+        0.00520833333333337,
+        0.359375
+      ],
+      "home_win_probability": 0.5545490127594419
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "ATH",
+      "features": [
+        0.11979166666666669,
+        1.6458333333333333
+      ],
+      "home_win_probability": 0.6392165697496759
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "ATL",
+      "features": [
+        -0.03645833333333337,
+        -0.19791666666666663
+      ],
+      "home_win_probability": 0.5174832240156694
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "BAL",
+      "features": [
+        0.03910340314136124,
+        0.5161976439790577
+      ],
+      "home_win_probability": 0.5674629501706298
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "CHA",
+      "features": [
+        0.015625,
+        0.11458333333333331
+      ],
+      "home_win_probability": 0.5416902797743547
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "CHN",
+      "features": [
+        -0.01041666666666663,
+        -0.359375
+      ],
+      "home_win_probability": 0.5111931599226405
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "CIN",
+      "features": [
+        0.0625,
+        1.2395833333333335
+      ],
+      "home_win_probability": 0.6107689819620484
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "CLE",
+      "features": [
+        0.01041666666666663,
+        0.3489583333333333
+      ],
+      "home_win_probability": 0.5545597196680208
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "COL",
+      "features": [
+        0.15104166666666669,
+        1.40625
+      ],
+      "home_win_probability": 0.6297407802243074
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "DET",
+      "features": [
+        0.057291666666666685,
+        0.036458333333333315
+      ],
+      "home_win_probability": 0.5420765944509284
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "HOU",
+      "features": [
+        0.03125,
+        0.5729166666666666
+      ],
+      "home_win_probability": 0.5697829334326832
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "KCA",
+      "features": [
+        0.09375,
+        1.03125
+      ],
+      "home_win_probability": 0.6027512152326697
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "LAN",
+      "features": [
+        -0.06770833333333337,
+        -0.640625
+      ],
+      "home_win_probability": 0.48809892698539437
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "MIA",
+      "features": [
+        0.036458333333333315,
+        0.390625
+      ],
+      "home_win_probability": 0.5599841570572021
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "MIL",
+      "features": [
+        -0.08333333333333337,
+        -0.7083333333333333
+      ],
+      "home_win_probability": 0.4823267475663356
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "MIN",
+      "features": [
+        0.052083333333333315,
+        0.7083333333333333
+      ],
+      "home_win_probability": 0.5798748236058295
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "NYA",
+      "features": [
+        -0.03419502617801051,
+        -0.3162630890052356
+      ],
+      "home_win_probability": 0.5108858064071357
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "NYN",
+      "features": [
+        0.06770833333333331,
+        0.5729166666666666
+      ],
+      "home_win_probability": 0.5740026770296096
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "PHI",
+      "features": [
+        -0.00520833333333337,
+        0.328125
+      ],
+      "home_win_probability": 0.5515380499362107
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "PIT",
+      "features": [
+        0.02604166666666663,
+        0.26041666666666663
+      ],
+      "home_win_probability": 0.5513032182643556
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "SDN",
+      "features": [
+        -0.02083333333333337,
+        0.19270833333333334
+      ],
+      "home_win_probability": 0.5419152024962554
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "SEA",
+      "features": [
+        0.057291666666666685,
+        0.7083333333333333
+      ],
+      "home_win_probability": 0.5804745470910666
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "SFN",
+      "features": [
+        0.11458333333333331,
+        0.8802083333333333
+      ],
+      "home_win_probability": 0.5966959988655425
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "SLN",
+      "features": [
+        0.052083333333333315,
+        0.5572916666666666
+      ],
+      "home_win_probability": 0.5713071053324478
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "TBA",
+      "features": [
+        -0.05729166666666663,
+        -0.041666666666666685
+      ],
+      "home_win_probability": 0.524080228619987
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "TEX",
+      "features": [
+        0.036458333333333315,
+        0.6458333333333334
+      ],
+      "home_win_probability": 0.5745304692846014
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "TOR",
+      "features": [
+        0.041666666666666685,
+        0.6458333333333334
+      ],
+      "home_win_probability": 0.5751322320871474
+    },
+    {
+      "home_team_id": "BOS",
+      "away_team_id": "WAS",
+      "features": [
+        0.052083333333333315,
+        0.375
+      ],
+      "home_win_probability": 0.5609100041326863
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "ANA",
+      "features": [
+        0.11458333333333331,
+        0.796875
+      ],
+      "home_win_probability": 0.5920306305304874
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "ARI",
+      "features": [
+        -0.01041666666666663,
+        0.24479166666666669
+      ],
+      "home_win_probability": 0.546136863574066
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "ATH",
+      "features": [
+        0.10416666666666669,
+        1.53125
+      ],
+      "home_win_probability": 0.6313403884410526
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.05208333333333337,
+        -0.31249999999999994
+      ],
+      "home_win_probability": 0.5089908725388717
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "BAL",
+      "features": [
+        0.023478403141361237,
+        0.4016143106457243
+      ],
+      "home_win_probability": 0.5591007807758421
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "BOS",
+      "features": [
+        -0.015625,
+        -0.11458333333333331
+      ],
+      "home_win_probability": 0.5247699804898729
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "CHN",
+      "features": [
+        -0.02604166666666663,
+        -0.4739583333333333
+      ],
+      "home_win_probability": 0.5026964913730154
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "CIN",
+      "features": [
+        0.046875,
+        1.125
+      ],
+      "home_win_probability": 0.602657806852055
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "CLE",
+      "features": [
+        -0.00520833333333337,
+        0.23437500000000003
+      ],
+      "home_win_probability": 0.546147607197861
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "COL",
+      "features": [
+        0.13541666666666669,
+        1.2916666666666667
+      ],
+      "home_win_probability": 0.621780134938558
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "DET",
+      "features": [
+        0.041666666666666685,
+        -0.078125
+      ],
+      "home_win_probability": 0.5336269938533823
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "HOU",
+      "features": [
+        0.015625,
+        0.45833333333333337
+      ],
+      "home_win_probability": 0.5614309517193733
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "KCA",
+      "features": [
+        0.078125,
+        0.9166666666666667
+      ],
+      "home_win_probability": 0.5945838637744476
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.08333333333333337,
+        -0.7552083333333333
+      ],
+      "home_win_probability": 0.47960948102725054
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "MIA",
+      "features": [
+        0.020833333333333315,
+        0.2760416666666667
+      ],
+      "home_win_probability": 0.551591653231789
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.09895833333333337,
+        -0.8229166666666665
+      ],
+      "home_win_probability": 0.4738447652695718
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "MIN",
+      "features": [
+        0.036458333333333315,
+        0.59375
+      ],
+      "home_win_probability": 0.5715714461426974
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "NYA",
+      "features": [
+        -0.04982002617801051,
+        -0.4308464223385689
+      ],
+      "home_win_probability": 0.5023889959082082
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "NYN",
+      "features": [
+        0.052083333333333315,
+        0.45833333333333337
+      ],
+      "home_win_probability": 0.5656701698687366
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "PHI",
+      "features": [
+        -0.02083333333333337,
+        0.21354166666666669
+      ],
+      "home_win_probability": 0.5431158866720401
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "PIT",
+      "features": [
+        0.01041666666666663,
+        0.14583333333333334
+      ],
+      "home_win_probability": 0.5428803000198283
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "SDN",
+      "features": [
+        -0.03645833333333337,
+        0.07812500000000003
+      ],
+      "home_win_probability": 0.5334651868951837
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "SEA",
+      "features": [
+        0.041666666666666685,
+        0.59375
+      ],
+      "home_win_probability": 0.5721742775973269
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "SFN",
+      "features": [
+        0.09895833333333331,
+        0.765625
+      ],
+      "home_win_probability": 0.5884891480709763
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "SLN",
+      "features": [
+        0.036458333333333315,
+        0.44270833333333337
+      ],
+      "home_win_probability": 0.5629620171928551
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.07291666666666663,
+        -0.15625
+      ],
+      "home_win_probability": 0.5155952989930472
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "TEX",
+      "features": [
+        0.020833333333333315,
+        0.53125
+      ],
+      "home_win_probability": 0.566200483720996
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "TOR",
+      "features": [
+        0.026041666666666685,
+        0.53125
+      ],
+      "home_win_probability": 0.5668051447990554
+    },
+    {
+      "home_team_id": "CHA",
+      "away_team_id": "WAS",
+      "features": [
+        0.036458333333333315,
+        0.2604166666666667
+      ],
+      "home_win_probability": 0.5525210481092309
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "ANA",
+      "features": [
+        0.14062499999999994,
+        1.2708333333333335
+      ],
+      "home_win_probability": 0.6212213246429734
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "ARI",
+      "features": [
+        0.015625,
+        0.71875
+      ],
+      "home_win_probability": 0.576261003086953
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "ATH",
+      "features": [
+        0.13020833333333331,
+        2.005208333333333
+      ],
+      "home_win_probability": 0.659336868490194
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.02604166666666674,
+        0.16145833333333337
+      ],
+      "home_win_probability": 0.5395016185585636
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "BAL",
+      "features": [
+        0.04952006980802787,
+        0.8755726439790577
+      ],
+      "home_win_probability": 0.5890119902838852
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "BOS",
+      "features": [
+        0.01041666666666663,
+        0.359375
+      ],
+      "home_win_probability": 0.5551571548099725
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "CHA",
+      "features": [
+        0.02604166666666663,
+        0.4739583333333333
+      ],
+      "home_win_probability": 0.5635357302927523
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "CIN",
+      "features": [
+        0.07291666666666663,
+        1.5989583333333335
+      ],
+      "home_win_probability": 0.6315613258849281
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "CLE",
+      "features": [
+        0.02083333333333326,
+        0.7083333333333334
+      ],
+      "home_win_probability": 0.5762715868836402
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "COL",
+      "features": [
+        0.16145833333333331,
+        1.765625
+      ],
+      "home_win_probability": 0.6501002612011295
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "DET",
+      "features": [
+        0.06770833333333331,
+        0.3958333333333333
+      ],
+      "home_win_probability": 0.5639184549900439
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "HOU",
+      "features": [
+        0.04166666666666663,
+        0.9322916666666666
+      ],
+      "home_win_probability": 0.5912996365164989
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "KCA",
+      "features": [
+        0.10416666666666663,
+        1.390625
+      ],
+      "home_win_probability": 0.6237079859692275
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.05729166666666674,
+        -0.28125
+      ],
+      "home_win_probability": 0.510189024426562
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "MIA",
+      "features": [
+        0.046874999999999944,
+        0.75
+      ],
+      "home_win_probability": 0.5816310918101921
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.07291666666666674,
+        -0.34895833333333326
+      ],
+      "home_win_probability": 0.5044130236976268
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "MIN",
+      "features": [
+        0.062499999999999944,
+        1.0677083333333333
+      ],
+      "home_win_probability": 0.6012400291442535
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.023778359511343883,
+        0.04311191099476441
+      ],
+      "home_win_probability": 0.5329335318797581
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "NYN",
+      "features": [
+        0.07812499999999994,
+        0.9322916666666666
+      ],
+      "home_win_probability": 0.5954581756887857
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "PHI",
+      "features": [
+        0.005208333333333259,
+        0.6875
+      ],
+      "home_win_probability": 0.57328387071204
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "PIT",
+      "features": [
+        0.03645833333333326,
+        0.6197916666666666
+      ],
+      "home_win_probability": 0.5730516112915063
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.01041666666666674,
+        0.5520833333333334
+      ],
+      "home_win_probability": 0.5637585659973217
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "SEA",
+      "features": [
+        0.06770833333333331,
+        1.0677083333333333
+      ],
+      "home_win_probability": 0.6018301958383536
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "SFN",
+      "features": [
+        0.12499999999999994,
+        1.2395833333333333
+      ],
+      "home_win_probability": 0.6177696395966468
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "SLN",
+      "features": [
+        0.062499999999999944,
+        0.9166666666666666
+      ],
+      "home_win_probability": 0.592802056723766
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.046875,
+        0.3177083333333333
+      ],
+      "home_win_probability": 0.5460616570049194
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "TEX",
+      "features": [
+        0.046874999999999944,
+        1.0052083333333333
+      ],
+      "home_win_probability": 0.5959780960243937
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "TOR",
+      "features": [
+        0.052083333333333315,
+        1.0052083333333333
+      ],
+      "home_win_probability": 0.5965708249047406
+    },
+    {
+      "home_team_id": "CHN",
+      "away_team_id": "WAS",
+      "features": [
+        0.062499999999999944,
+        0.734375
+      ],
+      "home_win_probability": 0.5825453458710496
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "ANA",
+      "features": [
+        0.06770833333333331,
+        -0.328125
+      ],
+      "home_win_probability": 0.5222277722712622
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "ARI",
+      "features": [
+        -0.05729166666666663,
+        -0.8802083333333334
+      ],
+      "home_win_probability": 0.4754391263016407
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "ATH",
+      "features": [
+        0.057291666666666685,
+        0.4062499999999999
+      ],
+      "home_win_probability": 0.5633022067392278
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.09895833333333337,
+        -1.4375
+      ],
+      "home_win_probability": 0.4384563662755008
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "BAL",
+      "features": [
+        -0.023396596858638763,
+        -0.7233856893542758
+      ],
+      "home_win_probability": 0.48853123090145756
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "BOS",
+      "features": [
+        -0.0625,
+        -1.2395833333333335
+      ],
+      "home_win_probability": 0.4540709765874849
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "CHA",
+      "features": [
+        -0.046875,
+        -1.125
+      ],
+      "home_win_probability": 0.4625101432696502
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "CHN",
+      "features": [
+        -0.07291666666666663,
+        -1.5989583333333335
+      ],
+      "home_win_probability": 0.432266339245471
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "CLE",
+      "features": [
+        -0.05208333333333337,
+        -0.890625
+      ],
+      "home_win_probability": 0.47544993607365627
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "COL",
+      "features": [
+        0.08854166666666669,
+        0.16666666666666663
+      ],
+      "home_win_probability": 0.5532261477772323
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "DET",
+      "features": [
+        -0.005208333333333315,
+        -1.203125
+      ],
+      "home_win_probability": 0.4628970231496204
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "HOU",
+      "features": [
+        -0.03125,
+        -0.6666666666666667
+      ],
+      "home_win_probability": 0.4908947526950656
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "KCA",
+      "features": [
+        0.03125,
+        -0.20833333333333337
+      ],
+      "home_win_probability": 0.524867263369254
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.13020833333333337,
+        -1.8802083333333335
+      ],
+      "home_win_probability": 0.4097488088127267
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "MIA",
+      "features": [
+        -0.026041666666666685,
+        -0.8489583333333334
+      ],
+      "home_win_probability": 0.48093603630223314
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.14583333333333337,
+        -1.9479166666666665
+      ],
+      "home_win_probability": 0.40417162284592295
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "MIN",
+      "features": [
+        -0.010416666666666685,
+        -0.53125
+      ],
+      "home_win_probability": 0.5012172362142946
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.09669502617801051,
+        -1.5558464223385688
+      ],
+      "home_win_probability": 0.4319645041201234
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "NYN",
+      "features": [
+        0.005208333333333315,
+        -0.6666666666666667
+      ],
+      "home_win_probability": 0.49520274708229667
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "PHI",
+      "features": [
+        -0.06770833333333337,
+        -0.9114583333333334
+      ],
+      "home_win_probability": 0.4724021753976178
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "PIT",
+      "features": [
+        -0.03645833333333337,
+        -0.9791666666666667
+      ],
+      "home_win_probability": 0.47216556280933836
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.08333333333333337,
+        -1.046875
+      ],
+      "home_win_probability": 0.4627353834726175
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "SEA",
+      "features": [
+        -0.005208333333333315,
+        -0.53125
+      ],
+      "home_win_probability": 0.501832780964167
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "SFN",
+      "features": [
+        0.052083333333333315,
+        -0.35937500000000006
+      ],
+      "home_win_probability": 0.5185730872401803
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "SLN",
+      "features": [
+        -0.010416666666666685,
+        -0.6822916666666667
+      ],
+      "home_win_probability": 0.4924494502684207
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.11979166666666663,
+        -1.28125
+      ],
+      "home_win_probability": 0.4449749868161407
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "TEX",
+      "features": [
+        -0.026041666666666685,
+        -0.59375
+      ],
+      "home_win_probability": 0.4957424019848345
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "TOR",
+      "features": [
+        -0.020833333333333315,
+        -0.59375
+      ],
+      "home_win_probability": 0.49635791404748575
+    },
+    {
+      "home_team_id": "CIN",
+      "away_team_id": "WAS",
+      "features": [
+        -0.010416666666666685,
+        -0.8645833333333334
+      ],
+      "home_win_probability": 0.481874316211825
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "ANA",
+      "features": [
+        0.11979166666666669,
+        0.5625
+      ],
+      "home_win_probability": 0.5794227462558001
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "ARI",
+      "features": [
+        -0.005208333333333259,
+        0.010416666666666664
+      ],
+      "home_win_probability": 0.5332289007387943
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "ATH",
+      "features": [
+        0.10937500000000006,
+        1.296875
+      ],
+      "home_win_probability": 0.6191658728977145
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "ATL",
+      "features": [
+        -0.046875,
+        -0.546875
+      ],
+      "home_win_probability": 0.49600139801897614
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "BAL",
+      "features": [
+        0.028686736474694607,
+        0.16723931064572425
+      ],
+      "home_win_probability": 0.5462551917374089
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "BOS",
+      "features": [
+        -0.01041666666666663,
+        -0.3489583333333333
+      ],
+      "home_win_probability": 0.5117975548599105
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "CHA",
+      "features": [
+        0.00520833333333337,
+        -0.23437500000000003
+      ],
+      "home_win_probability": 0.5202871140316263
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "CHN",
+      "features": [
+        -0.02083333333333326,
+        -0.7083333333333334
+      ],
+      "home_win_probability": 0.48970744269746297
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "CIN",
+      "features": [
+        0.05208333333333337,
+        0.890625
+      ],
+      "home_win_probability": 0.5901509857474331
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "COL",
+      "features": [
+        0.14062500000000006,
+        1.0572916666666667
+      ],
+      "home_win_probability": 0.6094851894264947
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "DET",
+      "features": [
+        0.046875000000000056,
+        -0.3125
+      ],
+      "home_win_probability": 0.5206755057991278
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "HOU",
+      "features": [
+        0.02083333333333337,
+        0.22395833333333331
+      ],
+      "home_win_probability": 0.5485984401872901
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "KCA",
+      "features": [
+        0.08333333333333337,
+        0.6822916666666666
+      ],
+      "home_win_probability": 0.5819991739777327
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "LAN",
+      "features": [
+        -0.078125,
+        -0.9895833333333334
+      ],
+      "home_win_probability": 0.4666571940798581
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "MIA",
+      "features": [
+        0.026041666666666685,
+        0.041666666666666664
+      ],
+      "home_win_probability": 0.5387077913264648
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "MIL",
+      "features": [
+        -0.09375,
+        -1.0572916666666665
+      ],
+      "home_win_probability": 0.46091027258411404
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "MIN",
+      "features": [
+        0.041666666666666685,
+        0.359375
+      ],
+      "home_win_probability": 0.5588024767298115
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "NYA",
+      "features": [
+        -0.04461169284467714,
+        -0.665221422338569
+      ],
+      "home_win_probability": 0.48940007350393333
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "NYN",
+      "features": [
+        0.057291666666666685,
+        0.22395833333333331
+      ],
+      "home_win_probability": 0.552862909768251
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "PHI",
+      "features": [
+        -0.015625,
+        -0.020833333333333336
+      ],
+      "home_win_probability": 0.5301959153085691
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "PIT",
+      "features": [
+        0.015625,
+        -0.08854166666666669
+      ],
+      "home_win_probability": 0.5299594322923947
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "SDN",
+      "features": [
+        -0.03125,
+        -0.15625
+      ],
+      "home_win_probability": 0.520513242944891
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "SEA",
+      "features": [
+        0.046875000000000056,
+        0.359375
+      ],
+      "home_win_probability": 0.5594094254672126
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "SFN",
+      "features": [
+        0.10416666666666669,
+        0.53125
+      ],
+      "home_win_probability": 0.575850228438429
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "SLN",
+      "features": [
+        0.041666666666666685,
+        0.20833333333333331
+      ],
+      "home_win_probability": 0.5501384082439054
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "TBA",
+      "features": [
+        -0.06770833333333326,
+        -0.390625
+      ],
+      "home_win_probability": 0.5026098065583176
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "TEX",
+      "features": [
+        0.026041666666666685,
+        0.296875
+      ],
+      "home_win_probability": 0.5533965151407367
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "TOR",
+      "features": [
+        0.031250000000000056,
+        0.296875
+      ],
+      "home_win_probability": 0.5540049651914338
+    },
+    {
+      "home_team_id": "CLE",
+      "away_team_id": "WAS",
+      "features": [
+        0.041666666666666685,
+        0.026041666666666664
+      ],
+      "home_win_probability": 0.5396416030080097
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "ANA",
+      "features": [
+        -0.02083333333333337,
+        -0.49479166666666663
+      ],
+      "home_win_probability": 0.5021026263808698
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "ARI",
+      "features": [
+        -0.14583333333333331,
+        -1.046875
+      ],
+      "home_win_probability": 0.45539841853592866
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "ATH",
+      "features": [
+        -0.03125,
+        0.23958333333333326
+      ],
+      "home_win_probability": 0.5433944715118963
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "ATL",
+      "features": [
+        -0.18750000000000006,
+        -1.6041666666666665
+      ],
+      "home_win_probability": 0.41873016763818954
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "BAL",
+      "features": [
+        -0.11193826352530545,
+        -0.8900523560209423
+      ],
+      "home_win_probability": 0.46843147283484576
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "BOS",
+      "features": [
+        -0.15104166666666669,
+        -1.40625
+      ],
+      "home_win_probability": 0.43418545016454346
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "CHA",
+      "features": [
+        -0.13541666666666669,
+        -1.2916666666666667
+      ],
+      "home_win_probability": 0.44255463430908587
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "CHN",
+      "features": [
+        -0.16145833333333331,
+        -1.765625
+      ],
+      "home_win_probability": 0.41261400024703515
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "CIN",
+      "features": [
+        -0.08854166666666669,
+        -0.16666666666666663
+      ],
+      "home_win_probability": 0.5131459625789253
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "CLE",
+      "features": [
+        -0.14062500000000006,
+        -1.0572916666666667
+      ],
+      "home_win_probability": 0.4554091682401517
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "DET",
+      "features": [
+        -0.09375,
+        -1.3697916666666667
+      ],
+      "home_win_probability": 0.442938577791686
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "HOU",
+      "features": [
+        -0.11979166666666669,
+        -0.8333333333333334
+      ],
+      "home_win_probability": 0.4707872600607999
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "KCA",
+      "features": [
+        -0.057291666666666685,
+        -0.375
+      ],
+      "home_win_probability": 0.5047478606269731
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "LAN",
+      "features": [
+        -0.21875000000000006,
+        -2.046875
+      ],
+      "home_win_probability": 0.39041620500203933
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "MIA",
+      "features": [
+        -0.11458333333333337,
+        -1.015625
+      ],
+      "home_win_probability": 0.4608671941657269
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "MIL",
+      "features": [
+        -0.23437500000000006,
+        -2.114583333333333
+      ],
+      "home_win_probability": 0.38493055326045666
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "MIN",
+      "features": [
+        -0.09895833333333337,
+        -0.6979166666666667
+      ],
+      "home_win_probability": 0.4810864736393403
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "NYA",
+      "features": [
+        -0.1852366928446772,
+        -1.7225130890052356
+      ],
+      "home_win_probability": 0.41231592166629166
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "NYN",
+      "features": [
+        -0.08333333333333337,
+        -0.8333333333333334
+      ],
+      "home_win_probability": 0.47508346226584813
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "PHI",
+      "features": [
+        -0.15625000000000006,
+        -1.078125
+      ],
+      "home_win_probability": 0.4523790828354566
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "PIT",
+      "features": [
+        -0.12500000000000006,
+        -1.1458333333333333
+      ],
+      "home_win_probability": 0.45214390453372066
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "SDN",
+      "features": [
+        -0.17187500000000006,
+        -1.2135416666666667
+      ],
+      "home_win_probability": 0.4427781620506497
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "SEA",
+      "features": [
+        -0.09375,
+        -0.6979166666666667
+      ],
+      "home_win_probability": 0.4817011717258457
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "SFN",
+      "features": [
+        -0.03645833333333337,
+        -0.5260416666666667
+      ],
+      "home_win_probability": 0.49844184821719084
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "SLN",
+      "features": [
+        -0.09895833333333337,
+        -0.8489583333333334
+      ],
+      "home_win_probability": 0.4723373584947945
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "TBA",
+      "features": [
+        -0.20833333333333331,
+        -1.4479166666666667
+      ],
+      "home_win_probability": 0.42517756923619676
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "TEX",
+      "features": [
+        -0.11458333333333337,
+        -0.7604166666666666
+      ],
+      "home_win_probability": 0.4756218499674051
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "TOR",
+      "features": [
+        -0.109375,
+        -0.7604166666666666
+      ],
+      "home_win_probability": 0.4762359738006254
+    },
+    {
+      "home_team_id": "COL",
+      "away_team_id": "WAS",
+      "features": [
+        -0.09895833333333337,
+        -1.03125
+      ],
+      "home_win_probability": 0.4618011547174911
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "ANA",
+      "features": [
+        0.07291666666666663,
+        0.875
+      ],
+      "home_win_probability": 0.5916547124550349
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "ARI",
+      "features": [
+        -0.052083333333333315,
+        0.3229166666666667
+      ],
+      "home_win_probability": 0.5457511038732744
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "ATH",
+      "features": [
+        0.0625,
+        1.609375
+      ],
+      "home_win_probability": 0.630978114429267
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "ATL",
+      "features": [
+        -0.09375000000000006,
+        -0.23437499999999994
+      ],
+      "home_win_probability": 0.5086019483914809
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "BAL",
+      "features": [
+        -0.018188263525305448,
+        0.4797393106457243
+      ],
+      "home_win_probability": 0.558717136568604
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "BOS",
+      "features": [
+        -0.057291666666666685,
+        -0.036458333333333315
+      ],
+      "home_win_probability": 0.5243818758251443
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "CHA",
+      "features": [
+        -0.041666666666666685,
+        0.078125
+      ],
+      "home_win_probability": 0.5328523436202447
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "CHN",
+      "features": [
+        -0.06770833333333331,
+        -0.3958333333333333
+      ],
+      "home_win_probability": 0.502307456554937
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "CIN",
+      "features": [
+        0.005208333333333315,
+        1.203125
+      ],
+      "home_win_probability": 0.6022851027873641
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "CLE",
+      "features": [
+        -0.046875000000000056,
+        0.3125
+      ],
+      "home_win_probability": 0.5457618490336337
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "COL",
+      "features": [
+        0.09375,
+        1.3697916666666667
+      ],
+      "home_win_probability": 0.6214140998142138
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "HOU",
+      "features": [
+        -0.026041666666666685,
+        0.5364583333333334
+      ],
+      "home_win_probability": 0.5610477432300723
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "KCA",
+      "features": [
+        0.036458333333333315,
+        0.9947916666666667
+      ],
+      "home_win_probability": 0.5942086857869457
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "LAN",
+      "features": [
+        -0.12500000000000006,
+        -0.6770833333333333
+      ],
+      "home_win_probability": 0.4792210958677402
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "MIA",
+      "features": [
+        -0.02083333333333337,
+        0.3541666666666667
+      ],
+      "home_win_probability": 0.5512067199033761
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "MIL",
+      "features": [
+        -0.14062500000000006,
+        -0.7447916666666665
+      ],
+      "home_win_probability": 0.47345680113551064
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "MIN",
+      "features": [
+        -0.00520833333333337,
+        0.671875
+      ],
+      "home_win_probability": 0.5711903306722727
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "NYA",
+      "features": [
+        -0.0914866928446772,
+        -0.3527214223385689
+      ],
+      "home_win_probability": 0.501999958842786
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "NYN",
+      "features": [
+        0.01041666666666663,
+        0.5364583333333334
+      ],
+      "home_win_probability": 0.5652877974201634
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "PHI",
+      "features": [
+        -0.06250000000000006,
+        0.2916666666666667
+      ],
+      "home_win_probability": 0.5427297091636922
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "PIT",
+      "features": [
+        -0.031250000000000056,
+        0.22395833333333334
+      ],
+      "home_win_probability": 0.5424940911234923
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "SDN",
+      "features": [
+        -0.07812500000000006,
+        0.15625000000000003
+      ],
+      "home_win_probability": 0.5330778650165408
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "SEA",
+      "features": [
+        0.0,
+        0.671875
+      ],
+      "home_win_probability": 0.5717932966342192
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "SFN",
+      "features": [
+        0.05729166666666663,
+        0.84375
+      ],
+      "home_win_probability": 0.5881122370540718
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "SLN",
+      "features": [
+        -0.00520833333333337,
+        0.5208333333333334
+      ],
+      "home_win_probability": 0.562579104199453
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "TBA",
+      "features": [
+        -0.11458333333333331,
+        -0.078125
+      ],
+      "home_win_probability": 0.5152066235428503
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "TEX",
+      "features": [
+        -0.02083333333333337,
+        0.609375
+      ],
+      "home_win_probability": 0.5658182197959836
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "TOR",
+      "features": [
+        -0.015625,
+        0.609375
+      ],
+      "home_win_probability": 0.5664230056803348
+    },
+    {
+      "home_team_id": "DET",
+      "away_team_id": "WAS",
+      "features": [
+        -0.00520833333333337,
+        0.3385416666666667
+      ],
+      "home_win_probability": 0.5521362648149523
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "ANA",
+      "features": [
+        0.09895833333333331,
+        0.33854166666666674
+      ],
+      "home_win_probability": 0.5642797900439768
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "ARI",
+      "features": [
+        -0.02604166666666663,
+        -0.21354166666666666
+      ],
+      "home_win_probability": 0.5178068495992557
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "ATH",
+      "features": [
+        0.08854166666666669,
+        1.0729166666666665
+      ],
+      "home_win_probability": 0.6044770806758238
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "ATL",
+      "features": [
+        -0.06770833333333337,
+        -0.7708333333333333
+      ],
+      "home_win_probability": 0.48054756889529404
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "BAL",
+      "features": [
+        0.007853403141361237,
+        -0.05671902268760906
+      ],
+      "home_win_probability": 0.530884888973855
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "BOS",
+      "features": [
+        -0.03125,
+        -0.5729166666666666
+      ],
+      "home_win_probability": 0.4963362433902918
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "CHA",
+      "features": [
+        -0.015625,
+        -0.45833333333333337
+      ],
+      "home_win_probability": 0.5048345399226746
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "CHN",
+      "features": [
+        -0.04166666666666663,
+        -0.9322916666666666
+      ],
+      "home_win_probability": 0.4742651824823128
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "CIN",
+      "features": [
+        0.03125,
+        0.6666666666666667
+      ],
+      "home_win_probability": 0.5751110494720153
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "CLE",
+      "features": [
+        -0.02083333333333337,
+        -0.22395833333333331
+      ],
+      "home_win_probability": 0.5178176717543039
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "COL",
+      "features": [
+        0.11979166666666669,
+        0.8333333333333334
+      ],
+      "home_win_probability": 0.5946674462341569
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "DET",
+      "features": [
+        0.026041666666666685,
+        -0.5364583333333334
+      ],
+      "home_win_probability": 0.5052235451245057
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "KCA",
+      "features": [
+        0.0625,
+        0.45833333333333337
+      ],
+      "home_win_probability": 0.5668796405610653
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "LAN",
+      "features": [
+        -0.09895833333333337,
+        -1.2135416666666667
+      ],
+      "home_win_probability": 0.45129896406352815
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "MIA",
+      "features": [
+        0.005208333333333315,
+        -0.18229166666666666
+      ],
+      "home_win_probability": 0.5233049324223072
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "MIL",
+      "features": [
+        -0.11458333333333337,
+        -1.28125
+      ],
+      "home_win_probability": 0.4455831645224239
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "MIN",
+      "features": [
+        0.020833333333333315,
+        0.13541666666666666
+      ],
+      "home_win_probability": 0.5435020123619371
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "NYA",
+      "features": [
+        -0.06544502617801051,
+        -0.8891797556719022
+      ],
+      "home_win_probability": 0.4739585034159461
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "NYN",
+      "features": [
+        0.036458333333333315,
+        0.0
+      ],
+      "home_win_probability": 0.5375269373419987
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "PHI",
+      "features": [
+        -0.03645833333333337,
+        -0.24479166666666666
+      ],
+      "home_win_probability": 0.5147648447312144
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "PIT",
+      "features": [
+        -0.00520833333333337,
+        -0.3125
+      ],
+      "home_win_probability": 0.514527706506101
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "SDN",
+      "features": [
+        -0.05208333333333337,
+        -0.3802083333333333
+      ],
+      "home_win_probability": 0.5050610237134964
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "SEA",
+      "features": [
+        0.026041666666666685,
+        0.13541666666666666
+      ],
+      "home_win_probability": 0.5441128376480096
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "SFN",
+      "features": [
+        0.08333333333333331,
+        0.30729166666666663
+      ],
+      "home_win_probability": 0.5606761709276697
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "SLN",
+      "features": [
+        0.020833333333333315,
+        -0.015625
+      ],
+      "home_win_probability": 0.5347876210524307
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "TBA",
+      "features": [
+        -0.08854166666666663,
+        -0.6145833333333334
+      ],
+      "home_win_probability": 0.4871490939557911
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "TEX",
+      "features": [
+        0.005208333333333315,
+        0.07291666666666669
+      ],
+      "home_win_probability": 0.5380635526948044
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "TOR",
+      "features": [
+        0.010416666666666685,
+        0.07291666666666669
+      ],
+      "home_win_probability": 0.5386754782673425
+    },
+    {
+      "home_team_id": "HOU",
+      "away_team_id": "WAS",
+      "features": [
+        0.020833333333333315,
+        -0.19791666666666666
+      ],
+      "home_win_probability": 0.5242423876832093
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "ANA",
+      "features": [
+        0.036458333333333315,
+        -0.11979166666666663
+      ],
+      "home_win_probability": 0.530605113356407
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "ARI",
+      "features": [
+        -0.08854166666666663,
+        -0.671875
+      ],
+      "home_win_probability": 0.4838259776006417
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "ATH",
+      "features": [
+        0.026041666666666685,
+        0.6145833333333333
+      ],
+      "home_win_probability": 0.5715502182501001
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.13020833333333337,
+        -1.2291666666666665
+      ],
+      "home_win_probability": 0.44674644158923243
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "BAL",
+      "features": [
+        -0.05464659685863876,
+        -0.5150523560209423
+      ],
+      "home_win_probability": 0.4969302470944898
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "BOS",
+      "features": [
+        -0.09375,
+        -1.03125
+      ],
+      "home_win_probability": 0.46241316979742003
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "CHA",
+      "features": [
+        -0.078125,
+        -0.9166666666666667
+      ],
+      "home_win_probability": 0.470873652280665
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "CHN",
+      "features": [
+        -0.10416666666666663,
+        -1.390625
+      ],
+      "home_win_probability": 0.4405311930451693
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "CIN",
+      "features": [
+        -0.03125,
+        0.20833333333333337
+      ],
+      "home_win_probability": 0.5415934330498496
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "CLE",
+      "features": [
+        -0.08333333333333337,
+        -0.6822916666666666
+      ],
+      "home_win_probability": 0.4838368021765476
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "COL",
+      "features": [
+        0.057291666666666685,
+        0.375
+      ],
+      "home_win_probability": 0.5615163286074175
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "DET",
+      "features": [
+        -0.036458333333333315,
+        -0.9947916666666667
+      ],
+      "home_win_probability": 0.47126139418156865
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "HOU",
+      "features": [
+        -0.0625,
+        -0.45833333333333337
+      ],
+      "home_win_probability": 0.4992947360764381
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.16145833333333337,
+        -1.671875
+      ],
+      "home_win_probability": 0.4179000388543466
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "MIA",
+      "features": [
+        -0.057291666666666685,
+        -0.640625
+      ],
+      "home_win_probability": 0.4893294002485901
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.17708333333333337,
+        -1.7395833333333333
+      ],
+      "home_win_probability": 0.41228940178259793
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "MIN",
+      "features": [
+        -0.041666666666666685,
+        -0.3229166666666667
+      ],
+      "home_win_probability": 0.5096170420285816
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "NYA",
+      "features": [
+        -0.1279450261780105,
+        -1.3475130890052356
+      ],
+      "home_win_probability": 0.4402280618209062
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "NYN",
+      "features": [
+        -0.026041666666666685,
+        -0.45833333333333337
+      ],
+      "home_win_probability": 0.5036035270926345
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "PHI",
+      "features": [
+        -0.09895833333333337,
+        -0.703125
+      ],
+      "home_win_probability": 0.480784555897781
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "PIT",
+      "features": [
+        -0.06770833333333337,
+        -0.7708333333333334
+      ],
+      "home_win_probability": 0.48054756889529404
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "SDN",
+      "features": [
+        -0.11458333333333337,
+        -0.8385416666666666
+      ],
+      "home_win_probability": 0.47109939557699765
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "SEA",
+      "features": [
+        -0.036458333333333315,
+        -0.3229166666666667
+      ],
+      "home_win_probability": 0.5102323499787073
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "SFN",
+      "features": [
+        0.020833333333333315,
+        -0.15104166666666669
+      ],
+      "home_win_probability": 0.5269564636580354
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "SLN",
+      "features": [
+        -0.041666666666666685,
+        -0.47395833333333337
+      ],
+      "home_win_probability": 0.5008498650353224
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.15104166666666663,
+        -1.0729166666666667
+      ],
+      "home_win_probability": 0.45328882240668544
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "TEX",
+      "features": [
+        -0.057291666666666685,
+        -0.38541666666666663
+      ],
+      "home_win_probability": 0.5041431938570291
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "TOR",
+      "features": [
+        -0.052083333333333315,
+        -0.38541666666666663
+      ],
+      "home_win_probability": 0.5047586955546507
+    },
+    {
+      "home_team_id": "KCA",
+      "away_team_id": "WAS",
+      "features": [
+        -0.041666666666666685,
+        -0.65625
+      ],
+      "home_win_probability": 0.4902685885704997
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "ANA",
+      "features": [
+        0.19791666666666669,
+        1.5520833333333335
+      ],
+      "home_win_probability": 0.6427060792050892
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "ARI",
+      "features": [
+        0.07291666666666674,
+        1.0
+      ],
+      "home_win_probability": 0.5986483533685227
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "ATH",
+      "features": [
+        0.18750000000000006,
+        2.286458333333333
+      ],
+      "home_win_probability": 0.6797741073399174
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "ATL",
+      "features": [
+        0.03125,
+        0.44270833333333337
+      ],
+      "home_win_probability": 0.5623561337183443
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "BAL",
+      "features": [
+        0.10681173647469461,
+        1.1568226439790577
+      ],
+      "home_win_probability": 0.6111802145529032
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "BOS",
+      "features": [
+        0.06770833333333337,
+        0.640625
+      ],
+      "home_win_probability": 0.5778426721643577
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "CHA",
+      "features": [
+        0.08333333333333337,
+        0.7552083333333333
+      ],
+      "home_win_probability": 0.5861125186794117
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "CHN",
+      "features": [
+        0.05729166666666674,
+        0.28125
+      ],
+      "home_win_probability": 0.5561493035394739
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "CIN",
+      "features": [
+        0.13020833333333337,
+        1.8802083333333335
+      ],
+      "home_win_probability": 0.6527873881578489
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "CLE",
+      "features": [
+        0.078125,
+        0.9895833333333334
+      ],
+      "home_win_probability": 0.59865876743255
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "COL",
+      "features": [
+        0.21875000000000006,
+        2.046875
+      ],
+      "home_win_probability": 0.6708149699807038
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "DET",
+      "features": [
+        0.12500000000000006,
+        0.6770833333333333
+      ],
+      "home_win_probability": 0.5864899729695393
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "HOU",
+      "features": [
+        0.09895833333333337,
+        1.2135416666666667
+      ],
+      "home_win_probability": 0.6134254518545424
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "KCA",
+      "features": [
+        0.16145833333333337,
+        1.671875
+      ],
+      "home_win_probability": 0.6451322658322571
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "MIA",
+      "features": [
+        0.10416666666666669,
+        1.03125
+      ],
+      "home_win_probability": 0.6039297267081695
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.015625,
+        -0.06770833333333326
+      ],
+      "home_win_probability": 0.52748375949433
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "MIN",
+      "features": [
+        0.11979166666666669,
+        1.3489583333333333
+      ],
+      "home_win_probability": 0.6231706545887018
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "NYA",
+      "features": [
+        0.03351330715532286,
+        0.3243619109947644
+      ],
+      "home_win_probability": 0.5558456570980791
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "NYN",
+      "features": [
+        0.13541666666666669,
+        1.2135416666666667
+      ],
+      "home_win_probability": 0.617504491137549
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "PHI",
+      "features": [
+        0.0625,
+        0.96875
+      ],
+      "home_win_probability": 0.5957181627151601
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "PIT",
+      "features": [
+        0.09375,
+        0.9010416666666666
+      ],
+      "home_win_probability": 0.5954894981452081
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "SDN",
+      "features": [
+        0.046875,
+        0.8333333333333334
+      ],
+      "home_win_probability": 0.5863322889938547
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "SEA",
+      "features": [
+        0.12500000000000006,
+        1.3489583333333333
+      ],
+      "home_win_probability": 0.6237486754587194
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "SFN",
+      "features": [
+        0.18229166666666669,
+        1.5208333333333333
+      ],
+      "home_win_probability": 0.6393365112996866
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "SLN",
+      "features": [
+        0.11979166666666669,
+        1.1979166666666667
+      ],
+      "home_win_probability": 0.614899508228578
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "TBA",
+      "features": [
+        0.01041666666666674,
+        0.5989583333333333
+      ],
+      "home_win_probability": 0.5688507844612074
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "TEX",
+      "features": [
+        0.10416666666666669,
+        1.2864583333333333
+      ],
+      "home_win_probability": 0.6180142536669544
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "TOR",
+      "features": [
+        0.10937500000000006,
+        1.2864583333333333
+      ],
+      "home_win_probability": 0.61859534309053
+    },
+    {
+      "home_team_id": "LAN",
+      "away_team_id": "WAS",
+      "features": [
+        0.11979166666666669,
+        1.015625
+      ],
+      "home_win_probability": 0.6048283592752474
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "ANA",
+      "features": [
+        0.09375,
+        0.5208333333333334
+      ],
+      "home_win_probability": 0.574055668879981
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "ARI",
+      "features": [
+        -0.031249999999999944,
+        -0.03125
+      ],
+      "home_win_probability": 0.5277527857586428
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "ATH",
+      "features": [
+        0.08333333333333337,
+        1.2552083333333333
+      ],
+      "home_win_probability": 0.6139680711426312
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.07291666666666669,
+        -0.5885416666666666
+      ],
+      "home_win_probability": 0.4905058427207657
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "BAL",
+      "features": [
+        0.0026450698080279222,
+        0.1255726439790576
+      ],
+      "home_win_probability": 0.5408002935003787
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "BOS",
+      "features": [
+        -0.036458333333333315,
+        -0.390625
+      ],
+      "home_win_probability": 0.5063027997100822
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "CHA",
+      "features": [
+        -0.020833333333333315,
+        -0.2760416666666667
+      ],
+      "home_win_probability": 0.5147973240429028
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "CHN",
+      "features": [
+        -0.046874999999999944,
+        -0.75
+      ],
+      "home_win_probability": 0.4842146247888232
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "CIN",
+      "features": [
+        0.026041666666666685,
+        0.8489583333333334
+      ],
+      "home_win_probability": 0.5848227161137063
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "CLE",
+      "features": [
+        -0.026041666666666685,
+        -0.041666666666666664
+      ],
+      "home_win_probability": 0.5277635882686115
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "COL",
+      "features": [
+        0.11458333333333337,
+        1.015625
+      ],
+      "home_win_probability": 0.6042397141874065
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "DET",
+      "features": [
+        0.02083333333333337,
+        -0.3541666666666667
+      ],
+      "home_win_probability": 0.5151860188510188
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "HOU",
+      "features": [
+        -0.005208333333333315,
+        0.18229166666666666
+      ],
+      "home_win_probability": 0.5431481524872354
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "KCA",
+      "features": [
+        0.057291666666666685,
+        0.640625
+      ],
+      "home_win_probability": 0.5766409521693281
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.10416666666666669,
+        -1.03125
+      ],
+      "home_win_probability": 0.46118925475073036
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.11979166666666669,
+        -1.0989583333333333
+      ],
+      "home_win_probability": 0.4554521674724717
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "MIN",
+      "features": [
+        0.015625,
+        0.3177083333333333
+      ],
+      "home_win_probability": 0.5533750903892902
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "NYA",
+      "features": [
+        -0.07065335951134383,
+        -0.7068880890052356
+      ],
+      "home_win_probability": 0.4839074338572758
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "NYN",
+      "features": [
+        0.03125,
+        0.18229166666666666
+      ],
+      "home_win_probability": 0.5474216342275599
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "PHI",
+      "features": [
+        -0.041666666666666685,
+        -0.0625
+      ],
+      "home_win_probability": 0.5247159336329446
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "PIT",
+      "features": [
+        -0.010416666666666685,
+        -0.13020833333333334
+      ],
+      "home_win_probability": 0.5244791661606154
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "SDN",
+      "features": [
+        -0.057291666666666685,
+        -0.19791666666666666
+      ],
+      "home_win_probability": 0.5150236285843566
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "SEA",
+      "features": [
+        0.02083333333333337,
+        0.3177083333333333
+      ],
+      "home_win_probability": 0.5539835461037604
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "SFN",
+      "features": [
+        0.078125,
+        0.4895833333333333
+      ],
+      "home_win_probability": 0.5704713572156552
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "SLN",
+      "features": [
+        0.015625,
+        0.16666666666666666
+      ],
+      "home_win_probability": 0.5446912824379343
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.09374999999999994,
+        -0.4322916666666667
+      ],
+      "home_win_probability": 0.4971132509784192
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "TEX",
+      "features": [
+        0.0,
+        0.25520833333333337
+      ],
+      "home_win_probability": 0.5479564237496737
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "TOR",
+      "features": [
+        0.00520833333333337,
+        0.25520833333333337
+      ],
+      "home_win_probability": 0.5485662393709743
+    },
+    {
+      "home_team_id": "MIA",
+      "away_team_id": "WAS",
+      "features": [
+        0.015625,
+        -0.015625
+      ],
+      "home_win_probability": 0.5341749980387567
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "ANA",
+      "features": [
+        0.21354166666666669,
+        1.6197916666666665
+      ],
+      "home_win_probability": 0.6479950793376854
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "ARI",
+      "features": [
+        0.08854166666666674,
+        1.0677083333333333
+      ],
+      "home_win_probability": 0.6041878883235204
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "ATH",
+      "features": [
+        0.20312500000000006,
+        2.3541666666666665
+      ],
+      "home_win_probability": 0.6847835104602997
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "ATL",
+      "features": [
+        0.046875,
+        0.5104166666666666
+      ],
+      "home_win_probability": 0.5680351392473691
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "BAL",
+      "features": [
+        0.12243673647469461,
+        1.224530977312391
+      ],
+      "home_win_probability": 0.6166575412611733
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "BOS",
+      "features": [
+        0.08333333333333337,
+        0.7083333333333333
+      ],
+      "home_win_probability": 0.5834695668099936
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "CHA",
+      "features": [
+        0.09895833333333337,
+        0.8229166666666665
+      ],
+      "home_win_probability": 0.59170707039024
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "CHN",
+      "features": [
+        0.07291666666666674,
+        0.34895833333333326
+      ],
+      "home_win_probability": 0.5618460975661216
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "CIN",
+      "features": [
+        0.14583333333333337,
+        1.9479166666666665
+      ],
+      "home_win_probability": 0.6580065643818397
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "CLE",
+      "features": [
+        0.09375,
+        1.0572916666666665
+      ],
+      "home_win_probability": 0.6041982536835674
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "COL",
+      "features": [
+        0.23437500000000006,
+        2.114583333333333
+      ],
+      "home_win_probability": 0.6758977029110029
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "DET",
+      "features": [
+        0.14062500000000006,
+        0.7447916666666665
+      ],
+      "home_win_probability": 0.5920829734971994
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "HOU",
+      "features": [
+        0.11458333333333337,
+        1.28125
+      ],
+      "home_win_probability": 0.6188908723046169
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "KCA",
+      "features": [
+        0.17708333333333337,
+        1.7395833333333333
+      ],
+      "home_win_probability": 0.6504048867977174
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "LAN",
+      "features": [
+        0.015625,
+        0.06770833333333326
+      ],
+      "home_win_probability": 0.5389867824853588
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "MIA",
+      "features": [
+        0.11979166666666669,
+        1.0989583333333333
+      ],
+      "home_win_probability": 0.6094439232568424
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "MIN",
+      "features": [
+        0.13541666666666669,
+        1.4166666666666665
+      ],
+      "home_win_probability": 0.6285817190197328
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "NYA",
+      "features": [
+        0.04913830715532286,
+        0.3920702443280977
+      ],
+      "home_win_probability": 0.5615432758693462
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "NYN",
+      "features": [
+        0.15104166666666669,
+        1.28125
+      ],
+      "home_win_probability": 0.62294768951596
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "PHI",
+      "features": [
+        0.078125,
+        1.0364583333333333
+      ],
+      "home_win_probability": 0.6012712036975255
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "PIT",
+      "features": [
+        0.109375,
+        0.9687499999999999
+      ],
+      "home_win_probability": 0.6010435765254104
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "SDN",
+      "features": [
+        0.0625,
+        0.9010416666666666
+      ],
+      "home_win_probability": 0.5919259383342526
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "SEA",
+      "features": [
+        0.14062500000000006,
+        1.4166666666666665
+      ],
+      "home_win_probability": 0.6291563791235802
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "SFN",
+      "features": [
+        0.19791666666666669,
+        1.5885416666666665
+      ],
+      "home_win_probability": 0.6446478125607482
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "SLN",
+      "features": [
+        0.13541666666666669,
+        1.265625
+      ],
+      "home_win_probability": 0.6203569862283573
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "TBA",
+      "features": [
+        0.02604166666666674,
+        0.6666666666666665
+      ],
+      "home_win_probability": 0.5745092788633442
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "TEX",
+      "features": [
+        0.11979166666666669,
+        1.3541666666666665
+      ],
+      "home_win_probability": 0.6234546213119883
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "TOR",
+      "features": [
+        0.12500000000000006,
+        1.3541666666666665
+      ],
+      "home_win_probability": 0.6240324693941505
+    },
+    {
+      "home_team_id": "MIL",
+      "away_team_id": "WAS",
+      "features": [
+        0.13541666666666669,
+        1.0833333333333333
+      ],
+      "home_win_probability": 0.610338117052921
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "ANA",
+      "features": [
+        0.078125,
+        0.20312500000000006
+      ],
+      "home_win_probability": 0.5541013486030643
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "ARI",
+      "features": [
+        -0.046874999999999944,
+        -0.3489583333333333
+      ],
+      "home_win_probability": 0.507490330659739
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "ATH",
+      "features": [
+        0.06770833333333337,
+        0.9375
+      ],
+      "home_win_probability": 0.5945629673026787
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.08854166666666669,
+        -0.90625
+      ],
+      "home_win_probability": 0.47024943726511104
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "BAL",
+      "features": [
+        -0.012979930191972078,
+        -0.19213568935427572
+      ],
+      "home_win_probability": 0.5205891178608283
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "BOS",
+      "features": [
+        -0.052083333333333315,
+        -0.7083333333333333
+      ],
+      "home_win_probability": 0.48601633278011575
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "CHA",
+      "features": [
+        -0.036458333333333315,
+        -0.59375
+      ],
+      "home_win_probability": 0.4945114184390768
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "CHN",
+      "features": [
+        -0.062499999999999944,
+        -1.0677083333333333
+      ],
+      "home_win_probability": 0.463981427807917
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "CIN",
+      "features": [
+        0.010416666666666685,
+        0.53125
+      ],
+      "home_win_probability": 0.564990571851858
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "CLE",
+      "features": [
+        -0.041666666666666685,
+        -0.359375
+      ],
+      "home_win_probability": 0.5075011641313925
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "COL",
+      "features": [
+        0.09895833333333337,
+        0.6979166666666667
+      ],
+      "home_win_probability": 0.5846763897884375
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "DET",
+      "features": [
+        0.00520833333333337,
+        -0.671875
+      ],
+      "home_win_probability": 0.4949004193831635
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "HOU",
+      "features": [
+        -0.020833333333333315,
+        -0.13541666666666666
+      ],
+      "home_win_probability": 0.5229491583687408
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "KCA",
+      "features": [
+        0.041666666666666685,
+        0.3229166666666667
+      ],
+      "home_win_probability": 0.5567142215293034
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.11979166666666669,
+        -1.3489583333333333
+      ],
+      "home_win_probability": 0.44109538199032367
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "MIA",
+      "features": [
+        -0.015625,
+        -0.3177083333333333
+      ],
+      "home_win_probability": 0.5129954109072573
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.13541666666666669,
+        -1.4166666666666665
+      ],
+      "home_win_probability": 0.4354062657405211
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.08627835951134383,
+        -1.0245964223385688
+      ],
+      "home_win_probability": 0.46367553371436604
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "NYN",
+      "features": [
+        0.015625,
+        -0.13541666666666666
+      ],
+      "home_win_probability": 0.5272471285677013
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "PHI",
+      "features": [
+        -0.057291666666666685,
+        -0.3802083333333333
+      ],
+      "home_win_probability": 0.5044455288675123
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "PIT",
+      "features": [
+        -0.026041666666666685,
+        -0.44791666666666663
+      ],
+      "home_win_probability": 0.5042082047641925
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.07291666666666669,
+        -0.515625
+      ],
+      "home_win_probability": 0.4947378982309326
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "SEA",
+      "features": [
+        0.00520833333333337,
+        0.0
+      ],
+      "home_win_probability": 0.5338524684341944
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "SFN",
+      "features": [
+        0.0625,
+        0.171875
+      ],
+      "home_win_probability": 0.5504806092402047
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "SLN",
+      "features": [
+        0.0,
+        -0.15104166666666666
+      ],
+      "home_win_probability": 0.5245007859830941
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.10937499999999994,
+        -0.75
+      ],
+      "home_win_probability": 0.47683935683741047
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "TEX",
+      "features": [
+        -0.015625,
+        -0.06249999999999997
+      ],
+      "home_win_probability": 0.5277851932105418
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "TOR",
+      "features": [
+        -0.01041666666666663,
+        -0.06249999999999997
+      ],
+      "home_win_probability": 0.5283988006139352
+    },
+    {
+      "home_team_id": "MIN",
+      "away_team_id": "WAS",
+      "features": [
+        0.0,
+        -0.3333333333333333
+      ],
+      "home_win_probability": 0.513934308929173
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "ANA",
+      "features": [
+        0.16440335951134383,
+        1.2277214223385688
+      ],
+      "home_win_probability": 0.6215107103139776
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "ARI",
+      "features": [
+        0.03940335951134388,
+        0.6756380890052356
+      ],
+      "home_win_probability": 0.5765613248648361
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "ATH",
+      "features": [
+        0.1539866928446772,
+        1.9620964223385688
+      ],
+      "home_win_probability": 0.6596130898665428
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.002263307155322858,
+        0.11834642233856896
+      ],
+      "home_win_probability": 0.5398071878142219
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "BAL",
+      "features": [
+        0.07329842931937175,
+        0.8324607329842932
+      ],
+      "home_win_probability": 0.5893097155128763
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "BOS",
+      "features": [
+        0.03419502617801051,
+        0.3162630890052356
+      ],
+      "home_win_probability": 0.5554608955067554
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "CHA",
+      "features": [
+        0.04982002617801051,
+        0.4308464223385689
+      ],
+      "home_win_probability": 0.5638382447345333
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "CHN",
+      "features": [
+        0.023778359511343883,
+        -0.04311191099476441
+      ],
+      "home_win_probability": 0.5335458206305133
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "CIN",
+      "features": [
+        0.09669502617801051,
+        1.5558464223385688
+      ],
+      "home_win_probability": 0.6318474934200737
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "CLE",
+      "features": [
+        0.04461169284467714,
+        0.665221422338569
+      ],
+      "home_win_probability": 0.5765719066720985
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "COL",
+      "features": [
+        0.1852366928446772,
+        1.7225130890052356
+      ],
+      "home_win_probability": 0.6503800006284631
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "DET",
+      "features": [
+        0.0914866928446772,
+        0.3527214223385689
+      ],
+      "home_win_probability": 0.5642209092942478
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "HOU",
+      "features": [
+        0.06544502617801051,
+        0.8891797556719022
+      ],
+      "home_win_probability": 0.5915968535974813
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "KCA",
+      "features": [
+        0.1279450261780105,
+        1.3475130890052356
+      ],
+      "home_win_probability": 0.6239966217217828
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.03351330715532286,
+        -0.3243619109947644
+      ],
+      "home_win_probability": 0.5104963962674657
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "MIA",
+      "features": [
+        0.07065335951134383,
+        0.7068880890052356
+      ],
+      "home_win_probability": 0.5819303687874721
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.04913830715532286,
+        -0.3920702443280977
+      ],
+      "home_win_probability": 0.5047205014628119
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "MIN",
+      "features": [
+        0.08627835951134383,
+        1.0245964223385688
+      ],
+      "home_win_probability": 0.601534888737402
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "NYN",
+      "features": [
+        0.10190335951134383,
+        0.8891797556719022
+      ],
+      "home_win_probability": 0.595754436084484
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "PHI",
+      "features": [
+        0.028986692844677142,
+        0.6443880890052356
+      ],
+      "home_win_probability": 0.5735847411605615
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "PIT",
+      "features": [
+        0.06023669284467714,
+        0.5766797556719022
+      ],
+      "home_win_probability": 0.5733525236276649
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "SDN",
+      "features": [
+        0.013361692844677142,
+        0.508971422338569
+      ],
+      "home_win_probability": 0.5640610454687156
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "SEA",
+      "features": [
+        0.0914866928446772,
+        1.0245964223385688
+      ],
+      "home_win_probability": 0.6021249078246251
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "SFN",
+      "features": [
+        0.14877835951134383,
+        1.1964714223385688
+      ],
+      "home_win_probability": 0.6180600410138052
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "SLN",
+      "features": [
+        0.08627835951134383,
+        0.8735547556719022
+      ],
+      "home_win_probability": 0.5930989330749687
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.023096640488656117,
+        0.2745964223385689
+      ],
+      "home_win_probability": 0.5463665334296003
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "TEX",
+      "features": [
+        0.07065335951134383,
+        0.962096422338569
+      ],
+      "home_win_probability": 0.5962742338198742
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "TOR",
+      "features": [
+        0.0758616928446772,
+        0.962096422338569
+      ],
+      "home_win_probability": 0.5968668221204224
+    },
+    {
+      "home_team_id": "NYA",
+      "away_team_id": "WAS",
+      "features": [
+        0.08627835951134383,
+        0.6912630890052356
+      ],
+      "home_win_probability": 0.5828444379067832
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "ANA",
+      "features": [
+        0.0625,
+        0.33854166666666674
+      ],
+      "home_win_probability": 0.5600375561243259
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "ARI",
+      "features": [
+        -0.062499999999999944,
+        -0.21354166666666666
+      ],
+      "home_win_probability": 0.5135022462356157
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "ATH",
+      "features": [
+        0.05208333333333337,
+        1.0729166666666665
+      ],
+      "home_win_probability": 0.6003490280747699
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.10416666666666669,
+        -0.7708333333333333
+      ],
+      "home_win_probability": 0.47624678524132735
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "BAL",
+      "features": [
+        -0.028604930191972078,
+        -0.05671902268760906
+      ],
+      "home_win_probability": 0.5265902957928335
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "BOS",
+      "features": [
+        -0.06770833333333331,
+        -0.5729166666666666
+      ],
+      "home_win_probability": 0.4920279995661528
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "CHA",
+      "features": [
+        -0.052083333333333315,
+        -0.45833333333333337
+      ],
+      "home_win_probability": 0.5005258365225316
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "CHN",
+      "features": [
+        -0.07812499999999994,
+        -0.9322916666666666
+      ],
+      "home_win_probability": 0.46996975486146914
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "CIN",
+      "features": [
+        -0.005208333333333315,
+        0.6666666666666667
+      ],
+      "home_win_probability": 0.5708940773417069
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "CLE",
+      "features": [
+        -0.057291666666666685,
+        -0.22395833333333331
+      ],
+      "home_win_probability": 0.5135130742342408
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "COL",
+      "features": [
+        0.08333333333333337,
+        0.8333333333333334
+      ],
+      "home_win_probability": 0.5905063685209281
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "DET",
+      "features": [
+        -0.01041666666666663,
+        -0.5364583333333334
+      ],
+      "home_win_probability": 0.5009148802745644
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "HOU",
+      "features": [
+        -0.036458333333333315,
+        0.0
+      ],
+      "home_win_probability": 0.5289475251796147
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "KCA",
+      "features": [
+        0.026041666666666685,
+        0.45833333333333337
+      ],
+      "home_win_probability": 0.5626431001600044
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.13541666666666669,
+        -1.2135416666666667
+      ],
+      "home_win_probability": 0.44703467392103885
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "MIA",
+      "features": [
+        -0.03125,
+        -0.18229166666666666
+      ],
+      "home_win_probability": 0.5190038182861765
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.15104166666666669,
+        -1.28125
+      ],
+      "home_win_probability": 0.4413294428717566
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "MIN",
+      "features": [
+        -0.015625,
+        0.13541666666666666
+      ],
+      "home_win_probability": 0.5392226726089068
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.10190335951134383,
+        -0.8891797556719022
+      ],
+      "home_win_probability": 0.46966337203551733
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "PHI",
+      "features": [
+        -0.07291666666666669,
+        -0.24479166666666666
+      ],
+      "home_win_probability": 0.5104587589772965
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "PIT",
+      "features": [
+        -0.041666666666666685,
+        -0.3125
+      ],
+      "home_win_probability": 0.5102215186050569
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.08854166666666669,
+        -0.3802083333333333
+      ],
+      "home_win_probability": 0.5007523421232607
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "SEA",
+      "features": [
+        -0.01041666666666663,
+        0.13541666666666666
+      ],
+      "home_win_probability": 0.5398343758826671
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "SFN",
+      "features": [
+        0.046875,
+        0.30729166666666663
+      ],
+      "home_win_probability": 0.556426431830819
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "SLN",
+      "features": [
+        -0.015625,
+        -0.015625
+      ],
+      "home_win_probability": 0.5304971588443966
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.12499999999999994,
+        -0.6145833333333334
+      ],
+      "home_win_probability": 0.48284414650927177
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "TEX",
+      "features": [
+        -0.03125,
+        0.07291666666666669
+      ],
+      "home_win_probability": 0.5337769640099175
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "TOR",
+      "features": [
+        -0.02604166666666663,
+        0.07291666666666669
+      ],
+      "home_win_probability": 0.534389654214024
+    },
+    {
+      "home_team_id": "NYN",
+      "away_team_id": "WAS",
+      "features": [
+        -0.015625,
+        -0.19791666666666666
+      ],
+      "home_win_probability": 0.5199419725694316
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "ANA",
+      "features": [
+        0.13541666666666669,
+        0.5833333333333334
+      ],
+      "home_win_probability": 0.5823987900416949
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "ARI",
+      "features": [
+        0.01041666666666674,
+        0.03125
+      ],
+      "home_win_probability": 0.5362702108309995
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "ATH",
+      "features": [
+        0.12500000000000006,
+        1.3177083333333333
+      ],
+      "home_win_probability": 0.6220441336094588
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "ATL",
+      "features": [
+        -0.03125,
+        -0.5260416666666666
+      ],
+      "home_win_probability": 0.4990573948437663
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "BAL",
+      "features": [
+        0.04431173647469461,
+        0.1880726439790576
+      ],
+      "home_win_probability": 0.5492833682723911
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "BOS",
+      "features": [
+        0.00520833333333337,
+        -0.328125
+      ],
+      "home_win_probability": 0.5148514559511652
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "CHA",
+      "features": [
+        0.02083333333333337,
+        -0.21354166666666669
+      ],
+      "home_win_probability": 0.5233373694225149
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "CHN",
+      "features": [
+        -0.005208333333333259,
+        -0.6875
+      ],
+      "home_win_probability": 0.49276257499817117
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "CIN",
+      "features": [
+        0.06770833333333337,
+        0.9114583333333334
+      ],
+      "home_win_probability": 0.5931044256030676
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "CLE",
+      "features": [
+        0.015625,
+        0.020833333333333336
+      ],
+      "home_win_probability": 0.5362809897012569
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "COL",
+      "features": [
+        0.15625000000000006,
+        1.078125
+      ],
+      "home_win_probability": 0.6123908123124463
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "DET",
+      "features": [
+        0.06250000000000006,
+        -0.2916666666666667
+      ],
+      "home_win_probability": 0.523725552279913
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "HOU",
+      "features": [
+        0.03645833333333337,
+        0.24479166666666666
+      ],
+      "home_win_probability": 0.5516238146338636
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "KCA",
+      "features": [
+        0.09895833333333337,
+        0.703125
+      ],
+      "home_win_probability": 0.5849700452847095
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "LAN",
+      "features": [
+        -0.0625,
+        -0.96875
+      ],
+      "home_win_probability": 0.4697008874186238
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "MIA",
+      "features": [
+        0.041666666666666685,
+        0.0625
+      ],
+      "home_win_probability": 0.5417440821495418
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "MIL",
+      "features": [
+        -0.078125,
+        -1.0364583333333333
+      ],
+      "home_win_probability": 0.4639490889324632
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "MIN",
+      "features": [
+        0.057291666666666685,
+        0.3802083333333333
+      ],
+      "home_win_probability": 0.561814086948134
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "NYA",
+      "features": [
+        -0.028986692844677142,
+        -0.6443880890052356
+      ],
+      "home_win_probability": 0.49245513877507313
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "NYN",
+      "features": [
+        0.07291666666666669,
+        0.24479166666666666
+      ],
+      "home_win_probability": 0.5558828408803597
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "PIT",
+      "features": [
+        0.03125,
+        -0.06770833333333334
+      ],
+      "home_win_probability": 0.5330033883854577
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "SDN",
+      "features": [
+        -0.015625,
+        -0.13541666666666666
+      ],
+      "home_win_probability": 0.5235633771526101
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "SEA",
+      "features": [
+        0.06250000000000006,
+        0.3802083333333333
+      ],
+      "home_win_probability": 0.5624201369269958
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "SFN",
+      "features": [
+        0.11979166666666669,
+        0.5520833333333333
+      ],
+      "home_win_probability": 0.5788331767265211
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "SLN",
+      "features": [
+        0.057291666666666685,
+        0.22916666666666666
+      ],
+      "home_win_probability": 0.5531618682069362
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "TBA",
+      "features": [
+        -0.05208333333333326,
+        -0.3697916666666667
+      ],
+      "home_win_probability": 0.5056656687070072
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "TEX",
+      "features": [
+        0.041666666666666685,
+        0.31770833333333337
+      ],
+      "home_win_probability": 0.5564157339012938
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "TOR",
+      "features": [
+        0.046875000000000056,
+        0.31770833333333337
+      ],
+      "home_win_probability": 0.5570233632069832
+    },
+    {
+      "home_team_id": "PHI",
+      "away_team_id": "WAS",
+      "features": [
+        0.057291666666666685,
+        0.046875
+      ],
+      "home_win_probability": 0.5426769652574227
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "ANA",
+      "features": [
+        0.10416666666666669,
+        0.6510416666666667
+      ],
+      "home_win_probability": 0.5826296680567912
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "ARI",
+      "features": [
+        -0.02083333333333326,
+        0.09895833333333334
+      ],
+      "home_win_probability": 0.536506295645856
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "ATH",
+      "features": [
+        0.09375000000000006,
+        1.3854166666666665
+      ],
+      "home_win_probability": 0.6222673090046882
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "ATL",
+      "features": [
+        -0.0625,
+        -0.45833333333333326
+      ],
+      "home_win_probability": 0.4992947360764381
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "BAL",
+      "features": [
+        0.013061736474694607,
+        0.2557809773123909
+      ],
+      "home_win_probability": 0.5495183932683207
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "BOS",
+      "features": [
+        -0.02604166666666663,
+        -0.26041666666666663
+      ],
+      "home_win_probability": 0.5150885850736242
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "CHA",
+      "features": [
+        -0.01041666666666663,
+        -0.14583333333333334
+      ],
+      "home_win_probability": 0.5235741889827334
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "CHN",
+      "features": [
+        -0.03645833333333326,
+        -0.6197916666666666
+      ],
+      "home_win_probability": 0.4929998687642365
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "CIN",
+      "features": [
+        0.03645833333333337,
+        0.9791666666666667
+      ],
+      "home_win_probability": 0.5933335176881538
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "CLE",
+      "features": [
+        -0.015625,
+        0.08854166666666669
+      ],
+      "home_win_probability": 0.5365170737712988
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "COL",
+      "features": [
+        0.12500000000000006,
+        1.1458333333333333
+      ],
+      "home_win_probability": 0.6126161380141061
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "DET",
+      "features": [
+        0.031250000000000056,
+        -0.22395833333333334
+      ],
+      "home_win_probability": 0.523962354409237
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "HOU",
+      "features": [
+        0.00520833333333337,
+        0.3125
+      ],
+      "home_win_probability": 0.5518586149085245
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "KCA",
+      "features": [
+        0.06770833333333337,
+        0.7708333333333334
+      ],
+      "home_win_probability": 0.5852005142108365
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "LAN",
+      "features": [
+        -0.09375,
+        -0.9010416666666666
+      ],
+      "home_win_probability": 0.4699373645309702
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "MIA",
+      "features": [
+        0.010416666666666685,
+        0.13020833333333334
+      ],
+      "home_win_probability": 0.541979760335579
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "MIL",
+      "features": [
+        -0.109375,
+        -0.9687499999999999
+      ],
+      "home_win_probability": 0.464185205014785
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "MIN",
+      "features": [
+        0.026041666666666685,
+        0.44791666666666663
+      ],
+      "home_win_probability": 0.5620477875820412
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "NYA",
+      "features": [
+        -0.06023669284467714,
+        -0.5766797556719022
+      ],
+      "home_win_probability": 0.49269242829586185
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "NYN",
+      "features": [
+        0.041666666666666685,
+        0.3125
+      ],
+      "home_win_probability": 0.5561172055383862
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "PHI",
+      "features": [
+        -0.03125,
+        0.06770833333333334
+      ],
+      "home_win_probability": 0.5334759742451629
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "SDN",
+      "features": [
+        -0.046875,
+        -0.06770833333333331
+      ],
+      "home_win_probability": 0.5238001865990122
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "SEA",
+      "features": [
+        0.031250000000000056,
+        0.44791666666666663
+      ],
+      "home_win_probability": 0.562653765950768
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "SFN",
+      "features": [
+        0.08854166666666669,
+        0.6197916666666666
+      ],
+      "home_win_probability": 0.5790646012649155
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "SLN",
+      "features": [
+        0.026041666666666685,
+        0.296875
+      ],
+      "home_win_probability": 0.5533965151407367
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "TBA",
+      "features": [
+        -0.08333333333333326,
+        -0.30208333333333337
+      ],
+      "home_win_probability": 0.5059029788198534
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "TEX",
+      "features": [
+        0.010416666666666685,
+        0.3854166666666667
+      ],
+      "home_win_probability": 0.5566500416306847
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "TOR",
+      "features": [
+        0.015625000000000056,
+        0.3854166666666667
+      ],
+      "home_win_probability": 0.557257605365887
+    },
+    {
+      "home_team_id": "PIT",
+      "away_team_id": "WAS",
+      "features": [
+        0.026041666666666685,
+        0.11458333333333334
+      ],
+      "home_win_probability": 0.5429125684703648
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "ANA",
+      "features": [
+        0.15104166666666669,
+        0.71875
+      ],
+      "home_win_probability": 0.5918117800161153
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "ARI",
+      "features": [
+        0.02604166666666674,
+        0.16666666666666666
+      ],
+      "home_win_probability": 0.5459122767984942
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "ATH",
+      "features": [
+        0.14062500000000006,
+        1.453125
+      ],
+      "home_win_probability": 0.6311294865659388
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.015625,
+        -0.390625
+      ],
+      "home_win_probability": 0.5087644379743397
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "BAL",
+      "features": [
+        0.05993673647469461,
+        0.3234893106457243
+      ],
+      "home_win_probability": 0.5588774275095802
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "BOS",
+      "features": [
+        0.02083333333333337,
+        -0.19270833333333334
+      ],
+      "home_win_probability": 0.5245440253524605
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "CHA",
+      "features": [
+        0.03645833333333337,
+        -0.07812500000000003
+      ],
+      "home_win_probability": 0.5330141770660874
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "CHN",
+      "features": [
+        0.01041666666666674,
+        -0.5520833333333334
+      ],
+      "home_win_probability": 0.5024699914482552
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "CIN",
+      "features": [
+        0.08333333333333337,
+        1.046875
+      ],
+      "home_win_probability": 0.6024408289574238
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "CLE",
+      "features": [
+        0.03125,
+        0.15625
+      ],
+      "home_win_probability": 0.5459230213184358
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "COL",
+      "features": [
+        0.17187500000000006,
+        1.2135416666666667
+      ],
+      "home_win_probability": 0.6215670421647099
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "DET",
+      "features": [
+        0.07812500000000006,
+        -0.15625000000000003
+      ],
+      "home_win_probability": 0.5334015055331476
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "HOU",
+      "features": [
+        0.05208333333333337,
+        0.3802083333333333
+      ],
+      "home_win_probability": 0.5612078524611462
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "KCA",
+      "features": [
+        0.11458333333333337,
+        0.8385416666666666
+      ],
+      "home_win_probability": 0.5943654444842416
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.046875,
+        -0.8333333333333334
+      ],
+      "home_win_probability": 0.4793833559460799
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "MIA",
+      "features": [
+        0.057291666666666685,
+        0.19791666666666666
+      ],
+      "home_win_probability": 0.5513675483596877
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.0625,
+        -0.9010416666666666
+      ],
+      "home_win_probability": 0.4736188844707266
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "MIN",
+      "features": [
+        0.07291666666666669,
+        0.515625
+      ],
+      "home_win_probability": 0.5713495668773259
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.013361692844677142,
+        -0.508971422338569
+      ],
+      "home_win_probability": 0.5021624946297399
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "NYN",
+      "features": [
+        0.08854166666666669,
+        0.3802083333333333
+      ],
+      "home_win_probability": 0.5654475579567622
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "PHI",
+      "features": [
+        0.015625,
+        0.13541666666666666
+      ],
+      "home_win_probability": 0.5428910562100031
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "PIT",
+      "features": [
+        0.046875,
+        0.06770833333333331
+      ],
+      "home_win_probability": 0.5426554512494307
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "SEA",
+      "features": [
+        0.07812500000000006,
+        0.515625
+      ],
+      "home_win_probability": 0.5719524767268874
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "SFN",
+      "features": [
+        0.13541666666666669,
+        0.6875
+      ],
+      "home_win_probability": 0.5882697189844853
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "SLN",
+      "features": [
+        0.07291666666666669,
+        0.3645833333333333
+      ],
+      "home_win_probability": 0.5627390901906396
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.03645833333333326,
+        -0.23437500000000003
+      ],
+      "home_win_probability": 0.5153690101935843
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "TEX",
+      "features": [
+        0.057291666666666685,
+        0.453125
+      ],
+      "home_win_probability": 0.5659779350666706
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "TOR",
+      "features": [
+        0.06250000000000006,
+        0.453125
+      ],
+      "home_win_probability": 0.566582668892664
+    },
+    {
+      "home_team_id": "SDN",
+      "away_team_id": "WAS",
+      "features": [
+        0.07291666666666669,
+        0.18229166666666666
+      ],
+      "home_win_probability": 0.5522970307210917
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "ANA",
+      "features": [
+        0.07291666666666663,
+        0.20312500000000006
+      ],
+      "home_win_probability": 0.5534929240666568
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "ARI",
+      "features": [
+        -0.052083333333333315,
+        -0.3489583333333333
+      ],
+      "home_win_probability": 0.5068749072087223
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "ATH",
+      "features": [
+        0.0625,
+        0.9375
+      ],
+      "home_win_probability": 0.5939692962157755
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "ATL",
+      "features": [
+        -0.09375000000000006,
+        -0.90625
+      ],
+      "home_win_probability": 0.4696361112337117
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "BAL",
+      "features": [
+        -0.018188263525305448,
+        -0.19213568935427572
+      ],
+      "home_win_probability": 0.5199745802202402
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "BOS",
+      "features": [
+        -0.057291666666666685,
+        -0.7083333333333333
+      ],
+      "home_win_probability": 0.48540128517974795
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "CHA",
+      "features": [
+        -0.041666666666666685,
+        -0.59375
+      ],
+      "home_win_probability": 0.49389595068627956
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "CHN",
+      "features": [
+        -0.06770833333333331,
+        -1.0677083333333333
+      ],
+      "home_win_probability": 0.46336912617275927
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "CIN",
+      "features": [
+        0.005208333333333315,
+        0.53125
+      ],
+      "home_win_probability": 0.5643853245389142
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "CLE",
+      "features": [
+        -0.046875000000000056,
+        -0.359375
+      ],
+      "home_win_probability": 0.5068857410638528
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "COL",
+      "features": [
+        0.09375,
+        0.6979166666666667
+      ],
+      "home_win_probability": 0.5840783690690559
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "DET",
+      "features": [
+        0.0,
+        -0.671875
+      ],
+      "home_win_probability": 0.49428494089968084
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "HOU",
+      "features": [
+        -0.026041666666666685,
+        -0.13541666666666666
+      ],
+      "home_win_probability": 0.5223348701675437
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "KCA",
+      "features": [
+        0.036458333333333315,
+        0.3229166666666667
+      ],
+      "home_win_probability": 0.5561065061005795
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.12500000000000006,
+        -1.3489583333333333
+      ],
+      "home_win_probability": 0.4404884630036854
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "MIA",
+      "features": [
+        -0.02083333333333337,
+        -0.3177083333333333
+      ],
+      "home_win_probability": 0.5123802567993496
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.14062500000000006,
+        -1.4166666666666665
+      ],
+      "home_win_probability": 0.4348010849127516
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "MIN",
+      "features": [
+        -0.00520833333333337,
+        0.0
+      ],
+      "home_win_probability": 0.5326268087982573
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "NYA",
+      "features": [
+        -0.0914866928446772,
+        -1.0245964223385688
+      ],
+      "home_win_probability": 0.46306328702226734
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "NYN",
+      "features": [
+        0.01041666666666663,
+        -0.13541666666666666
+      ],
+      "home_win_probability": 0.5266333651015431
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "PHI",
+      "features": [
+        -0.06250000000000006,
+        -0.3802083333333333
+      ],
+      "home_win_probability": 0.5038300205472317
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "PIT",
+      "features": [
+        -0.031250000000000056,
+        -0.44791666666666663
+      ],
+      "home_win_probability": 0.5035926917468095
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "SDN",
+      "features": [
+        -0.07812500000000006,
+        -0.515625
+      ],
+      "home_win_probability": 0.494122424140011
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "SFN",
+      "features": [
+        0.05729166666666663,
+        0.171875
+      ],
+      "home_win_probability": 0.5498712576657733
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "SLN",
+      "features": [
+        -0.00520833333333337,
+        -0.15104166666666666
+      ],
+      "home_win_probability": 0.5238866767245234
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "TBA",
+      "features": [
+        -0.11458333333333331,
+        -0.75
+      ],
+      "home_win_probability": 0.47622516238219514
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "TEX",
+      "features": [
+        -0.02083333333333337,
+        -0.06249999999999997
+      ],
+      "home_win_probability": 0.5271715018442895
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "TOR",
+      "features": [
+        -0.015625,
+        -0.06249999999999997
+      ],
+      "home_win_probability": 0.5277851932105418
+    },
+    {
+      "home_team_id": "SEA",
+      "away_team_id": "WAS",
+      "features": [
+        -0.00520833333333337,
+        -0.3333333333333333
+      ],
+      "home_win_probability": 0.5133192156561978
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "ANA",
+      "features": [
+        0.015625,
+        0.031250000000000056
+      ],
+      "home_win_probability": 0.5368824673017792
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "ARI",
+      "features": [
+        -0.10937499999999994,
+        -0.5208333333333333
+      ],
+      "home_win_probability": 0.490127775916301
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "ATH",
+      "features": [
+        0.00520833333333337,
+        0.765625
+      ],
+      "home_win_probability": 0.5777157878253161
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.15104166666666669,
+        -1.078125
+      ],
+      "home_win_probability": 0.4529891209461071
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "BAL",
+      "features": [
+        -0.07547993019197208,
+        -0.3640106893542757
+      ],
+      "home_win_probability": 0.503236323491402
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "BOS",
+      "features": [
+        -0.11458333333333331,
+        -0.8802083333333333
+      ],
+      "home_win_probability": 0.46868931107054845
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "CHA",
+      "features": [
+        -0.09895833333333331,
+        -0.765625
+      ],
+      "home_win_probability": 0.4771627003790674
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "CHN",
+      "features": [
+        -0.12499999999999994,
+        -1.2395833333333333
+      ],
+      "home_win_probability": 0.4467571546009351
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "CIN",
+      "features": [
+        -0.052083333333333315,
+        0.35937500000000006
+      ],
+      "home_win_probability": 0.5478490592747892
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "CLE",
+      "features": [
+        -0.10416666666666669,
+        -0.53125
+      ],
+      "home_win_probability": 0.4901386076035979
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "COL",
+      "features": [
+        0.03645833333333337,
+        0.5260416666666667
+      ],
+      "home_win_probability": 0.5677170815463107
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "DET",
+      "features": [
+        -0.05729166666666663,
+        -0.84375
+      ],
+      "home_win_probability": 0.4775509470650207
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "HOU",
+      "features": [
+        -0.08333333333333331,
+        -0.30729166666666663
+      ],
+      "home_win_probability": 0.5056006615177088
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "KCA",
+      "features": [
+        -0.020833333333333315,
+        0.15104166666666669
+      ],
+      "home_win_probability": 0.5395123868146564
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.18229166666666669,
+        -1.5208333333333333
+      ],
+      "home_win_probability": 0.4240485820217557
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "MIA",
+      "features": [
+        -0.078125,
+        -0.4895833333333333
+      ],
+      "home_win_probability": 0.4956340509737538
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.19791666666666669,
+        -1.5885416666666665
+      ],
+      "home_win_probability": 0.4184147323433956
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "MIN",
+      "features": [
+        -0.0625,
+        -0.171875
+      ],
+      "home_win_probability": 0.5159190063090545
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.14877835951134383,
+        -1.1964714223385688
+      ],
+      "home_win_probability": 0.4464531579642023
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "NYN",
+      "features": [
+        -0.046875,
+        -0.30729166666666663
+      ],
+      "home_win_probability": 0.5099084522957232
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "PHI",
+      "features": [
+        -0.11979166666666669,
+        -0.5520833333333333
+      ],
+      "home_win_probability": 0.48708412167958876
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "PIT",
+      "features": [
+        -0.08854166666666669,
+        -0.6197916666666666
+      ],
+      "home_win_probability": 0.4868469410974754
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.13541666666666669,
+        -0.6875
+      ],
+      "home_win_probability": 0.4773887384854993
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "SEA",
+      "features": [
+        -0.05729166666666663,
+        -0.171875
+      ],
+      "home_win_probability": 0.5165339084922671
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "SLN",
+      "features": [
+        -0.0625,
+        -0.32291666666666663
+      ],
+      "home_win_probability": 0.5071555374569566
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.17187499999999994,
+        -0.921875
+      ],
+      "home_win_probability": 0.4595469860637787
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "TEX",
+      "features": [
+        -0.078125,
+        -0.23437499999999997
+      ],
+      "home_win_probability": 0.5104479278065899
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "TOR",
+      "features": [
+        -0.07291666666666663,
+        -0.23437499999999997
+      ],
+      "home_win_probability": 0.5110631934499308
+    },
+    {
+      "home_team_id": "SFN",
+      "away_team_id": "WAS",
+      "features": [
+        -0.0625,
+        -0.5052083333333333
+      ],
+      "home_win_probability": 0.4965735733361162
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "ANA",
+      "features": [
+        0.078125,
+        0.35416666666666674
+      ],
+      "home_win_probability": 0.5627497554597005
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "ARI",
+      "features": [
+        -0.046874999999999944,
+        -0.19791666666666666
+      ],
+      "home_win_probability": 0.5162535247315063
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "ATH",
+      "features": [
+        0.06770833333333337,
+        1.0885416666666665
+      ],
+      "home_win_probability": 0.6029888879006221
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "ATL",
+      "features": [
+        -0.08854166666666669,
+        -0.7552083333333333
+      ],
+      "home_win_probability": 0.4789949853528179
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "BAL",
+      "features": [
+        -0.012979930191972078,
+        -0.04109402268760906
+      ],
+      "home_win_probability": 0.5293353996451443
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "BOS",
+      "features": [
+        -0.052083333333333315,
+        -0.5572916666666666
+      ],
+      "home_win_probability": 0.49478123709754723
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "CHA",
+      "features": [
+        -0.036458333333333315,
+        -0.44270833333333337
+      ],
+      "home_win_probability": 0.5032795133178857
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "CHN",
+      "features": [
+        -0.062499999999999944,
+        -0.9166666666666666
+      ],
+      "home_win_probability": 0.47271442522097906
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "CIN",
+      "features": [
+        0.010416666666666685,
+        0.6822916666666667
+      ],
+      "home_win_probability": 0.5735903077198038
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "CLE",
+      "features": [
+        -0.041666666666666685,
+        -0.20833333333333331
+      ],
+      "home_win_probability": 0.5162643491804554
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "COL",
+      "features": [
+        0.09895833333333337,
+        0.8489583333333334
+      ],
+      "home_win_probability": 0.5931671851966523
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "DET",
+      "features": [
+        0.00520833333333337,
+        -0.5208333333333334
+      ],
+      "home_win_probability": 0.5036685390961476
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "HOU",
+      "features": [
+        -0.020833333333333315,
+        0.015625
+      ],
+      "home_win_probability": 0.5316911162348249
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "KCA",
+      "features": [
+        0.041666666666666685,
+        0.47395833333333337
+      ],
+      "home_win_probability": 0.5653517032641971
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "LAN",
+      "features": [
+        -0.11979166666666669,
+        -1.1979166666666667
+      ],
+      "home_win_probability": 0.44975905906684127
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "MIA",
+      "features": [
+        -0.015625,
+        -0.16666666666666666
+      ],
+      "home_win_probability": 0.5217529606827579
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "MIL",
+      "features": [
+        -0.13541666666666669,
+        -1.265625
+      ],
+      "home_win_probability": 0.4440469793880703
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "MIN",
+      "features": [
+        0.0,
+        0.15104166666666666
+      ],
+      "home_win_probability": 0.5419582412123193
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "NYA",
+      "features": [
+        -0.08627835951134383,
+        -0.8735547556719022
+      ],
+      "home_win_probability": 0.4724078478700516
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "NYN",
+      "features": [
+        0.015625,
+        0.015625
+      ],
+      "home_win_probability": 0.5359802112006677
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "PHI",
+      "features": [
+        -0.057291666666666685,
+        -0.22916666666666666
+      ],
+      "home_win_probability": 0.5132109328553334
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "PIT",
+      "features": [
+        -0.026041666666666685,
+        -0.296875
+      ],
+      "home_win_probability": 0.5129737537087404
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "SDN",
+      "features": [
+        -0.07291666666666669,
+        -0.3645833333333333
+      ],
+      "home_win_probability": 0.5035060088595814
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "SEA",
+      "features": [
+        0.00520833333333337,
+        0.15104166666666666
+      ],
+      "home_win_probability": 0.5425693936272072
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "SFN",
+      "features": [
+        0.0625,
+        0.32291666666666663
+      ],
+      "home_win_probability": 0.5591433685441531
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "TBA",
+      "features": [
+        -0.10937499999999994,
+        -0.5989583333333334
+      ],
+      "home_win_probability": 0.48559512023807877
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "TEX",
+      "features": [
+        -0.015625,
+        0.08854166666666669
+      ],
+      "home_win_probability": 0.5365170737712988
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "TOR",
+      "features": [
+        -0.01041666666666663,
+        0.08854166666666669
+      ],
+      "home_win_probability": 0.5371292856319275
+    },
+    {
+      "home_team_id": "SLN",
+      "away_team_id": "WAS",
+      "features": [
+        0.0,
+        -0.18229166666666666
+      ],
+      "home_win_probability": 0.5226906842032882
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "ANA",
+      "features": [
+        0.18749999999999994,
+        0.953125
+      ],
+      "home_win_probability": 0.6090022096595008
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "ARI",
+      "features": [
+        0.0625,
+        0.4010416666666667
+      ],
+      "home_win_probability": 0.5636103554188381
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "ATH",
+      "features": [
+        0.17708333333333331,
+        1.6875
+      ],
+      "home_win_probability": 0.64764992838232
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "ATL",
+      "features": [
+        0.02083333333333326,
+        -0.15624999999999994
+      ],
+      "home_win_probability": 0.5266549753751709
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "BAL",
+      "features": [
+        0.09639506980802787,
+        0.5578643106457243
+      ],
+      "home_win_probability": 0.5764622316626283
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "BOS",
+      "features": [
+        0.05729166666666663,
+        0.041666666666666685
+      ],
+      "home_win_probability": 0.5423767952391972
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "CHA",
+      "features": [
+        0.07291666666666663,
+        0.15625
+      ],
+      "home_win_probability": 0.5508013144660228
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "CHN",
+      "features": [
+        0.046875,
+        -0.3177083333333333
+      ],
+      "home_win_probability": 0.5203736579672595
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "CIN",
+      "features": [
+        0.11979166666666663,
+        1.28125
+      ],
+      "home_win_probability": 0.6194714492852799
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "CLE",
+      "features": [
+        0.06770833333333326,
+        0.390625
+      ],
+      "home_win_probability": 0.5636210159160748
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "COL",
+      "features": [
+        0.20833333333333331,
+        1.4479166666666667
+      ],
+      "home_win_probability": 0.6382702920681311
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "DET",
+      "features": [
+        0.11458333333333331,
+        0.078125
+      ],
+      "home_win_probability": 0.5511863123873145
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "HOU",
+      "features": [
+        0.08854166666666663,
+        0.6145833333333334
+      ],
+      "home_win_probability": 0.5787697761832584
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "KCA",
+      "features": [
+        0.15104166666666663,
+        1.0729166666666667
+      ],
+      "home_win_probability": 0.6115189245517451
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "LAN",
+      "features": [
+        -0.01041666666666674,
+        -0.5989583333333333
+      ],
+      "home_win_probability": 0.49728662005090796
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "MIA",
+      "features": [
+        0.09374999999999994,
+        0.4322916666666667
+      ],
+      "home_win_probability": 0.5690208633656806
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "MIL",
+      "features": [
+        -0.02604166666666674,
+        -0.6666666666666665
+      ],
+      "home_win_probability": 0.491510112603579
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "MIN",
+      "features": [
+        0.10937499999999994,
+        0.75
+      ],
+      "home_win_probability": 0.5888029921495033
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "NYA",
+      "features": [
+        0.023096640488656117,
+        -0.2745964223385689
+      ],
+      "home_win_probability": 0.5200666574467557
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "NYN",
+      "features": [
+        0.12499999999999994,
+        0.6145833333333334
+      ],
+      "home_win_probability": 0.582965889220635
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "PHI",
+      "features": [
+        0.05208333333333326,
+        0.3697916666666667
+      ],
+      "home_win_probability": 0.5606121119182043
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "PIT",
+      "features": [
+        0.08333333333333326,
+        0.30208333333333337
+      ],
+      "home_win_probability": 0.5603782444097747
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "SDN",
+      "features": [
+        0.03645833333333326,
+        0.23437500000000003
+      ],
+      "home_win_probability": 0.5510254718654908
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "SEA",
+      "features": [
+        0.11458333333333331,
+        0.75
+      ],
+      "home_win_probability": 0.5893989952293307
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "SFN",
+      "features": [
+        0.17187499999999994,
+        0.921875
+      ],
+      "home_win_probability": 0.6055098849274007
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "SLN",
+      "features": [
+        0.10937499999999994,
+        0.5989583333333334
+      ],
+      "home_win_probability": 0.5802855624944329
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "TEX",
+      "features": [
+        0.09374999999999994,
+        0.6875
+      ],
+      "home_win_probability": 0.5834906345067528
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "TOR",
+      "features": [
+        0.09895833333333331,
+        0.6875
+      ],
+      "home_win_probability": 0.5840888985340841
+    },
+    {
+      "home_team_id": "TBA",
+      "away_team_id": "WAS",
+      "features": [
+        0.10937499999999994,
+        0.4166666666666667
+      ],
+      "home_win_probability": 0.5699422987717144
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "ANA",
+      "features": [
+        0.09375,
+        0.265625
+      ],
+      "home_win_probability": 0.5595055695764111
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "ARI",
+      "features": [
+        -0.031249999999999944,
+        -0.28645833333333337
+      ],
+      "home_win_probability": 0.5129629250912091
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "ATH",
+      "features": [
+        0.08333333333333337,
+        0.9999999999999999
+      ],
+      "home_win_probability": 0.5998309557665972
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "ATL",
+      "features": [
+        -0.07291666666666669,
+        -0.84375
+      ],
+      "home_win_probability": 0.4757083318823965
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "BAL",
+      "features": [
+        0.0026450698080279222,
+        -0.12963568935427575
+      ],
+      "home_win_probability": 0.5260520922662446
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "BOS",
+      "features": [
+        -0.036458333333333315,
+        -0.6458333333333334
+      ],
+      "home_win_probability": 0.4914884470538604
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "CHA",
+      "features": [
+        -0.020833333333333315,
+        -0.53125
+      ],
+      "home_win_probability": 0.4999861375113363
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "CHN",
+      "features": [
+        -0.046874999999999944,
+        -1.0052083333333333
+      ],
+      "home_win_probability": 0.4694320375617212
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "CIN",
+      "features": [
+        0.026041666666666685,
+        0.59375
+      ],
+      "home_win_probability": 0.5703651474399991
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "CLE",
+      "features": [
+        -0.026041666666666685,
+        -0.296875
+      ],
+      "home_win_probability": 0.5129737537087404
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "COL",
+      "features": [
+        0.11458333333333337,
+        0.7604166666666666
+      ],
+      "home_win_probability": 0.5899842510789921
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "DET",
+      "features": [
+        0.02083333333333337,
+        -0.609375
+      ],
+      "home_win_probability": 0.5003751820201049
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "HOU",
+      "features": [
+        -0.005208333333333315,
+        -0.07291666666666669
+      ],
+      "home_win_probability": 0.5284096015513235
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "KCA",
+      "features": [
+        0.057291666666666685,
+        0.38541666666666663
+      ],
+      "home_win_probability": 0.5621118007714951
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "LAN",
+      "features": [
+        -0.10416666666666669,
+        -1.2864583333333333
+      ],
+      "home_win_probability": 0.44650109206203387
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "MIA",
+      "features": [
+        0.0,
+        -0.25520833333333337
+      ],
+      "home_win_probability": 0.5184648768190575
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "MIL",
+      "features": [
+        -0.11979166666666669,
+        -1.3541666666666665
+      ],
+      "home_win_probability": 0.44079724236514195
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "MIN",
+      "features": [
+        0.015625,
+        0.06249999999999997
+      ],
+      "home_win_probability": 0.538686249323175
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "NYA",
+      "features": [
+        -0.07065335951134383,
+        -0.962096422338569
+      ],
+      "home_win_probability": 0.46912569501652474
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "NYN",
+      "features": [
+        0.03125,
+        -0.07291666666666669
+      ],
+      "home_win_probability": 0.5327023364211322
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "PHI",
+      "features": [
+        -0.041666666666666685,
+        -0.31770833333333337
+      ],
+      "home_win_probability": 0.5099192839426726
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "PIT",
+      "features": [
+        -0.010416666666666685,
+        -0.3854166666666667
+      ],
+      "home_win_probability": 0.5096820332550216
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "SDN",
+      "features": [
+        -0.057291666666666685,
+        -0.453125
+      ],
+      "home_win_probability": 0.5002126434731674
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "SEA",
+      "features": [
+        0.02083333333333337,
+        0.06249999999999997
+      ],
+      "home_win_probability": 0.5392980562956811
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "SFN",
+      "features": [
+        0.078125,
+        0.23437499999999997
+      ],
+      "home_win_probability": 0.5558935414039438
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "SLN",
+      "features": [
+        0.015625,
+        -0.08854166666666669
+      ],
+      "home_win_probability": 0.5299594322923947
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "TBA",
+      "features": [
+        -0.09374999999999994,
+        -0.6875
+      ],
+      "home_win_probability": 0.4823051028618035
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "TOR",
+      "features": [
+        0.00520833333333337,
+        0.0
+      ],
+      "home_win_probability": 0.5338524684341944
+    },
+    {
+      "home_team_id": "TEX",
+      "away_team_id": "WAS",
+      "features": [
+        0.015625,
+        -0.27083333333333337
+      ],
+      "home_win_probability": 0.5194031088904273
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "ANA",
+      "features": [
+        0.08854166666666663,
+        0.265625
+      ],
+      "home_win_probability": 0.5588986488497185
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "ARI",
+      "features": [
+        -0.036458333333333315,
+        -0.28645833333333337
+      ],
+      "home_win_probability": 0.5123477689561217
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "ATH",
+      "features": [
+        0.078125,
+        0.9999999999999999
+      ],
+      "home_win_probability": 0.5992397990510202
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "ATL",
+      "features": [
+        -0.07812500000000006,
+        -0.84375
+      ],
+      "home_win_probability": 0.47509427127529713
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "BAL",
+      "features": [
+        -0.002563263525305448,
+        -0.12963568935427575
+      ],
+      "home_win_probability": 0.5254381737674224
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "BOS",
+      "features": [
+        -0.041666666666666685,
+        -0.6458333333333334
+      ],
+      "home_win_probability": 0.49087308808509433
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "CHA",
+      "features": [
+        -0.026041666666666685,
+        -0.53125
+      ],
+      "home_win_probability": 0.4993705872899556
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "CHN",
+      "features": [
+        -0.052083333333333315,
+        -1.0052083333333333
+      ],
+      "home_win_probability": 0.4688188341526793
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "CIN",
+      "features": [
+        0.020833333333333315,
+        0.59375
+      ],
+      "home_win_probability": 0.5697616836274835
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "CLE",
+      "features": [
+        -0.031250000000000056,
+        -0.296875
+      ],
+      "home_win_probability": 0.5123585982488028
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "COL",
+      "features": [
+        0.109375,
+        0.7604166666666666
+      ],
+      "home_win_probability": 0.5893885056918089
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "DET",
+      "features": [
+        0.015625,
+        -0.609375
+      ],
+      "home_win_probability": 0.49975963155519504
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "HOU",
+      "features": [
+        -0.010416666666666685,
+        -0.07291666666666669
+      ],
+      "home_win_probability": 0.5277959956424836
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "KCA",
+      "features": [
+        0.052083333333333315,
+        0.38541666666666663
+      ],
+      "home_win_probability": 0.5615056566954957
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "LAN",
+      "features": [
+        -0.10937500000000006,
+        -1.2864583333333333
+      ],
+      "home_win_probability": 0.44589266911074527
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "MIA",
+      "features": [
+        -0.00520833333333337,
+        -0.25520833333333337
+      ],
+      "home_win_probability": 0.517850138119115
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "MIL",
+      "features": [
+        -0.12500000000000006,
+        -1.3541666666666665
+      ],
+      "home_win_probability": 0.44019041051155317
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "MIN",
+      "features": [
+        0.01041666666666663,
+        0.06249999999999997
+      ],
+      "home_win_probability": 0.5380743257862743
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "NYA",
+      "features": [
+        -0.0758616928446772,
+        -0.962096422338569
+      ],
+      "home_win_probability": 0.46851253841093377
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "NYN",
+      "features": [
+        0.02604166666666663,
+        -0.07291666666666669
+      ],
+      "home_win_probability": 0.5320893700055005
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "PHI",
+      "features": [
+        -0.046875000000000056,
+        -0.31770833333333337
+      ],
+      "home_win_probability": 0.5093039609329638
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "PIT",
+      "features": [
+        -0.015625000000000056,
+        -0.3854166666666667
+      ],
+      "home_win_probability": 0.5090666991542113
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "SDN",
+      "features": [
+        -0.06250000000000006,
+        -0.453125
+      ],
+      "home_win_probability": 0.499597093019353
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "SEA",
+      "features": [
+        0.015625,
+        0.06249999999999997
+      ],
+      "home_win_probability": 0.538686249323175
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "SFN",
+      "features": [
+        0.07291666666666663,
+        0.23437499999999997
+      ],
+      "home_win_probability": 0.5552855996278807
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "SLN",
+      "features": [
+        0.01041666666666663,
+        -0.08854166666666669
+      ],
+      "home_win_probability": 0.5293460467942237
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "TBA",
+      "features": [
+        -0.09895833333333331,
+        -0.6875
+      ],
+      "home_win_probability": 0.48169035034095015
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "TEX",
+      "features": [
+        -0.00520833333333337,
+        0.0
+      ],
+      "home_win_probability": 0.5326268087982573
+    },
+    {
+      "home_team_id": "TOR",
+      "away_team_id": "WAS",
+      "features": [
+        0.01041666666666663,
+        -0.27083333333333337
+      ],
+      "home_win_probability": 0.5187884562539153
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "ANA",
+      "features": [
+        0.078125,
+        0.5364583333333334
+      ],
+      "home_win_probability": 0.5731364459581887
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "ARI",
+      "features": [
+        -0.046874999999999944,
+        -0.015625
+      ],
+      "home_win_probability": 0.5268160041816458
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "ATH",
+      "features": [
+        0.06770833333333337,
+        1.2708333333333333
+      ],
+      "home_win_probability": 0.6130769265526478
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "ATL",
+      "features": [
+        -0.08854166666666669,
+        -0.5729166666666666
+      ],
+      "home_win_probability": 0.4895666364190744
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "BAL",
+      "features": [
+        -0.012979930191972078,
+        0.1411976439790576
+      ],
+      "home_win_probability": 0.539866828107627
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "BOS",
+      "features": [
+        -0.052083333333333315,
+        -0.375
+      ],
+      "home_win_probability": 0.5053633481712938
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "CHA",
+      "features": [
+        -0.036458333333333315,
+        -0.2604166666666667
+      ],
+      "home_win_probability": 0.5138585161712382
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "CHN",
+      "features": [
+        -0.062499999999999944,
+        -0.734375
+      ],
+      "home_win_probability": 0.483276038376037
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "CIN",
+      "features": [
+        0.010416666666666685,
+        0.8645833333333334
+      ],
+      "home_win_probability": 0.5839098871975048
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "CLE",
+      "features": [
+        -0.041666666666666685,
+        -0.026041666666666664
+      ],
+      "home_win_probability": 0.5268268089077348
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "COL",
+      "features": [
+        0.09895833333333337,
+        1.03125
+      ],
+      "home_win_probability": 0.603340620903818
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "DET",
+      "features": [
+        0.00520833333333337,
+        -0.3385416666666667
+      ],
+      "home_win_probability": 0.5142472534111153
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "HOU",
+      "features": [
+        -0.020833333333333315,
+        0.19791666666666666
+      ],
+      "home_win_probability": 0.5422154197368251
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "KCA",
+      "features": [
+        0.041666666666666685,
+        0.65625
+      ],
+      "home_win_probability": 0.5757231849500584
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "LAN",
+      "features": [
+        -0.11979166666666669,
+        -1.015625
+      ],
+      "home_win_probability": 0.4602554734205768
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "MIA",
+      "features": [
+        -0.015625,
+        0.015625
+      ],
+      "home_win_probability": 0.5323041457885145
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "MIL",
+      "features": [
+        -0.13541666666666669,
+        -1.0833333333333333
+      ],
+      "home_win_probability": 0.45452020333115883
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "MIN",
+      "features": [
+        0.0,
+        0.3333333333333333
+      ],
+      "home_win_probability": 0.5524460324974344
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "NYA",
+      "features": [
+        -0.08627835951134383,
+        -0.6912630890052356
+      ],
+      "home_win_probability": 0.4829688853295386
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "NYN",
+      "features": [
+        0.015625,
+        0.19791666666666666
+      ],
+      "home_win_probability": 0.5464903414023669
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "PHI",
+      "features": [
+        -0.057291666666666685,
+        -0.046875
+      ],
+      "home_win_probability": 0.5237785638443758
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "PIT",
+      "features": [
+        -0.026041666666666685,
+        -0.11458333333333334
+      ],
+      "home_win_probability": 0.5235417534261192
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "SDN",
+      "features": [
+        -0.07291666666666669,
+        -0.18229166666666666
+      ],
+      "home_win_probability": 0.514084845279025
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "SEA",
+      "features": [
+        0.00520833333333337,
+        0.3333333333333333
+      ],
+      "home_win_probability": 0.5530547316410307
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "SFN",
+      "features": [
+        0.0625,
+        0.5052083333333333
+      ],
+      "home_win_probability": 0.56955019924496
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "SLN",
+      "features": [
+        0.0,
+        0.18229166666666666
+      ],
+      "home_win_probability": 0.5437590537934744
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "TBA",
+      "features": [
+        -0.10937499999999994,
+        -0.4166666666666667
+      ],
+      "home_win_probability": 0.49617371390572695
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "TEX",
+      "features": [
+        -0.015625,
+        0.27083333333333337
+      ],
+      "home_win_probability": 0.5470253207879274
+    },
+    {
+      "home_team_id": "WAS",
+      "away_team_id": "TOR",
+      "features": [
+        -0.01041666666666663,
+        0.27083333333333337
+      ],
+      "home_win_probability": 0.5476353555334939
+    }
+  ],
+  "source_fetched_at": "2026-11-12T17:09:56.395985+00:00",
+  "source_sha256": "0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f",
+  "totals_sha256": "382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43",
+  "publication_status": "derived_probabilities_only",
+  "limitations": [
+    "Fixed preseason prior from 2026 totals; no 2027 results or game-day updates.",
+    "No offseason roster, starting pitcher, lineup, injury, weather or bullpen adjustments.",
+    "Only derived probabilities are published; raw MLB standings are not redistributed.",
+    "Historical results do not guarantee 2027 accuracy."
+  ],
+  "source_usage": "Personal noncommercial fan project; raw MLB snapshot stays local; no broad license or MLB endorsement asserted."
+}

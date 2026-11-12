@@ -123,10 +123,11 @@ def evaluate():
                     target_season=2027, input_season=2026, trained_seasons=list(range(2016, 2026)),
                     projection_status="preseason_prior", preseason_matchups=matchups,
                     source_fetched_at=source["fetched_at"], source_sha256=source["sha256"], totals_sha256=digest(TOTALS),
-                    publication_status="source_permission_review_required",
+                    publication_status="derived_probabilities_only",
+                    source_usage="Personal noncommercial fan project; raw MLB snapshot stays local; no broad license or MLB endorsement asserted.",
                     limitations=["Fixed preseason prior from 2026 totals; no 2027 results or game-day updates.",
                                  "No offseason roster, starting pitcher, lineup, injury, weather or bullpen adjustments.",
-                                 "Public use of the separate MLB summary source requires a documented publication decision.",
+                                 "Only derived probabilities are published; raw MLB standings are not redistributed.",
                                  "Historical results do not guarantee 2027 accuracy."])
     write_json("preseason_artifact.json", artifact)
     write_json("preseason_metrics.json", result)
