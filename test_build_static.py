@@ -15,7 +15,7 @@ class StaticExportTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = build_static.build(folder)
             names = {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()}
-            self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs',
+            self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs',
                                     'api/model.json', 'api/replay-daily.json', 'api/replay-preseason.json',
                                     '_headers', '404.html'})
             data = json.loads((output / 'api/model.json').read_text())
@@ -50,7 +50,10 @@ class StaticExportTest(unittest.TestCase):
         self.assertNotIn('/private/local', json.dumps(build_static.public_metrics(metrics)))
 
     def test_publisher_has_no_server_entry_or_bindings(self):
+        run_command = deploy_static.subprocess.run
         def check(command, **options):
+            if command[0] == 'node':
+                return run_command(command, **options)
             config = json.loads(Path(command[command.index('--config') + 1]).read_text())
             self.assertEqual(set(config), {'name', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets'})
             self.assertEqual(config['assets']['not_found_handling'], '404-page')
@@ -59,7 +62,7 @@ class StaticExportTest(unittest.TestCase):
             self.assertTrue(options['check'])
         with patch('sys.argv', ['deploy_static.py', '--wrangler', '/tmp/existing-wrangler']), patch.object(deploy_static.subprocess, 'run', side_effect=check) as run:
             deploy_static.main()
-            run.assert_called_once()
+            self.assertEqual(sum('--config' in call.args[0] for call in run.call_args_list), 1)
 
     def test_legacy_publisher_cannot_publish(self):
         with patch('sys.argv', ['deploy_app.py']), patch.object(deploy_app, 'build_entry', return_value='legacy'), patch.object(deploy_app.urllib.request, 'urlopen') as request:

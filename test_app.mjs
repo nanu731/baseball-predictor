@@ -4,7 +4,7 @@ assert.equal(validDate('2027-02-29'),false);
 assert.equal(validDate('2028-02-29'),true);
 assert.equal(validDate('2027-04-01'),true);
 let calls=0;
-const handler=createHandler({assets:{'/':{body:'<h1>MLB</h1>',type:'text/html'}},fetcher:async()=>{calls++;return Response.json({dates:[{games:[{gamePk:1,gameDate:'2027-04-01T17:00:00Z',status:{detailedState:'Scheduled',startTimeTBD:true},teams:{home:{team:{id:119,name:'Dodgers'}},away:{team:{id:112,name:'Cubs'}}}}]}]});}});
+const handler=createHandler({assets:{'/':{body:'<h1>MLB</h1>',type:'text/html'}},fetcher:async()=>{calls++;return Response.json({dates:[{date:'2027-04-01',games:[{gamePk:1,season:'2027',officialDate:'2027-04-01',gameType:'R',gameDate:'2027-04-01T17:00:00Z',status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled',startTimeTBD:true},teams:{home:{team:{id:119,name:'Dodgers'}},away:{team:{id:112,name:'Cubs'}}}}]}]});}});
 const read=path=>handler(new Request('https://example.test'+path));
 assert.equal((await read('/api/schedule?date=2027-02-30')).status,400);
 assert.equal((await read('/api/schedule?date=2026-04-01')).status,400);

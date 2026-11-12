@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 ROOT = Path(__file__).resolve().parent
 ATTRIBUTION = ('The information used here was obtained free of charge from and is copyrighted by Retrosheet. '
@@ -56,7 +57,7 @@ def build(output):
     # Only a fresh directory is accepted so a forgotten Function cannot become billable.
     if any(output.iterdir()):
         raise ValueError('Static export requires an empty output directory.')
-    for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs'):
+    for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs'):
         shutil.copyfile(ROOT / name, output / name)
     # Keep the local research server usable while exporting its browser-only counterpart.
     app = (output / 'app.mjs').read_text()
@@ -65,6 +66,8 @@ def build(output):
         "get(`/api/replay?model=${$('replay-track').value}`)": "get(`/api/replay-${$('replay-track').value}.json`)",
         "get(`/api/schedule?date=${encodeURIComponent(date)}`)": "fetchSchedule(date)",
         'Schedule responses may be cached for up to 15 minutes.': 'Loaded directly from MLB; schedules can change.',
+        "'/api/replay?model=preseason'": "'/api/replay-preseason.json'",
+        "'/api/replay?model=daily'": "'/api/replay-daily.json'",
     }
     for old, new in replacements.items():
         if old not in app:
@@ -72,7 +75,7 @@ def build(output):
         app = app.replace(old, new)
     (output / 'app.mjs').write_text("import {fetchSchedule} from './static_schedule.mjs';\n" + app)
     html = (output / 'index.html').read_text().replace('href="/api/model"', 'href="/api/model.json"')
-    html = html.replace('href="/api/replay"', 'href="/api/replay-daily.json"')
+    html = html.replace('href="/api/replay?model=daily"', 'href="/api/replay-daily.json"')
     (output / 'index.html').write_text(html)
     api = output / 'api'
     api.mkdir()
@@ -98,6 +101,7 @@ def build(output):
         rows = read(name)
         assert rows and all(row['season'] == 2025 and 0 <= row['home_win_probability'] <= 1 for row in rows)
         write(f'replay-{track}.json', [pick(row, replay_keys) for row in rows])
+    subprocess.run(['node', str(output / 'public_contract.mjs'), str(api)], check=True, capture_output=True, text=True)
     (output / '_headers').write_text("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

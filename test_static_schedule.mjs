@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {fetchSchedule} from './static_schedule.mjs';
 
 let calls=0;
-const fetcher=async()=>{calls++;return Response.json({dates:[{games:[{gamePk:1,gameDate:'2027-04-01T17:00:00Z',status:{detailedState:'Scheduled',startTimeTBD:true},teams:{home:{team:{id:119,name:'Dodgers'}},away:{team:{id:112,name:'Cubs'}}}}]}]});};
+const fetcher=async()=>{calls++;return Response.json({dates:[{date:'2027-04-01',games:[{gamePk:1,season:'2027',officialDate:'2027-04-01',gameType:'R',gameDate:'2027-04-01T17:00:00Z',status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled',startTimeTBD:true},teams:{home:{team:{id:119,name:'Dodgers'}},away:{team:{id:112,name:'Cubs'}}}}]}]});};
 await assert.rejects(fetchSchedule('2027-02-30',fetcher),/valid game date/);
 await assert.rejects(fetchSchedule('2026-04-01',fetcher),/valid game date/);
 assert.equal(calls,0);
