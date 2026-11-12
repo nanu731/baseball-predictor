@@ -162,6 +162,7 @@ def evaluate(manifest, observations, outcomes, p0, t1, memberships, identities, 
                             and same_schedule(shadow, paired_p0)
                             and timestamp(shadow["issued_at"]) == timestamp(paired_p0["issued_at"]))
         games.append({"game_id": gid, "official_date": game["official_date"],
+                      "scheduled_start": game.get("scheduled_start"),
                       "home_team_id": game["home_team_id"], "away_team_id": game["away_team_id"],
                       "state": game["state"], "exclusion_reason": reason,
                       "cutoff_passed": bool(game.get("scheduled_start") and now >= timestamp(game["scheduled_start"]) - timedelta(minutes=60)),
@@ -233,6 +234,8 @@ def evaluate_root(root=ROOT, as_of=None):
         raise ValueError("Inputs changed during evaluation; retry against a stable archive")
     result["input_sha256"] = {name: digest(content) for name, content in inputs.items()}
     result["model_identities"] = identities
+    from prospective_endpoint import read_primary_status
+    result["primary_endpoint"] = read_primary_status(result, root)
     return result
 
 

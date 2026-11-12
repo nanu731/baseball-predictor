@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evaluated_as_of": "2026-11-12T23:06:38.054700+00:00",
+  "evaluated_as_of": "2026-11-12T23:20:38.685134+00:00",
   "status": "insufficient_evidence",
   "coverage_scope": "selected_observed_dates",
   "covered_dates": [
@@ -29,10 +29,16 @@
   "full_season_coverage": "unknown",
   "unobserved_dates": "unknown_coverage",
   "primary_endpoint": {
-    "status": "not_assessed",
-    "reason": "No verified full-season denominator and pre-opening schedule lock; no automatic promotion",
+    "status": "insufficient_evidence",
+    "promotion": false,
     "required_completed_games": 1000,
-    "promotion": false
+    "policy_decisions_required": [
+      "cohort_order",
+      "checkpoint_and_corrections",
+      "coverage_population",
+      "integrity_population"
+    ],
+    "reason": "missing_operational_lock"
   },
   "archive": {
     "p0_forecast_records": 5,
@@ -270,6 +276,7 @@
     {
       "game_id": "852345",
       "official_date": "2027-04-01",
+      "scheduled_start": "2027-04-01T21:10:00+00:00",
       "home_team_id": "TEX",
       "away_team_id": "ATH",
       "state": "upcoming",
@@ -289,6 +296,7 @@
     {
       "game_id": "852501",
       "official_date": "2027-04-01",
+      "scheduled_start": "2027-04-01T20:15:00+00:00",
       "home_team_id": "SLN",
       "away_team_id": "KCA",
       "state": "upcoming",
@@ -308,6 +316,7 @@
     {
       "game_id": "852912",
       "official_date": "2027-04-01",
+      "scheduled_start": "2027-04-01T19:05:00+00:00",
       "home_team_id": "PHI",
       "away_team_id": "WAS",
       "state": "upcoming",
@@ -327,6 +336,7 @@
     {
       "game_id": "853801",
       "official_date": "2027-04-01",
+      "scheduled_start": "2027-04-01T20:10:00+00:00",
       "home_team_id": "COL",
       "away_team_id": "LAN",
       "state": "upcoming",
@@ -346,6 +356,7 @@
     {
       "game_id": "853879",
       "official_date": "2027-04-01",
+      "scheduled_start": null,
       "home_team_id": "CLE",
       "away_team_id": "NYA",
       "state": "upcoming",
@@ -359,6 +370,7 @@
     {
       "game_id": "854049",
       "official_date": "2027-04-01",
+      "scheduled_start": null,
       "home_team_id": "CHA",
       "away_team_id": "MIL",
       "state": "upcoming",
@@ -372,6 +384,7 @@
     {
       "game_id": "854204",
       "official_date": "2027-04-01",
+      "scheduled_start": null,
       "home_team_id": "BOS",
       "away_team_id": "CIN",
       "state": "upcoming",
@@ -385,6 +398,7 @@
     {
       "game_id": "854284",
       "official_date": "2027-04-01",
+      "scheduled_start": "2027-04-01T17:35:00+00:00",
       "home_team_id": "BAL",
       "away_team_id": "TOR",
       "state": "upcoming",

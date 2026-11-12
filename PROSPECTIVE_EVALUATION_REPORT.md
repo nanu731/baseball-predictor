@@ -91,6 +91,44 @@ doubleheaders, missing-source identities, invalid events/labels, future input,
 observed-start rejection and paired public membership. Their scores are not
 included in the actual report.
 
+## Primary endpoint machinery and explicit policy blockers
+
+`prospective_endpoint.py` now supplies read-only lock verification, complete
+calendar-date checks, explicit-order first-1,000 cohort selection independent
+of forecast availability, immutable checkpoint/input binding, repeat-checkpoint
+refusal, and the already-frozen numerical gates. It reuses `block_sums` with
+14 calendar days, 10,000 draws and seed 20261112, and reports sparse calibration
+bins with Wilson intervals. Passing synthetic gates enables independent review
+only; it never promotes a model.
+
+This is **not yet an executable primary analysis**. The production adapter
+refuses inference until Council settles the operational choices recorded in
+[PROSPECTIVE_ENDPOINT_POLICY_GAPS.md](PROSPECTIVE_ENDPOINT_POLICY_GAPS.md): cohort
+ordering, the single checkpoint and correction cutoff, the coverage population,
+and the integrity-failure population. Even a supplied checkpoint currently
+returns `checkpoint_trigger_policy_not_implemented` after the prerequisite
+checks; no invented trigger opens inference. The single-checkpoint creation,
+immutable storage/publication, and trigger adapter must be implemented against
+that decision before the final source freeze. A read-only function cannot itself
+provide the persistent one-time analysis record.
+
+There is no actual `prospective_lock.json`, approved endpoint policy, or primary
+checkpoint. Actual JSON therefore reports `missing_operational_lock`, the
+specific policy decisions required, and `promotion: false`. The lock verifier
+requires exact committed model/runtime/protocol/decision hashes and receipt
+membership for the lock bytes before the first pitch in archived opening-night
+schedule evidence. Runtime changes and missing/late publication proof refuse
+the lock. It never substitutes the March 25 metadata start for opening night.
+
+The endpoint tests use explicit **synthetic-only** ordering/checkpoint choices;
+they do not adopt a prospective policy. Tests cover selection/missing forecasts,
+date gaps, unavailable completion-time evidence, ambiguous ties, bad snapshot
+binding, repeated analysis, incomplete samples, missing/changed/unpublished
+locks, paired interval/gate failures and passing gates without promotion. Git
+source lookups in the synthetic lock test are mocked; there is no actual
+pre-opening lock publication to test. All 43 checks passed for this extension:
+the earlier 31 checks, eight endpoint checks and four existing robustness checks.
+
 ## Remaining limits
 
 The primary endpoint remains **not assessed**. The regular-season calendar
