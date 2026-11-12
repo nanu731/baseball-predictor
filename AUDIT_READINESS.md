@@ -37,3 +37,9 @@ Executed `.venv/bin/python -m unittest test_model test_fetch_data -v`: all 18 te
 - Holdout-access history and source citations still require final-review inspection. This arithmetic check must not be interpreted as certification that every methodological or operational claim is correct.
 
 No reviewer scores have been assigned. No application, collector or model code was changed by audit.
+
+## Follow-up at model commit 76963ac
+
+Model artifacts and `MODEL_REPORT.md` are now committed. Read the completed report and verified both metric files' plan/dependency hashes against current files; their training-code hashes match the evaluated code in commit `5e32102`, including the preseason track's shared training module. The preseason publication metadata now says `derived_probabilities_only`; the report records the project's decision and does not claim to grant source rights. This supersedes the earlier pending-metadata observation, without altering its historical record.
+
+The app integration still has uncommitted changes and its chat reports waiting on approval. No hosted release URL or deployment identity has yet been verified by this audit. Five-reviewer launch remains pending that release evidence; the model owner's readiness message is not itself hosted-release verification.
