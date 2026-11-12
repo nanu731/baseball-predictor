@@ -93,6 +93,16 @@ class ResetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply_date(state, "2024-01-02", [dict(self.games()[0], game_id="suspended", official_date="2024-01-02")])
 
+    def test_postponed_identity_can_complete_once_when_rescheduled(self):
+        state = initialize_state(2024, self.totals())
+        state = apply_date(state, "2024-01-01", [], [dict(game_id="rescheduled", reason="postponed")])
+        game = dict(self.games()[0], game_id="rescheduled", official_date="2024-01-02")
+        state = apply_date(state, "2024-01-02", [game])
+        self.assertEqual(state["teams"]["0"]["games"], 1)
+        self.assertEqual(state["excluded_games"][0]["official_date"], "2024-01-01")
+        with self.assertRaises(ValueError):
+            apply_date(state, "2024-01-03", [dict(game, official_date="2024-01-03")])
+
 
 if __name__ == "__main__":
     unittest.main()

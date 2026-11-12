@@ -64,8 +64,10 @@ def apply_date(state, on_date, games, excluded=()):
             team = updated["teams"][team_id]
             team["games"] += 1
             team["run_diff"] += sign * margin
-    updated["seen_game_ids"].extend(ids)
-    updated["excluded_games"].extend(excluded)
+    # A postponed game can retain its identity when it is rescheduled.
+    updated["seen_game_ids"].extend([row["game_id"] for row in games] +
+                                    [row["game_id"] for row in excluded if row["reason"] != "postponed"])
+    updated["excluded_games"].extend([{**row, "official_date": on_date} for row in excluded])
     updated["processed_through_date"] = on_date
     return updated
 
@@ -133,6 +135,7 @@ def build_reset(games, totals):
 
 def input_hashes():
     return dict(plan=digest(PLAN), games=digest("data/games.csv"), totals=digest(TOTALS), code=digest(__file__),
+                v1_selection=digest("model_selection.json"), preseason_selection=digest("preseason_selection.json"),
                 shared_model_code=digest("train_model.py"), preseason_code=digest("train_preseason.py"),
                 robustness_code=digest("analyze_robustness.py"), requirements=digest("requirements.txt"))
 
@@ -201,6 +204,8 @@ def exploratory():
     if input_hashes() != decision["input_hashes"]:
         raise ValueError("Frozen inputs/code changed after the development decision")
     before = {path: digest(path) for path in PRESERVED}
+    if before != decision["frozen_artifact_hashes"]:
+        raise ValueError("Original frozen artifacts changed after the development decision")
     results, predictions, frame = compare_years(2025, [2025])
     totals, manifest = load_totals()
     trained = fit(SPEC, frame)
@@ -215,7 +220,7 @@ def exploratory():
                     trained_seasons=list(range(2016, 2026)), initial_state=state, initialization_vectors=vectors,
                     constants=dict(prior_pseudo_games=30, adjustment_pseudo_games=30),
                     state_contract="complete verified prior-date batches; no operational score until current coverage verified",
-                    input_hashes=input_hashes(), source_fetched_at=manifest["generated_at"],
+                    input_hashes=input_hashes(), runtime_source_sha256=digest(__file__), source_fetched_at=manifest["generated_at"],
                     promotion="none", source_usage="Derived inputs/probabilities only; raw MLB summaries remain local.")
     assert before == {path: digest(path) for path in PRESERVED}
     write_json("reset_exploratory_2025.json", dict(status="already_used_2025_development_not_untouched_test", years=results,
