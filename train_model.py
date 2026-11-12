@@ -311,6 +311,9 @@ def evaluate(data_path):
         baselines[baseline_spec["name"]] = metrics(test.home_win, bp)
     bp = np.full(len(test), train.home_win.mean())
     report = dict(selected=spec, data_sha256=digest(data_path), plan_sha256=selection["plan_sha256"],
+                  evaluated_model=export_model(spec, fitted), training_code_sha256=digest(__file__),
+                  requirements_sha256=digest("requirements.txt"),
+                  data_manifest=json.loads(Path(data_path).with_name("manifest.json").read_text()),
                   split=dict(warmup=[2015], training=list(range(2016, 2025)), validation=[2023, 2024], holdout=[2025]),
                   sample_sizes=frame.groupby("season").size().to_dict(), validation_candidates=selection["candidates"],
                   holdout=metrics(test.home_win, p), baselines=baselines, confidence_intervals_95=intervals(test, p, bp),
