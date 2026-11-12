@@ -44,25 +44,35 @@ Produce one supplementary JSON/report, labeled post-evaluation diagnostics.
 
 ## B. One matched retrospective development experiment
 
+Follow-up advisor/peer-review preference narrows the immediate proposal to
+**one new challenger, T1**, with P0 and frozen v1 as references. P1, P2 and S1
+below are deferred descriptions, not an authorized search. Chairman/council
+approval is still pending. Part A was separately authorized and completed in
+`ROBUSTNESS_REPORT.md`; no challenger has been trained.
+
 Use the existing eligible game labels and source hashes. Candidate forms and
 constants are fixed below. No new family/grid/dependency search: every fitted
 candidate uses the existing training-only scaler and logistic regression,
 C=0.01, max_iter=2000, seed42, probability clipping [.01,.99].
 
-Three-season inputs need 2015–2017 history, so compare **all candidates on the
-same training labels**: 2018–2022 -> 2023, then 2018–2023 -> 2024. Report each
-fold and pooled scores. These new matched fits are separate from v1's published
-fits, which began in 2016. Include training home-frequency on the same rows.
+With the three-year candidate deferred, compare on the existing training labels:
+2016–2022 -> 2023, then 2016–2023 -> 2024. Report each fold and pooled scores.
+The P0 reference and frozen v1 specification use identical eligible games; the
+v1 daily reference remains historical because its 2027 Elo state is unavailable.
+Include training home-frequency on the same rows. Keep new fit outputs separate
+from v1 files. Do not alter v1's evaluated or deployed coefficients.
 
 | ID | Fixed inputs | Purpose |
 | --- | --- | --- |
 | P0 | Existing one-year shrunk win-rate and run-differential differences | Refit reference matching the deployed preseason information contract |
-| P1 | Only the existing one-year shrunk run-differential difference | Test whether the second prior feature earns its complexity |
-| P2 | Three-year weighted win-rate and run-differential differences | Test a stronger history-based preseason alternative available at the same issuance time |
+| P1 (deferred) | Only the existing one-year shrunk run-differential difference | Test whether the second prior feature earns its complexity |
+| P2 (deferred) | Three-year weighted win-rate and run-differential differences | Test a stronger history-based preseason alternative available at the same issuance time |
 | T1 | P0 plus one current-season run-differential adjustment | Smallest genuinely updating team challenger without reconstructing missing 2026 Elo |
-| S1 | T1 plus one earlier-history starter-skill difference | Conditional starter experiment, subject to the data gate below |
+| S1 (deferred) | T1 plus one earlier-history starter-skill difference | Conditional starter experiment, subject to the data gate below |
 
-For P2, years S-1/S-2/S-3 have weights 3/2/1. First compute each year's two
+If separately approved later, P2 needs a new matched training-window decision
+because 2015–2017 provide its first three years of history. Years S-1/S-2/S-3
+have weights 3/2/1. First compute each year's two
 shrunk rates using the existing 30-game formulas, then take their weighted mean
 divided by six. This deliberately gives the shortened 2020 rate its existing
 shrinkage rather than treating missing games as played. Do not tune weights.
@@ -94,8 +104,9 @@ history experiment would require an additional protocol and is out of scope.
 Publish all candidates and failed data gates. A candidate can earn **shadow
 testing**, not a demonstrated 2027 superiority claim, if its pooled 2023/24 log
 loss improves its matched reference by at least .001 and neither fold worsens
-by more than .002. P1/P2 compare with P0; T1 with P0; S1 with T1 on identical
-eligible rows. Prefer fewer inputs within .001; no model may be chosen from
+by more than .002. The immediate T1 comparison is with P0 on identical eligible
+rows; frozen v1 is an additional historical reference. Prefer fewer inputs
+within .001; no model may be chosen from
 2025 comparisons. Sensitivity variants are diagnostic, not extra candidates.
 
 After recording the development decision, optionally run each fixed candidate
@@ -105,6 +116,9 @@ promote, retune or add features in response to this table. Existing frozen v1
 probabilities remain the published original evidence.
 
 ## C. Pitcher gate and exact narrow feature hypothesis
+
+Deferred from the immediate T1 experiment. Do not collect or train this extension
+as part of approving T1 alone.
 
 The subsequent [pitcher-source research](PITCHER_RESEARCH.md) verified a 2024
 annual CSV with `gid`, `id`, `team`, `p_seq`, `stattype`, `p_bfp`, `p_w`, `p_k`,
