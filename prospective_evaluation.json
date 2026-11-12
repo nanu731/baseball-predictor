@@ -1,0 +1,424 @@
+{
+  "schema_version": 1,
+  "evaluated_as_of": "2026-11-12T23:06:38.054700+00:00",
+  "status": "insufficient_evidence",
+  "coverage_scope": "selected_observed_dates",
+  "covered_dates": [
+    "2027-04-01"
+  ],
+  "complete_result_dates": [],
+  "source_snapshots": [
+    {
+      "source_sha256": "cc1013f7526fca1a278bcd48fa36ce9f026b76ffc435b28bd767d9beebee9fcf",
+      "observed_at": "2026-11-12T18:42:58.921836+00:00",
+      "requested_date": "2027-04-01",
+      "source_total_games": 8,
+      "expected_game_ids": [
+        "854284",
+        "852912",
+        "853801",
+        "852501",
+        "852345",
+        "854204",
+        "853879",
+        "854049"
+      ],
+      "complete_result_date": false
+    }
+  ],
+  "full_season_coverage": "unknown",
+  "unobserved_dates": "unknown_coverage",
+  "primary_endpoint": {
+    "status": "not_assessed",
+    "reason": "No verified full-season denominator and pre-opening schedule lock; no automatic promotion",
+    "required_completed_games": 1000,
+    "promotion": false
+  },
+  "archive": {
+    "p0_forecast_records": 5,
+    "t1_forecast_records": 0,
+    "outcome_records": 0,
+    "resolved_game_outcomes": 0,
+    "expected_games": 8,
+    "outcomes_outside_expected_manifest": []
+  },
+  "unknown_eligibility_game_ids": [
+    "853879",
+    "854049",
+    "854204"
+  ],
+  "observed_cohort": {
+    "observed_games": 8,
+    "p0_timely_public_records": 5,
+    "t1_timely_public_records": 0,
+    "not_a_completed_game_coverage_rate": true
+  },
+  "known_eligible_cohort": {
+    "eligible_games": 5,
+    "preseason_prior": {
+      "timely_public_forecasts": 5,
+      "missing_forecasts": 0,
+      "fraction": 1.0
+    },
+    "experimental_shadow_t1": {
+      "timely_public_forecasts": 0,
+      "missing_forecasts": 5,
+      "fraction": 0.0
+    }
+  },
+  "cutoff_passed_coverage": {
+    "eligible_games": 0,
+    "preseason_prior": {
+      "timely_public_forecasts": 0,
+      "missing_forecasts": 0,
+      "fraction": null
+    },
+    "experimental_shadow_t1": {
+      "timely_public_forecasts": 0,
+      "missing_forecasts": 0,
+      "fraction": null
+    }
+  },
+  "completed_eligible_coverage": {
+    "eligible_games": 0,
+    "preseason_prior": {
+      "timely_public_forecasts": 0,
+      "missing_forecasts": 0,
+      "fraction": null
+    },
+    "experimental_shadow_t1": {
+      "timely_public_forecasts": 0,
+      "missing_forecasts": 0,
+      "fraction": null
+    }
+  },
+  "coverage_by": {
+    "month": {
+      "2027-04": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      }
+    },
+    "team": {
+      "ATH": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "BAL": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "COL": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "KCA": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "LAN": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "PHI": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "SLN": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "TEX": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "TOR": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      },
+      "WAS": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      }
+    },
+    "status": {
+      "upcoming": {
+        "eligible_games": 0,
+        "preseason_prior": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        },
+        "experimental_shadow_t1": {
+          "timely_public_forecasts": 0,
+          "missing_forecasts": 0,
+          "fraction": null
+        }
+      }
+    }
+  },
+  "excluded_games": {
+    "unknown_start": 3
+  },
+  "p0_available_completed_scores": null,
+  "matched_game_ids": [],
+  "paired_scores": {
+    "preseason_prior": null,
+    "experimental_shadow_t1": null
+  },
+  "rejected_forecasts": [],
+  "games": [
+    {
+      "game_id": "852345",
+      "official_date": "2027-04-01",
+      "home_team_id": "TEX",
+      "away_team_id": "ATH",
+      "state": "upcoming",
+      "exclusion_reason": null,
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {
+        "preseason_prior": {
+          "event_id": "3cf3749c58a3ec4519f57bfd085cbcd0d87d6199962b013da9338dbc40535ed5",
+          "home_win_probability": 0.5998309557665972,
+          "verified_at": "2026-11-12T18:54:53.229Z"
+        }
+      },
+      "paired_p0": null
+    },
+    {
+      "game_id": "852501",
+      "official_date": "2027-04-01",
+      "home_team_id": "SLN",
+      "away_team_id": "KCA",
+      "state": "upcoming",
+      "exclusion_reason": null,
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {
+        "preseason_prior": {
+          "event_id": "70ad811b35d4f5ac1fc9ccc6afcccbe74f24971c7fca905cbd84d1cbabf69f47",
+          "home_win_probability": 0.5653517032641971,
+          "verified_at": "2026-11-12T18:54:53.229Z"
+        }
+      },
+      "paired_p0": null
+    },
+    {
+      "game_id": "852912",
+      "official_date": "2027-04-01",
+      "home_team_id": "PHI",
+      "away_team_id": "WAS",
+      "state": "upcoming",
+      "exclusion_reason": null,
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {
+        "preseason_prior": {
+          "event_id": "c453c69ff7ff10a807f9c72d36fc0ff2d4aca4c5f1b9b5d8f4965c397f1b6a2d",
+          "home_win_probability": 0.5426769652574227,
+          "verified_at": "2026-11-12T18:54:53.229Z"
+        }
+      },
+      "paired_p0": null
+    },
+    {
+      "game_id": "853801",
+      "official_date": "2027-04-01",
+      "home_team_id": "COL",
+      "away_team_id": "LAN",
+      "state": "upcoming",
+      "exclusion_reason": null,
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {
+        "preseason_prior": {
+          "event_id": "c11d73aadf1e6b6d65f054aec183dc26c42694fbc09069bc8ed12edb38390579",
+          "home_win_probability": 0.39041620500203933,
+          "verified_at": "2026-11-12T18:54:53.229Z"
+        }
+      },
+      "paired_p0": null
+    },
+    {
+      "game_id": "853879",
+      "official_date": "2027-04-01",
+      "home_team_id": "CLE",
+      "away_team_id": "NYA",
+      "state": "upcoming",
+      "exclusion_reason": "unknown_start",
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {},
+      "paired_p0": null
+    },
+    {
+      "game_id": "854049",
+      "official_date": "2027-04-01",
+      "home_team_id": "CHA",
+      "away_team_id": "MIL",
+      "state": "upcoming",
+      "exclusion_reason": "unknown_start",
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {},
+      "paired_p0": null
+    },
+    {
+      "game_id": "854204",
+      "official_date": "2027-04-01",
+      "home_team_id": "BOS",
+      "away_team_id": "CIN",
+      "state": "upcoming",
+      "exclusion_reason": "unknown_start",
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {},
+      "paired_p0": null
+    },
+    {
+      "game_id": "854284",
+      "official_date": "2027-04-01",
+      "home_team_id": "BAL",
+      "away_team_id": "TOR",
+      "state": "upcoming",
+      "exclusion_reason": null,
+      "cutoff_passed": false,
+      "outcome_event_id": null,
+      "home_win": null,
+      "selected": {
+        "preseason_prior": {
+          "event_id": "7b2502c6f0b82c0ec405b6ab5d37ca69f0dc09f3a192c59bc7cfc2f11f9b6f00",
+          "home_win_probability": 0.5410249810282919,
+          "verified_at": "2026-11-12T18:54:53.229Z"
+        }
+      },
+      "paired_p0": null
+    }
+  ],
+  "input_sha256": {
+    "forecast_ledger.jsonl": "a9a72cbddffc1b53a049a917224af8cf6ea3514a46e6425d04a133e62d326590",
+    "t1_forecast_ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "game_observations.jsonl": "ff75a6e4b5c77b81fbbdc1a066300e359058fd32d419021e3ae97f123b599608",
+    "outcome_ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publication_receipts.jsonl": "22981c6b6cf3c48c31c9a16591b30e82515bc9373871ff15b6a075bfa3797a83",
+    "preseason_artifact.json": "e0d3f6c9222d48318d709ac2be1e9bdeba53b261ad8a6f46ab76f06ad2372ca4",
+    "reset_artifact.json": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4"
+  },
+  "model_identities": {
+    "preseason_prior": {
+      "artifact_sha256": "e0d3f6c9222d48318d709ac2be1e9bdeba53b261ad8a6f46ab76f06ad2372ca4",
+      "model_version": "mlb-preseason-v1-382d874f5eea"
+    },
+    "experimental_shadow_t1": {
+      "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+      "model_version": "season-reset-t1-382d874f5eea"
+    }
+  }
+}
