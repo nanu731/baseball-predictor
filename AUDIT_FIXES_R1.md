@@ -28,4 +28,12 @@ Recording time is not public publication time. `verify_publication.cjs` compares
 - The new adversarial schedule and browser suites pass on the final candidate, including the original delayed/failed replay trigger, date interaction, model-specific download, actual recorded estimate, reschedule/model mismatch, status suppression, archived final estimate and malformed schedule.
 - Real MLB CORS, both historical tracks, team filters, mobile width, time zones/TBD, empty/error states and failed evidence clearing pass in the full isolated browser suite, with no uncaught page errors.
 - Existing app/schedule checks, public-contract mutation checks and 15 export/ledger Python checks pass. The ten original plan/selection/model/metrics/replay files match artifact commit `76963ace805921c2b7c4064237fde165ac5a0489` exactly.
-- Production deployment, receipt verification and restoration evidence will be appended after execution. No claim of a higher independent review score is made here.
+- No claim of a higher independent review score is made here.
+
+## Executed publication and recovery
+
+The candidate was rebuilt from committed source `46584c3106be0fdd44232abd68119922a89a71c4` in an isolated checkout; all 12 static files matched the browser-tested export byte for byte. This exercised source restoration without retraining or changing the live site.
+
+The static-only deployment `8d9de8a0-1726-45f9-8ad1-589707cf403a` succeeded. At **2026-11-12T18:54:53.229Z**, `verify_publication.cjs` matched all 11 publicly served asset hashes and verified deployed security headers before appending the first real receipt. The exact audit-trigger browser suite also passed against the public URL. That verification time is an observed-public-availability upper bound; provider publication time remains unknown/null. The append-only `publication_receipts.jsonl` ties the deployment to its unchanged model, three ledgers and public asset hashes.
+
+The next static publication includes this receipt so the page can display the same archive's verified public availability. The earlier source/receipt remains sufficient to recover the five originally recorded estimates independently of later model or schedule changes.
