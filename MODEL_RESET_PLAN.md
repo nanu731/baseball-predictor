@@ -1,8 +1,10 @@
 # Frozen seasonal-reset daily challenger
 
 Frozen 2026-11-12 after the follow-up council and Brain explicitly authorized
-one challenger. Supersedes the three-feature T1 proposal for this experiment;
-does not amend either original frozen plan. No pitcher/P1/P2 tournament.
+one challenger. The final chairman clarification explicitly supersedes the
+five-feature/Elo-reset draft in commit4efde15 with ONLY three-feature T1. Neither
+draft was trained. This does not amend either original frozen plan. No pitcher,
+P1/P2, five-feature or Elo tournament.
 
 ## Prediction contract and exact features
 
@@ -14,26 +16,24 @@ Full prior-year summaries can include later completions known by next preseason.
 
 At EACH season start, for all 30 franchises:
 
-- Elo = 1500, current games/wins/run differential = 0, recent history = empty,
-  last game date = missing. No previous-season Elo is carried.
+- Current eligible game count and run differential = 0. No Elo, recent-form,
+  rest or pitcher state is used.
 - Prior win rate = (previous wins + .5*previous ties + 15)/(previous games+30).
 - Prior run differential = (previous RF-previous RA)/(previous games+30).
 
-Five home-minus-away features, in this order:
+Three home-minus-away features, in this order:
 
-1. Elo difference; K=20 and 35-point designated-home advantage in updates.
-2. `(current wins + 30*prior win rate)/(current games+30)` difference.
-3. `(current run differential + 30*prior run differential)/(current games+30)` difference.
-4. Last 20 eligible games' run differential sum / (number of those games+20), difference.
-5. Rest days capped at seven; use seven before the team's first game, difference.
+1. Previous full-season shrunk win-rate difference (exact P0 feature).
+2. Previous full-season shrunk run-differential difference (exact P0 feature).
+3. Current-season adjustment difference, where each team's adjustment is
+   `(current_run_differential - current_games*prior_run_differential)/(current_games+30)`.
 
-This reuses v1's five signals and update constants, changing only the explicit
-season reset and complete-summary initialization. Prior rates match the deployed
-preseason feature definitions. Full-date state is frozen before all predictions
-and Elo deltas; update after computing every game that date. Same-day game one
-cannot affect game two. Never use current-game outcomes or updated standings.
-Reset identically in EVERY historical and deployed season. 2026 totals initialize
-2027 only; they cannot initialize a 2026 forecast.
+The adjustment is zero on opening day and resets every season. Freeze the
+whole date before predictions and then update counters together. Same-day game
+one cannot affect game two. No current-game outcome or retrospectively updated
+standings enters its own prediction. Reset identically in EVERY historical and
+deployed season. 2026 totals initialize2027 only, never a2026 forecast. Removing
+Elo avoids the need to invent missing2026 chronological state.
 
 Fit ONE StandardScaler + logistic regression with C=.01, max_iter=2000, seed42.
 Fit scaling only on each training fold. Clip probabilities [.01,.99]. No feature,
@@ -73,7 +73,7 @@ development result, not promotion or verified future skill. Publish failures.
 
 After development, fit the frozen included-2020 configuration on 2016–2025 for
 an **experimental shadow** artifact. Initialize season2027 from actual2026
-summaries with Elo1500 and no fabricated2026 individual game history. Export raw
+summaries with zero current-season games/RD and no fabricated2026 history. Export raw
 linear coefficients, feature order, exact update constants, hashes, prior-derived
 initial team state and inference vectors. No raw MLB standings redistribution.
 Report that both deployed comparison coefficients stop at2025: no2026 labels
@@ -84,8 +84,10 @@ accepts a complete verified date batch (including an explicitly verified empty
 date), deduplicates/rejects repeat games, and refuses out-of-order or future
 state use. Do not infer that a missing row means no game occurred. Require
 coverage verified through the prior calendar date for operational scoring.
-Initial state is marked through December31 before the target season; calendar
-advancement to an actual forecast must be verified from schedule/results.
+Initial state has no processed date and begins its calendar on January1 of the
+target season; advancement must be verified from schedule/results. Do not release
+any outcome before its recorded observation time; unknown/resumed completion
+records remain unsupported or unavailable rather than being backdated.
 If current-state coverage, identity or prior-year inputs are unavailable, return
 an unavailable daily score and an explicit reason; App may separately issue the
 already-labeled P0 preseason fallback. Count fallback and missing forecasts.
@@ -115,13 +117,17 @@ are late/missed, never backdated. Preserve rescheduling revisions; the primary
 record is the last valid issue for the resolved schedule before its cutoff.
 Starter scratches do not alter this team-only model. Append outcomes separately.
 
-Primary endpoint: all eligible2027 games with official dates through **July31,
-2027**, analyzed once after they settle. Minimum1,000 completed eligible games;
-otherwise evidence is incomplete. Do not shorten or extend the date window in
-response to scores. Include missed forecasts in coverage denominator; paired
-scores use the clearly reported jointly timely-issued set, and report P0 over
-the full eligible set as a missingness diagnostic. No retrospective imputed
-prediction is counted as genuinely issued. Record coverage by month/team/status.
+Primary endpoint: the first1,000 completed eligible2027 regular-season games
+following the pre-opening-day model lock, counted independently of forecast
+availability. Calendar collection ends with the2027 regular season; archive the
+schedule's final regular-season date at lock and record official extensions as
+schedule changes, not performance decisions. If fewer1,000 games are available
+by that endpoint, evidence is incomplete. Do not stop early or extend collection
+because of scores. Include missed forecasts in the coverage denominator; paired
+scores use the clearly reported jointly timely-issued set, with P0 on the full
+eligible set as a missingness diagnostic. No substituted/backfilled prediction
+counts as issued. Report coverage by month/team/status. One primary analysis,
+no repeated performance-based checkpoints.
 
 Proposed prospective promotion gates, frozen here: >=99% timely probability
 coverage; zero known future-input/after-start violations; paired log-loss gain
