@@ -1,0 +1,1060 @@
+{
+  "status": "already_used_2025_development_not_untouched_test",
+  "years": {
+    "2025": {
+      "n": 2426,
+      "training_n": 20306,
+      "excluded_2020_training_n": 19410,
+      "metrics": {
+        "reset": {
+          "n": 2426,
+          "accuracy": 0.5680131904369332,
+          "log_loss": 0.6790012467950552,
+          "brier": 0.2431159940292032,
+          "roc_auc": 0.5742541553711766,
+          "confusion_matrix": [
+            [
+              436,
+              674
+            ],
+            [
+              374,
+              942
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 5,
+              "mean_probability": 0.2753919951921533,
+              "observed_home_win_rate": 0.4
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 113,
+              "mean_probability": 0.3604983949702342,
+              "observed_home_win_rate": 0.336283185840708
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 692,
+              "mean_probability": 0.4593383812081485,
+              "observed_home_win_rate": 0.48265895953757226
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1173,
+              "mean_probability": 0.5475483225851989,
+              "observed_home_win_rate": 0.5592497868712702
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 392,
+              "mean_probability": 0.6357809470566808,
+              "observed_home_win_rate": 0.6224489795918368
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 51,
+              "mean_probability": 0.7197215691194501,
+              "observed_home_win_rate": 0.8235294117647058
+            }
+          ],
+          "ece": 0.0180310584040913
+        },
+        "preseason": {
+          "n": 2426,
+          "accuracy": 0.560593569661995,
+          "log_loss": 0.6795754264356151,
+          "brier": 0.24333369000259158,
+          "roc_auc": 0.5757930803143569,
+          "confusion_matrix": [
+            [
+              378,
+              732
+            ],
+            [
+              334,
+              982
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 51,
+              "mean_probability": 0.38561103273999575,
+              "observed_home_win_rate": 0.35294117647058826
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 661,
+              "mean_probability": 0.46501620551689266,
+              "observed_home_win_rate": 0.47806354009077157
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1393,
+              "mean_probability": 0.5457649800946952,
+              "observed_home_win_rate": 0.5506101938262742
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 321,
+              "mean_probability": 0.6310395088087798,
+              "observed_home_win_rate": 0.6697819314641744
+            }
+          ],
+          "ece": 0.012150103554635175
+        },
+        "v1": {
+          "n": 2426,
+          "accuracy": 0.5630667765869745,
+          "log_loss": 0.6804941204530838,
+          "brier": 0.24384425980248256,
+          "roc_auc": 0.5687953531038636,
+          "confusion_matrix": [
+            [
+              426,
+              684
+            ],
+            [
+              376,
+              940
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 11,
+              "mean_probability": 0.28195013727048585,
+              "observed_home_win_rate": 0.18181818181818182
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 104,
+              "mean_probability": 0.3625887644415155,
+              "observed_home_win_rate": 0.36538461538461536
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 687,
+              "mean_probability": 0.46079275383400087,
+              "observed_home_win_rate": 0.4890829694323144
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1181,
+              "mean_probability": 0.5465461912275179,
+              "observed_home_win_rate": 0.5605419136325148
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 402,
+              "mean_probability": 0.6352825327142548,
+              "observed_home_win_rate": 0.6119402985074627
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 41,
+              "mean_probability": 0.7278377467875906,
+              "observed_home_win_rate": 0.7804878048780488
+            }
+          ],
+          "ece": 0.020156132241236482
+        },
+        "reset_without_2020": {
+          "n": 2426,
+          "accuracy": 0.5680131904369332,
+          "log_loss": 0.6790720004393925,
+          "brier": 0.24315439109011625,
+          "roc_auc": 0.5743198745858321,
+          "confusion_matrix": [
+            [
+              448,
+              662
+            ],
+            [
+              386,
+              930
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 6,
+              "mean_probability": 0.27527154531099934,
+              "observed_home_win_rate": 0.3333333333333333
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 124,
+              "mean_probability": 0.36123838869167163,
+              "observed_home_win_rate": 0.3629032258064516
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 704,
+              "mean_probability": 0.4594143815042303,
+              "observed_home_win_rate": 0.4815340909090909
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1150,
+              "mean_probability": 0.5477896557708339,
+              "observed_home_win_rate": 0.5608695652173913
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 387,
+              "mean_probability": 0.6359699249322197,
+              "observed_home_win_rate": 0.6201550387596899
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 55,
+              "mean_probability": 0.7200909521488131,
+              "observed_home_win_rate": 0.8181818181818182
+            }
+          ],
+          "ece": 0.017594534375727052
+        }
+      },
+      "comparisons": {
+        "vs_preseason": {
+          "n": 2426,
+          "first_date": "2025-03-18",
+          "last_date": "2025-09-28",
+          "point_estimates": {
+            "log_loss": 0.6790012467950551,
+            "brier": 0.24311599402920325,
+            "accuracy": 0.5680131904369332,
+            "log_loss_difference_vs_baseline": -0.0005741796405597509,
+            "brier_difference_vs_baseline": -0.00021769597338845584
+          },
+          "blocks": {
+            "7": {
+              "n_blocks": 28,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.67143614226213,
+                  0.6869789960383046
+                ],
+                "brier": [
+                  0.2394482898443983,
+                  0.24698033582541445
+                ],
+                "accuracy": [
+                  0.5472889923496722,
+                  0.5879575931885564
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -0.004234540468967392,
+                  0.0032676019606602993
+                ],
+                "brier_difference_vs_baseline": [
+                  -0.001988164789799449,
+                  0.001644459044858042
+                ]
+              }
+            },
+            "14": {
+              "n_blocks": 14,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.6728562929963872,
+                  0.6853880132290497
+                ],
+                "brier": [
+                  0.24010920620433754,
+                  0.24622344814266345
+                ],
+                "accuracy": [
+                  0.5502351432235998,
+                  0.5865969508766364
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -0.004282649526724728,
+                  0.0031062568234496764
+                ],
+                "brier_difference_vs_baseline": [
+                  -0.0020197063178466917,
+                  0.001560119734813788
+                ]
+              }
+            }
+          },
+          "monthly": [
+            {
+              "month": "2025-03",
+              "n": 67,
+              "log_loss_difference_vs_baseline": -0.0010114325267145893,
+              "brier_difference_vs_baseline": -0.0004724550702371094
+            },
+            {
+              "month": "2025-04",
+              "n": 391,
+              "log_loss_difference_vs_baseline": 0.005132015304036939,
+              "brier_difference_vs_baseline": 0.0026229637924025926
+            },
+            {
+              "month": "2025-05",
+              "n": 410,
+              "log_loss_difference_vs_baseline": -0.008850634923853297,
+              "brier_difference_vs_baseline": -0.004190160010912423
+            },
+            {
+              "month": "2025-06",
+              "n": 396,
+              "log_loss_difference_vs_baseline": 0.002391991630414949,
+              "brier_difference_vs_baseline": 0.001171122247594173
+            },
+            {
+              "month": "2025-07",
+              "n": 368,
+              "log_loss_difference_vs_baseline": 0.0021751126713997456,
+              "brier_difference_vs_baseline": 0.0010987609328029062
+            },
+            {
+              "month": "2025-08",
+              "n": 420,
+              "log_loss_difference_vs_baseline": -0.0008081528151979746,
+              "brier_difference_vs_baseline": -0.00046375409703110557
+            },
+            {
+              "month": "2025-09",
+              "n": 374,
+              "log_loss_difference_vs_baseline": -0.0029713835832699226,
+              "brier_difference_vs_baseline": -0.0012765264509506037
+            }
+          ],
+          "leave_one_month_out": [
+            {
+              "month": "2025-03",
+              "n": 2359,
+              "log_loss_difference_vs_baseline": -0.0005617608430301323,
+              "brier_difference_vs_baseline": -0.00021046033986202127
+            },
+            {
+              "month": "2025-04",
+              "n": 2035,
+              "log_loss_difference_vs_baseline": -0.0016705541974822622,
+              "brier_difference_vs_baseline": -0.0007634935008696844
+            },
+            {
+              "month": "2025-05",
+              "n": 2016,
+              "log_loss_difference_vs_baseline": 0.0011090280311418113,
+              "brier_difference_vs_baseline": 0.0005901960183698904
+            },
+            {
+              "month": "2025-06",
+              "n": 2030,
+              "log_loss_difference_vs_baseline": -0.0011528022136168868,
+              "brier_difference_vs_baseline": -0.0004886181485161017
+            },
+            {
+              "month": "2025-07",
+              "n": 2058,
+              "log_loss_difference_vs_baseline": -0.0010657926487235507,
+              "brier_difference_vs_baseline": -0.0004530974026782623
+            },
+            {
+              "month": "2025-08",
+              "n": 2006,
+              "log_loss_difference_vs_baseline": -0.0005251922360991078,
+              "brier_difference_vs_baseline": -0.0001661783203825175
+            },
+            {
+              "month": "2025-09",
+              "n": 2052,
+              "log_loss_difference_vs_baseline": -0.0001372623527558526,
+              "brier_difference_vs_baseline": -2.4712250869818903e-05
+            }
+          ],
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 5,
+              "mean_probability": 0.2753919951921533,
+              "observed_home_win_rate": 0.4,
+              "wilson_95": [
+                0.11762077423264783,
+                0.769275718723987
+              ],
+              "block_gap_95": [
+                -0.2983806977457037,
+                0.7097995797067482
+              ],
+              "valid_bootstrap_fraction": 0.9664,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 113,
+              "mean_probability": 0.3604983949702342,
+              "observed_home_win_rate": 0.336283185840708,
+              "wilson_95": [
+                0.2558337886920407,
+                0.42749779263663384
+              ],
+              "block_gap_95": [
+                -0.09381388053600188,
+                0.0478334798098734
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 692,
+              "mean_probability": 0.4593383812081485,
+              "observed_home_win_rate": 0.48265895953757226,
+              "wilson_95": [
+                0.4456265657726083,
+                0.5198828190222053
+              ],
+              "block_gap_95": [
+                -0.012472113956649503,
+                0.060055948432564905
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1173,
+              "mean_probability": 0.5475483225851989,
+              "observed_home_win_rate": 0.5592497868712702,
+              "wilson_95": [
+                0.5306903643513311,
+                0.5874224017805582
+              ],
+              "block_gap_95": [
+                -0.013508998830180495,
+                0.03489639851985768
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 392,
+              "mean_probability": 0.6357809470566808,
+              "observed_home_win_rate": 0.6224489795918368,
+              "wilson_95": [
+                0.5734899732619752,
+                0.6690313641593422
+              ],
+              "block_gap_95": [
+                -0.06483990767803571,
+                0.03808256418252428
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 51,
+              "mean_probability": 0.7197215691194501,
+              "observed_home_win_rate": 0.8235294117647058,
+              "wilson_95": [
+                0.6974585747569192,
+                0.9042759653087368
+              ],
+              "block_gap_95": [
+                0.0021612673340351634,
+                0.20259304441189593
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "vs_v1": {
+          "n": 2426,
+          "first_date": "2025-03-18",
+          "last_date": "2025-09-28",
+          "point_estimates": {
+            "log_loss": 0.6790012467950551,
+            "brier": 0.24311599402920325,
+            "accuracy": 0.5680131904369332,
+            "log_loss_difference_vs_baseline": -0.00149287365802858,
+            "brier_difference_vs_baseline": -0.0007282657732794086
+          },
+          "blocks": {
+            "7": {
+              "n_blocks": 28,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.67143614226213,
+                  0.6869789960383046
+                ],
+                "brier": [
+                  0.2394482898443983,
+                  0.24698033582541445
+                ],
+                "accuracy": [
+                  0.5472889923496722,
+                  0.5879575931885564
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -0.0027823118145351936,
+                  -0.00018923159699405133
+                ],
+                "brier_difference_vs_baseline": [
+                  -0.0013606087479406035,
+                  -8.920550348884893e-05
+                ]
+              }
+            },
+            "14": {
+              "n_blocks": 14,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.6728562929963872,
+                  0.6853880132290497
+                ],
+                "brier": [
+                  0.24010920620433754,
+                  0.24622344814266345
+                ],
+                "accuracy": [
+                  0.5502351432235998,
+                  0.5865969508766364
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -0.0030641053971222332,
+                  0.00014447546462153428
+                ],
+                "brier_difference_vs_baseline": [
+                  -0.0014952084890422033,
+                  7.11371730637956e-05
+                ]
+              }
+            }
+          },
+          "monthly": [
+            {
+              "month": "2025-03",
+              "n": 67,
+              "log_loss_difference_vs_baseline": 0.00047525023741801063,
+              "brier_difference_vs_baseline": 0.0002673698100948325
+            },
+            {
+              "month": "2025-04",
+              "n": 391,
+              "log_loss_difference_vs_baseline": -0.00562781232888181,
+              "brier_difference_vs_baseline": -0.002701106694142262
+            },
+            {
+              "month": "2025-05",
+              "n": 410,
+              "log_loss_difference_vs_baseline": -0.000985928485915837,
+              "brier_difference_vs_baseline": -0.0005125900691055179
+            },
+            {
+              "month": "2025-06",
+              "n": 396,
+              "log_loss_difference_vs_baseline": -0.0017998116289836515,
+              "brier_difference_vs_baseline": -0.0008842337782945792
+            },
+            {
+              "month": "2025-07",
+              "n": 368,
+              "log_loss_difference_vs_baseline": 0.0007484623373953377,
+              "brier_difference_vs_baseline": 0.00039832709061578714
+            },
+            {
+              "month": "2025-08",
+              "n": 420,
+              "log_loss_difference_vs_baseline": -0.0016026903589056013,
+              "brier_difference_vs_baseline": -0.0007954202656396648
+            },
+            {
+              "month": "2025-09",
+              "n": 374,
+              "log_loss_difference_vs_baseline": 0.00016463437216664476,
+              "brier_difference_vs_baseline": 5.1488825982322875e-05
+            }
+          ],
+          "leave_one_month_out": [
+            {
+              "month": "2025-03",
+              "n": 2359,
+              "log_loss_difference_vs_baseline": -0.0015487720475982835,
+              "brier_difference_vs_baseline": -0.0007565436809038579
+            },
+            {
+              "month": "2025-04",
+              "n": 2035,
+              "log_loss_difference_vs_baseline": -0.0006983964981742289,
+              "brier_difference_vs_baseline": -0.00034920886907431094
+            },
+            {
+              "month": "2025-05",
+              "n": 2016,
+              "log_loss_difference_vs_baseline": -0.0015959726265634177,
+              "brier_difference_vs_baseline": -0.00077212839168779
+            },
+            {
+              "month": "2025-06",
+              "n": 2030,
+              "log_loss_difference_vs_baseline": -0.001432998073546708,
+              "brier_difference_vs_baseline": -0.0006978404875720166
+            },
+            {
+              "month": "2025-07",
+              "n": 2058,
+              "log_loss_difference_vs_baseline": -0.0018936567709129386,
+              "brier_difference_vs_baseline": -0.0009297167810118838
+            },
+            {
+              "month": "2025-08",
+              "n": 2006,
+              "log_loss_difference_vs_baseline": -0.0014698811284331959,
+              "brier_difference_vs_baseline": -0.0007142055106715791
+            },
+            {
+              "month": "2025-09",
+              "n": 2052,
+              "log_loss_difference_vs_baseline": -0.0017949730748380453,
+              "brier_difference_vs_baseline": -0.0008703847889343254
+            }
+          ],
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 5,
+              "mean_probability": 0.2753919951921533,
+              "observed_home_win_rate": 0.4,
+              "wilson_95": [
+                0.11762077423264783,
+                0.769275718723987
+              ],
+              "block_gap_95": [
+                -0.2983806977457037,
+                0.7097995797067482
+              ],
+              "valid_bootstrap_fraction": 0.9664,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 113,
+              "mean_probability": 0.3604983949702342,
+              "observed_home_win_rate": 0.336283185840708,
+              "wilson_95": [
+                0.2558337886920407,
+                0.42749779263663384
+              ],
+              "block_gap_95": [
+                -0.09381388053600188,
+                0.0478334798098734
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 692,
+              "mean_probability": 0.4593383812081485,
+              "observed_home_win_rate": 0.48265895953757226,
+              "wilson_95": [
+                0.4456265657726083,
+                0.5198828190222053
+              ],
+              "block_gap_95": [
+                -0.012472113956649503,
+                0.060055948432564905
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1173,
+              "mean_probability": 0.5475483225851989,
+              "observed_home_win_rate": 0.5592497868712702,
+              "wilson_95": [
+                0.5306903643513311,
+                0.5874224017805582
+              ],
+              "block_gap_95": [
+                -0.013508998830180495,
+                0.03489639851985768
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 392,
+              "mean_probability": 0.6357809470566808,
+              "observed_home_win_rate": 0.6224489795918368,
+              "wilson_95": [
+                0.5734899732619752,
+                0.6690313641593422
+              ],
+              "block_gap_95": [
+                -0.06483990767803571,
+                0.03808256418252428
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 51,
+              "mean_probability": 0.7197215691194501,
+              "observed_home_win_rate": 0.8235294117647058,
+              "wilson_95": [
+                0.6974585747569192,
+                0.9042759653087368
+              ],
+              "block_gap_95": [
+                0.0021612673340351634,
+                0.20259304441189593
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "without_2020_vs_reset": {
+          "n": 2426,
+          "first_date": "2025-03-18",
+          "last_date": "2025-09-28",
+          "point_estimates": {
+            "log_loss": 0.679072000439393,
+            "brier": 0.24315439109011633,
+            "accuracy": 0.5680131904369332,
+            "log_loss_difference_vs_baseline": 7.075364433732367e-05,
+            "brier_difference_vs_baseline": 3.839706091307301e-05
+          },
+          "blocks": {
+            "7": {
+              "n_blocks": 28,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.6714288151197978,
+                  0.6871197918225942
+                ],
+                "brier": [
+                  0.23945093605022275,
+                  0.24705730813099097
+                ],
+                "accuracy": [
+                  0.5467708960926644,
+                  0.5888850085728408
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -7.141682639144802e-05,
+                  0.00020593380375523416
+                ],
+                "brier_difference_vs_baseline": [
+                  -3.0001735533341956e-05,
+                  0.00010341155169948105
+                ]
+              }
+            },
+            "14": {
+              "n_blocks": 14,
+              "interval_method": "percentile block bootstrap",
+              "valid_bootstrap_fraction": 1.0,
+              "intervals_95": {
+                "log_loss": [
+                  0.6728723234765598,
+                  0.6855560721559565
+                ],
+                "brier": [
+                  0.24012040185693334,
+                  0.24630713717747507
+                ],
+                "accuracy": [
+                  0.5508877566078308,
+                  0.5855439404077276
+                ],
+                "log_loss_difference_vs_baseline": [
+                  -7.019940429745216e-05,
+                  0.0002172426876037642
+                ],
+                "brier_difference_vs_baseline": [
+                  -3.079219167931802e-05,
+                  0.00010953674374379569
+                ]
+              }
+            }
+          },
+          "monthly": [
+            {
+              "month": "2025-03",
+              "n": 67,
+              "log_loss_difference_vs_baseline": 0.00027686550997578805,
+              "brier_difference_vs_baseline": 0.0001370887011229706
+            },
+            {
+              "month": "2025-04",
+              "n": 391,
+              "log_loss_difference_vs_baseline": 6.398217389970219e-05,
+              "brier_difference_vs_baseline": 3.968876538739211e-05
+            },
+            {
+              "month": "2025-05",
+              "n": 410,
+              "log_loss_difference_vs_baseline": -0.00010262383146270363,
+              "brier_difference_vs_baseline": -4.328255249266594e-05
+            },
+            {
+              "month": "2025-06",
+              "n": 396,
+              "log_loss_difference_vs_baseline": 0.00018566373481028844,
+              "brier_difference_vs_baseline": 9.363022408842515e-05
+            },
+            {
+              "month": "2025-07",
+              "n": 368,
+              "log_loss_difference_vs_baseline": 0.00042907720454478637,
+              "brier_difference_vs_baseline": 0.0002103411900071227
+            },
+            {
+              "month": "2025-08",
+              "n": 420,
+              "log_loss_difference_vs_baseline": -2.7961119278352168e-05,
+              "brier_difference_vs_baseline": -1.7439264463485877e-05
+            },
+            {
+              "month": "2025-09",
+              "n": 374,
+              "log_loss_difference_vs_baseline": -0.00013241306754426026,
+              "brier_difference_vs_baseline": -5.6055533506883986e-05
+            }
+          ],
+          "leave_one_month_out": [
+            {
+              "month": "2025-03",
+              "n": 2359,
+              "log_loss_difference_vs_baseline": 6.489968291393363e-05,
+              "brier_difference_vs_baseline": 3.559403425174909e-05
+            },
+            {
+              "month": "2025-04",
+              "n": 2035,
+              "log_loss_difference_vs_baseline": 7.205469836243915e-05,
+              "brier_difference_vs_baseline": 3.8148875925624e-05
+            },
+            {
+              "month": "2025-05",
+              "n": 2016,
+              "log_loss_difference_vs_baseline": 0.00010601394447522604,
+              "brier_difference_vs_baseline": 5.5008490226740176e-05
+            },
+            {
+              "month": "2025-06",
+              "n": 2030,
+              "log_loss_difference_vs_baseline": 4.8337685801710845e-05,
+              "brier_difference_vs_baseline": 2.762251282566443e-05
+            },
+            {
+              "month": "2025-07",
+              "n": 2058,
+              "log_loss_difference_vs_baseline": 6.680238041722954e-06,
+              "brier_difference_vs_baseline": 7.65097757652769e-06
+            },
+            {
+              "month": "2025-08",
+              "n": 2006,
+              "log_loss_difference_vs_baseline": 9.142174040840236e-05,
+              "brier_difference_vs_baseline": 5.008761757217309e-05
+            },
+            {
+              "month": "2025-09",
+              "n": 2052,
+              "log_loss_difference_vs_baseline": 0.00010778305478747591,
+              "brier_difference_vs_baseline": 5.561210492528741e-05
+            }
+          ],
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 6,
+              "mean_probability": 0.27527154531099934,
+              "observed_home_win_rate": 0.3333333333333333,
+              "wilson_95": [
+                0.09677141110578041,
+                0.700006684861608
+              ],
+              "block_gap_95": [
+                -0.2963279774899892,
+                0.5124069114703464
+              ],
+              "valid_bootstrap_fraction": 0.9916,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 124,
+              "mean_probability": 0.36123838869167163,
+              "observed_home_win_rate": 0.3629032258064516,
+              "wilson_95": [
+                0.28357014182263524,
+                0.45047544625464736
+              ],
+              "block_gap_95": [
+                -0.07835013636728794,
+                0.08661296535415866
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 704,
+              "mean_probability": 0.4594143815042303,
+              "observed_home_win_rate": 0.4815340909090909,
+              "wilson_95": [
+                0.44482519481165433,
+                0.5184434161519962
+              ],
+              "block_gap_95": [
+                -0.014790308690315127,
+                0.05855535827397908
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1150,
+              "mean_probability": 0.5477896557708339,
+              "observed_home_win_rate": 0.5608695652173913,
+              "wilson_95": [
+                0.5320308311841015,
+                0.5893029958592513
+              ],
+              "block_gap_95": [
+                -0.01080569899466389,
+                0.03615848641520754
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 387,
+              "mean_probability": 0.6359699249322197,
+              "observed_home_win_rate": 0.6201550387596899,
+              "wilson_95": [
+                0.5708422984555727,
+                0.6671058462489673
+              ],
+              "block_gap_95": [
+                -0.0663082262523477,
+                0.036050001474174094
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 55,
+              "mean_probability": 0.7200909521488131,
+              "observed_home_win_rate": 0.8181818181818182,
+              "wilson_95": [
+                0.6966954036336236,
+                0.8981232956555033
+              ],
+              "block_gap_95": [
+                -0.013928769666404888,
+                0.2077525943375762
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        }
+      },
+      "coverage": {
+        "eligible_games": 2426,
+        "predicted_games": 2426,
+        "missing_inputs": 0,
+        "fallback_count": 0,
+        "historical_reconstruction": true
+      },
+      "reference_replay_parity_verified": true
+    }
+  },
+  "input_hashes": {
+    "plan": "7618897432d4bccd9c9d5e355b4fb5fc9fb43e49315cf4a2e666f9f3e0c20838",
+    "games": "09fe76e3b2b5112e521e67e80c9b6198bef97dad9262c49f9441796b957e10e2",
+    "totals": "382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43",
+    "code": "89fca45596a33f832eb96eacb4c20543b858a993c92528d669327feffceaa50d",
+    "shared_model_code": "83bfb3bfa0fba40efc02f31fd9a38c5a4afedac5e9d16936e188ca9d1a302fa6",
+    "preseason_code": "b1617f84c0c73ed514c48b2f4a9bd2070cb6a746fcbd7bf6486fb86b6bc46293",
+    "robustness_code": "36ca7094f3aaa19facad8dc7ef5ca08eaccd7978f7f436cb40b77528623afc35",
+    "requirements": "a2b6d7180ba78e1ab150275baa78128b328cd2283a6be0156b2d0ca29649cb16"
+  },
+  "development_decision_sha256": "5b67f5ebb7ea67c011b357f046e731e1b23a699471549636dbed89534b297f4a",
+  "frozen_artifact_hashes": {
+    "MODEL_PLAN.md": "aaf24ed659d89e4d98b4665d76af5d024aa9e0065e32c3eeb1de932fba4f8839",
+    "MODEL_PRESEASON_PLAN.md": "8bb50816d2a1c0ac3fc82b3c7e30ba70b04f2daa60cc38bde0933cf6f29a4cb5",
+    "model_selection.json": "0631e4cecb80c7c6426acab2dc1cdad499906d4fcd12efd9ea5f74e10e90a10c",
+    "preseason_selection.json": "c85622891fcde5ebaab5bc76e0fe55a5c4383bf7d7a852673b1f8c14588a0bf4",
+    "model_metrics.json": "5625bb1a47a77a7e6f345c20d3abbee9a002d7a8eb23b80856abe1d368952076",
+    "preseason_metrics.json": "97a9085cb13ff37419395470f68bf1d70a6aecef766d02b6c7c1c80f7717b894",
+    "model_artifact.json": "e4d3dbf6d4f780c6c4609a6e652161a2338528a0c2b41f976da5fdf140d673f9",
+    "preseason_artifact.json": "e0d3f6c9222d48318d709ac2be1e9bdeba53b261ad8a6f46ab76f06ad2372ca4",
+    "holdout_predictions.csv": "ba72d27c40b0c3f4d2da25361c14ae4b65be89e6ab9681e487a054c03a061dae",
+    "holdout_predictions.json": "be1f2764f7ffae88a8557dfb464719eb86f7556501e63bb6d7959979934c13c4",
+    "preseason_holdout_predictions.json": "b04093e85a44f36aef9c549c030b36d1134dba9027d6f1d42af4429441cb1a9d"
+  }
+}
