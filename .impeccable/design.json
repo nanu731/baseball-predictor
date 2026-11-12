@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-12T18:12:43.202960+00:00",
+  "title": "Design System: MLB Match Predictor",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "oklch(0.15 0.00541 95.10)",
+          "oklch(0.26 0.00541 95.10)",
+          "oklch(0.38 0.00541 95.10)",
+          "oklch(0.49 0.00541 95.10)",
+          "oklch(0.61 0.00541 95.10)",
+          "oklch(0.72 0.00541 95.10)",
+          "oklch(0.84 0.00541 95.10)",
+          "oklch(0.95 0.00541 95.10)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(0.15 0.00000 89.88)",
+          "oklch(0.26 0.00000 89.88)",
+          "oklch(0.38 0.00000 89.88)",
+          "oklch(0.49 0.00000 89.88)",
+          "oklch(0.61 0.00000 89.88)",
+          "oklch(0.72 0.00000 89.88)",
+          "oklch(0.84 0.00000 89.88)",
+          "oklch(0.95 0.00000 89.88)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(0.15 0.04233 247.08)",
+          "oklch(0.26 0.04233 247.08)",
+          "oklch(0.38 0.04233 247.08)",
+          "oklch(0.49 0.04233 247.08)",
+          "oklch(0.61 0.04233 247.08)",
+          "oklch(0.72 0.04233 247.08)",
+          "oklch(0.84 0.04233 247.08)",
+          "oklch(0.95 0.04233 247.08)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(0.15 0.03173 250.16)",
+          "oklch(0.26 0.03173 250.16)",
+          "oklch(0.38 0.03173 250.16)",
+          "oklch(0.49 0.03173 250.16)",
+          "oklch(0.61 0.03173 250.16)",
+          "oklch(0.72 0.03173 250.16)",
+          "oklch(0.84 0.03173 250.16)",
+          "oklch(0.95 0.03173 250.16)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(0.15 0.00673 160.06)",
+          "oklch(0.26 0.00673 160.06)",
+          "oklch(0.38 0.00673 160.06)",
+          "oklch(0.49 0.00673 160.06)",
+          "oklch(0.61 0.00673 160.06)",
+          "oklch(0.72 0.00673 160.06)",
+          "oklch(0.84 0.00673 160.06)",
+          "oklch(0.95 0.00673 160.06)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "tonalRamp": [
+          "oklch(0.15 0.08007 163.88)",
+          "oklch(0.26 0.08007 163.88)",
+          "oklch(0.38 0.08007 163.88)",
+          "oklch(0.49 0.08007 163.88)",
+          "oklch(0.61 0.08007 163.88)",
+          "oklch(0.72 0.08007 163.88)",
+          "oklch(0.84 0.08007 163.88)",
+          "oklch(0.95 0.08007 163.88)"
+        ]
+      },
+      "warning": {
+        "role": "neutral",
+        "displayName": "Warning",
+        "tonalRamp": [
+          "oklch(0.15 0.08786 73.46)",
+          "oklch(0.26 0.08786 73.46)",
+          "oklch(0.38 0.08786 73.46)",
+          "oklch(0.49 0.08786 73.46)",
+          "oklch(0.61 0.08786 73.46)",
+          "oklch(0.72 0.08786 73.46)",
+          "oklch(0.84 0.08786 73.46)",
+          "oklch(0.95 0.08786 73.46)"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control Hover",
+        "tonalRamp": [
+          "oklch(0.15 0.00921 150.69)",
+          "oklch(0.26 0.00921 150.69)",
+          "oklch(0.38 0.00921 150.69)",
+          "oklch(0.49 0.00921 150.69)",
+          "oklch(0.61 0.00921 150.69)",
+          "oklch(0.72 0.00921 150.69)",
+          "oklch(0.84 0.00921 150.69)",
+          "oklch(0.95 0.00921 150.69)"
+        ]
+      },
+      "control-active": {
+        "role": "neutral",
+        "displayName": "Control Active",
+        "tonalRamp": [
+          "oklch(0.15 0.01503 158.23)",
+          "oklch(0.26 0.01503 158.23)",
+          "oklch(0.38 0.01503 158.23)",
+          "oklch(0.49 0.01503 158.23)",
+          "oklch(0.61 0.01503 158.23)",
+          "oklch(0.72 0.01503 158.23)",
+          "oklch(0.84 0.01503 158.23)",
+          "oklch(0.95 0.01503 158.23)"
+        ]
+      },
+      "notice": {
+        "role": "neutral",
+        "displayName": "Notice",
+        "tonalRamp": [
+          "oklch(0.15 0.01564 86.43)",
+          "oklch(0.26 0.01564 86.43)",
+          "oklch(0.38 0.01564 86.43)",
+          "oklch(0.49 0.01564 86.43)",
+          "oklch(0.61 0.01564 86.43)",
+          "oklch(0.72 0.01564 86.43)",
+          "oklch(0.84 0.01564 86.43)",
+          "oklch(0.95 0.01564 86.43)"
+        ]
+      },
+      "notice-copy": {
+        "role": "neutral",
+        "displayName": "Notice Copy",
+        "tonalRamp": [
+          "oklch(0.15 0.06735 72.52)",
+          "oklch(0.26 0.06735 72.52)",
+          "oklch(0.38 0.06735 72.52)",
+          "oklch(0.49 0.06735 72.52)",
+          "oklch(0.61 0.06735 72.52)",
+          "oklch(0.72 0.06735 72.52)",
+          "oklch(0.84 0.06735 72.52)",
+          "oklch(0.95 0.06735 72.52)"
+        ]
+      },
+      "tag": {
+        "role": "neutral",
+        "displayName": "Tag",
+        "tonalRamp": [
+          "oklch(0.15 0.00501 165.01)",
+          "oklch(0.26 0.00501 165.01)",
+          "oklch(0.38 0.00501 165.01)",
+          "oklch(0.49 0.00501 165.01)",
+          "oklch(0.61 0.00501 165.01)",
+          "oklch(0.72 0.00501 165.01)",
+          "oklch(0.84 0.00501 165.01)",
+          "oklch(0.95 0.00501 165.01)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Main heading",
+        "purpose": "Page heading; reduced to 1.65rem on narrow screens."
+      },
+      "title": {
+        "displayName": "Section title",
+        "purpose": "Section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Readable descriptive text."
+      },
+      "label": {
+        "displayName": "Field label",
+        "purpose": "Visible labels above native controls."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "button-state",
+        "value": "background .15s, color .15s",
+        "purpose": "Ordinary button feedback; disabled for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "700px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Ordinary refresh or retry action.",
+      "html": "<button class=\"ds-button\">Refresh data</button>",
+      "css": ".ds-button{font:600 1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:1px solid var(--line,#d9dedb);border-radius:7px;background:var(--surface,#fff);color:var(--ink,#172b3d);padding:9px 14px;cursor:pointer;transition:background .15s,color .15s}.ds-button:hover{background:#e8eee9}.ds-button:active{background:#dbe6df}.ds-button:disabled{opacity:.5;cursor:not-allowed}.ds-button:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}"
+    },
+    {
+      "name": "Date field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Visible label and familiar native date input.",
+      "html": "<label class=\"ds-label\" for=\"ds-date\">Game date</label><input class=\"ds-field\" id=\"ds-date\" type=\"date\" min=\"2027-01-01\" max=\"2027-12-31\" value=\"2027-04-01\">",
+      "css": ".ds-label{display:block;font:600 .8125rem/1.55 system-ui;color:var(--muted,#526171);margin-bottom:6px}.ds-field{font:1rem/1.55 system-ui;min-height:44px;border:1px solid var(--line,#d9dedb);border-radius:7px;background:var(--surface,#fff);color:var(--ink,#172b3d);padding:9px 14px;}.ds-field:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}"
+    },
+    {
+      "name": "Section navigation",
+      "kind": "nav",
+      "description": "Underlined selected section with horizontal overflow.",
+      "html": "<nav class=\"ds-tabs\" aria-label=\"Predictor sections\"><button aria-pressed=\"true\">2027 schedule</button><button aria-pressed=\"false\">Historical replay</button><button aria-pressed=\"false\">Model &amp; results</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line,#d9dedb);overflow-x:auto}.ds-tabs button{font:600 1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:12px 0;white-space:nowrap;color:var(--muted,#526171);cursor:pointer}.ds-tabs button[aria-pressed=true]{border-color:var(--accent,#206349);color:var(--accent,#206349)}.ds-tabs button:hover{background:transparent}.ds-tabs button:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}@media(max-width:700px){.ds-tabs{gap:22px}.ds-tabs button{font-size:.875rem}}"
+    },
+    {
+      "name": "Metadata tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Quiet non-interactive metadata label.",
+      "html": "<span class=\"ds-tag\">2027 season</span>",
+      "css": ".ds-tag{font:650 .75rem/1.55 system-ui;border-radius:4px;background:#edf1ef;padding:4px 7px;color:var(--muted,#526171)}"
+    },
+    {
+      "name": "Game panel",
+      "kind": "card",
+      "refersTo": "game",
+      "description": "Flat matchup surface; preview uses only existing unavailable-state copy.",
+      "html": "<article class=\"ds-game\"><strong>Current forecasts unavailable</strong><p>A published schedule does not confirm starting pitchers.</p></article>",
+      "css": ".ds-game{font:1rem/1.55 system-ui;color:var(--ink,#172b3d);background:var(--surface,#fff);border:1px solid var(--line,#d9dedb);border-radius:12px;padding:24px;min-width:0}.ds-game p{color:var(--muted,#526171);margin:12px 0 0}@media(max-width:700px){.ds-game{padding:20px}}"
+    },
+    {
+      "name": "Freshness notice",
+      "kind": "custom",
+      "refersTo": "notice",
+      "description": "Written unavailable-state explanation on a warm surface.",
+      "html": "<aside class=\"ds-notice\"><strong>Current forecasts unavailable</strong><p>A published schedule does not confirm starting pitchers.</p></aside>",
+      "css": ".ds-notice{font:1rem/1.55 system-ui;padding:20px 24px;background:#eee9de;border-radius:10px;color:var(--warning,#795319)}.ds-notice p{color:#684b24;margin:6px 0 0;max-width:88ch}@media(max-width:700px){.ds-notice{padding:18px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Scorebook character",
+    "overview": "The existing identity combines a warm paper canvas, navy masthead and restrained green interaction states. System sans type and tabular numeric values keep matchup information readable without decorating the data. Preserve the visual relationship to the owner's NBA app while retaining the baseball context.",
+    "keyCharacteristics": [
+      "Warm canvas and flat white game panels.",
+      "Restrained green for navigation, links and focus.",
+      "Readable system typography with aligned numerical values.",
+      "Compact summaries with expandable matchup detail."
+    ],
+    "rules": [],
+    "dos": [
+      "**Do** preserve the warm canvas, navy masthead and restrained green interaction states.",
+      "**Do** retain visible keyboard focus and controls at least 44px high.",
+      "**Do** keep numerical comparisons aligned with tabular numerals.",
+      "**Do** express freshness, unavailable forecasts and historical replay in words."
+    ],
+    "donts": [
+      "**Don't** add decorative shadows or decorative motion to the established flat system.",
+      "**Don't** encode unknown starters or stale projections only in color.",
+      "**Don't** populate design previews with invented player names, scores or model results."
+    ]
+  }
+}
