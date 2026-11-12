@@ -36,7 +36,7 @@ def timestamp(value):
     return result.astimezone(timezone.utc)
 
 
-def schedule_games(payload, selected_date):
+def schedule_games(payload, selected_date, *, allow_resumed=False):
     if date.fromisoformat(selected_date).isoformat() != selected_date or not selected_date.startswith("2027-"):
         raise ValueError("Choose a real calendar date in 2027")
     if not isinstance(payload.get("dates"), list):
@@ -49,9 +49,14 @@ def schedule_games(payload, selected_date):
             game_id = game.get("gamePk")
             if type(game_id) is not int or game_id <= 0:
                 raise ValueError("Game ID must be a positive integer")
-            if (str(game.get("season")) != "2027" or game.get("officialDate") != selected_date
+            official = game.get("officialDate")
+            resumed = any(game.get(key) for key in ("resumeDate", "resumedFrom", "resumedFromDate"))
+            date_matches = official == selected_date or (allow_resumed and resumed and
+                            isinstance(official, str) and "2027-01-01" <= official < selected_date)
+            if (str(game.get("season")) != "2027" or not date_matches
                     or game.get("gameType") != "R"):
                 raise ValueError("Wrong schedule season, official date or game type")
+            date.fromisoformat(official)
             home = MLB_TEAM_IDS[game["teams"]["home"]["team"]["id"]]
             away = MLB_TEAM_IDS[game["teams"]["away"]["team"]["id"]]
             if home == away:
@@ -82,7 +87,7 @@ def schedule_games(payload, selected_date):
             if type(tbd) is not bool:
                 raise ValueError("Invalid start-time indicator")
             start = timestamp(game["gameDate"]).isoformat() if game.get("gameDate") and not tbd else None
-            row = dict(zip(GAME_KEYS, [game_id, 2027, selected_date, start, status, status_code,
+            row = dict(zip(GAME_KEYS, [game_id, 2027, official, start, status, status_code,
                                        code, abstract, state, home, away, tbd]))
             if state == "completed":
                 scores = [game["teams"][side].get("score") for side in ("home", "away")]
@@ -148,9 +153,9 @@ def read_ledger(path, kind):
 
 
 def record_snapshot(content, selected_date, artifact, identity, recorded_at, output_dir=ROOT,
-                    cache_dir=ROOT / "cache/forecasts"):
+                    cache_dir=ROOT / "cache/forecasts", *, results_only=False):
     now = timestamp(recorded_at)
-    games = schedule_games(json.loads(content), selected_date)
+    games = schedule_games(json.loads(content), selected_date, allow_resumed=results_only)
     probabilities = artifact_probabilities(artifact)
     if timestamp(artifact["source_fetched_at"]) > now:
         raise ValueError("Model input snapshot cannot be in the future")
@@ -185,7 +190,7 @@ def record_snapshot(content, selected_date, artifact, identity, recorded_at, out
                                                   or (start and start > now)):
                 raise ValueError("Cannot record a future game as a completed outcome")
             key = game["game_id"], observation["event_id"], identity["artifact_sha256"]
-            if (game["state"] == "upcoming" and start and start > now
+            if (not results_only and game["state"] == "upcoming" and start and start > now
                     and game["game_id"] not in closed and key not in forecasts):
                 additions["forecast"].append(event("forecast", {
                     **common, **identity, "observation_id": observation["event_id"],

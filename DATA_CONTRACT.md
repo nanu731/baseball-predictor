@@ -292,3 +292,76 @@ completion, cancellation, model revision, correction, unchanged refresh and
 interrupted-write detection. No real 2027 results exist yet. A future daily
 model must use actual observed availability for resumed/corrected results;
 the original game date alone cannot release a later outcome into earlier state.
+
+## Guarded manual T1 shadow path
+
+`capture_shadow.py` is the runnable manual integration for the separate frozen
+T1 model. It adds no model, scheduling service, dependency or data source.
+Use the existing training environment: `.venv/bin/python capture_shadow.py
+collect-day YYYY-MM-DD` collects one strictly past 2027 calendar date;
+`.venv/bin/python capture_shadow.py issue YYYY-MM-DD` attempts actual issuance.
+Neither command accepts a caller-supplied timestamp or imported fixture file.
+
+Complete-day capture uses the same MLB selected-date schedule endpoint. Source
+`totalGames` must be present and exactly reconcile with unique returned IDs.
+An explicitly zero-count source verifies an empty date; absent rows/counts do
+not. Each game needs the existing strict identity/type/team/status validation.
+Scheduled, live or unknown results make the batch incomplete. Cancelled,
+postponed, suspended, forfeited and tied games are explicit exclusions. Resume
+markers preserve the suspended exclusion even when the source later says Final;
+earlier official dates never release those later scores into earlier state.
+Unclassified unsupported source states remain unavailable, not ordinary results.
+
+Raw responses and append-only day witnesses stay in ignored `cache/t1/`.
+Each witness contains its actual observation time, source URL, raw SHA-256,
+explicit count/IDs, completed results, exclusions and completeness. Issuance
+rechecks the raw bytes and rebuilds each witness before using it. A sequence
+from January 1 through the preceding official date is mandatory, including
+empty dates. `initialize_state`, `advance_verified_date` and `score_state` are
+the operational model interfaces; the historical `apply_date` shortcut is not
+called. Missing days/results, future observations, changed source bytes or
+unknown statuses stop scoring. Source witnesses are local capture evidence,
+not cryptographically authenticated third-party attestations.
+
+The locked T1 artifact and runtime hashes are verified, and initialization is
+recomputed from the frozen summaries and compared exactly with the artifact.
+No current counters are invented. A target official date beyond the actual UTC
+date cannot issue. A game must be verified pregame with a known start; actual
+issue must be no later than start minus 60 minutes. Early lead minutes are
+recorded rather than pretending calculation happened exactly at T−60. US night
+games retain their source official date when the UTC start is the following day.
+Previously completed or permanently excluded identities cannot issue again.
+
+Actual eligible output appends only to `t1_forecast_ledger.jsonl`, tagged
+`forecast_type:experimental_shadow_t1`. It preserves the common game/status,
+schedule digest, actual time and committed artifact identity fields. Additional
+fields are `intended_cutoff_at`, `early_lead_minutes`, `processed_through_date`,
+`state_sha256`, `witness_ledger_sha256`, `witness_ids`, and `paired_p0`.
+The latter is an immutable embedded P0 reference forecast calculated and
+recorded at the same actual issue time, with its own probability, model/Git/hash
+identity and event ID. It does not replace or backfill the original P0 archive.
+State snapshots and all referenced raw sources stay local for recovery.
+
+Result collection calls the shared archive with `results_only=True`: new
+observations and final outcomes can append, while it cannot create fresh P0
+forecasts. Resumed final outcomes can be recorded for settlement under their
+original game identity, while remaining excluded from T1 counter updates.
+Existing forecast bytes are retained. A postponed ID can later complete once;
+repeated permanent-exclusion observations cannot count that game into state.
+
+`t1_capture_status.json` records the last actual attempt, reason, time, model
+hash, processed date and real shadow record count. It is a latest-status file,
+not an issued forecast. Public verification remains a separate receipt;
+publication after a deadline is late even if local calculation was timely.
+There is no unattended capture/publication claim.
+
+On 2026-11-12 the real `issue 2027-04-01` command exits with status 2 and
+`status:not_ready`: the target is beyond the actual issuance horizon and there
+is no verified 2027 prior-day prefix. The real T1 ledger is **empty (0 records)**.
+No 2027 result request was made, and no future outcome or historical timestamp
+was fabricated. The original P0 records, frozen data and model results remain
+unchanged. Tests use explicitly synthetic January 2027 sources/clocks only in
+temporary directories and cover issuance → rescheduling → final settlement,
+paired recording, missing dates/results, future observations, source tampering,
+resumed exclusions, TBD starts and missed deadlines. These checks establish a
+guarded executable path, not measured 2027 performance or live coverage.
