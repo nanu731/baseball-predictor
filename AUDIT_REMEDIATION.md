@@ -26,3 +26,20 @@ Reproduced output hashes:
 Both models' longer-block paired log-loss intervals remain below zero against the training-home-frequency baseline. This supports the original within-2025 comparative result; it does not establish superiority over untested challengers, prospective 2027 usefulness, or that 2025 is untouched for future experiments.
 
 `MODEL_FOLLOWUP_PLAN.md` remains a proposal. Audit did not run challenger/2020-sensitivity/pitcher experiments, approve their proposed thresholds, or infer that actual historical starters were known at issuance. Forecast-issuance records, schedule/replay correctness, public artifact validation, deployment recovery and the broader operational objective remain separate review items.
+
+## T1 laboratory evidence — 4a4210b / a37a970
+
+Verified November 12, 2026 after the separately authorized laboratory experiment. This is a bounded evidence check, not a new score, model promotion or integrated release review. Runtime documentation in `812e1db` explicitly leaves authenticated complete-day inputs and actual T1 issuance/settlement integration outstanding.
+
+Audit checks:
+
+- Seven `test_reset` checks passed, including date/future isolation, season reset, zero-game initialization, atomic updates, required date coverage/observation cutoffs, permanent exclusions and postponed-ID reuse.
+- Rebuilt all **7,276** saved 2023–2025 feature vectors from the retained source games/totals using the current T1 builder; they matched within 1e-12. Independently recomputed accuracy, log loss and Brier for all four saved comparison tracks in each year; they matched recorded metrics within 1e-12.
+- Independently derived prior features from the actual 2026 totals and calculated the deployment logistic expression for all **870** initialization pairings. Features and probabilities matched; maximum probability difference was zero in this calculation.
+- Verified 30 initialized franchises, zero 2027 game/run-differential counters, `processed_through_date:null`, `status:experimental_shadow_initialization_only` and `promotion:none`. The artifact runtime hash matches the hardened current adapter.
+- Both development/exploratory result files' training-code hashes match `2c848e7`. Verified Git ancestry of frozen plan `fca6aeb` → implementation `2c848e7` → development record `1f6bdc3` → exploratory publication `4a4210b`. This supports the recorded sequence, not proof of every private data access.
+- All 11 original v1/preseason plans, selections, metrics, artifacts and replay files still match `76963ac` byte-for-byte.
+
+The exploratory 2025 fortnightly T1-minus-P0 log-loss interval is **[-0.00428265, 0.00310626]**, which includes zero. The report correctly distinguishes the stronger reused-2023/24 development comparison from this inconclusive later comparison and labels all new 2025 analysis exploratory. It does not claim promotion, an untouched replacement test, actual T1 issuance or prospective superiority.
+
+Audit did not refit models, rerun selection, certify the remote-source witness, or verify an integrated hosted T1 capture. The model adapter checks supplied witness consistency/timing; a valid-looking hash alone is not source authentication. An actual connected input → state → immutable T1 receipt → separate settlement flow remains an integration milestone. Round 2 stays on hold until that complete deliverable and the other fixes are pinned together. First-round scores remain unchanged.
