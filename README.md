@@ -41,6 +41,7 @@ performance, not a promise about 2027.
 - [Modeling research](MODEL_RESEARCH.md) and [data research](DATA_RESEARCH.md)
 - [Data contract and source provenance](DATA_CONTRACT.md)
 - [Daily experiment plan](MODEL_PLAN.md) and [preseason experiment plan](MODEL_PRESEASON_PLAN.md)
+- [Complete results and uncertainty](MODEL_REPORT.md)
 - [Product scope](PRODUCT.md) and [design decisions](DESIGN.md)
 
 The collectors cache source downloads locally, validate source hashes and reject
