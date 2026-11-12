@@ -33,6 +33,8 @@ In the isolated source snapshot, the existing approved Python environment ran `p
 
 Prior audit arithmetic checks reproduced both 2,426-game held-out result sets and every saved test-time probability from preserved evaluated coefficients; see `AUDIT_READINESS.md` for that earlier evidence and its limitations. No model selection, retraining, deployment or implementation edits were performed by audit.
 
+Audit also rebuilt both historical feature tables from the retained source data using the pinned feature builders, without fitting models or overwriting artifacts. Daily CSV integrity was checked by `load_data`; the preseason totals CSV matched its manifest checksum. All 2,426 held-out game identities, outcomes and feature vectors in each track matched their archived replay rows (absolute feature tolerance 1e-12). This verifies reproducibility of the existing builders, not an independent proof that every feature definition is appropriate or perfectly timestamped.
+
 ## Limits
 
 This verification establishes source/public-asset agreement and observed initial operation. It does not establish uptime history, future schedule-service availability, meaningful 2027 predictive superiority, complete missing-data handling, or completion of the user's review gates. The provider's deployment identifier and account state were not independently queried by audit. Reviewer reports and scores will be retained separately.
