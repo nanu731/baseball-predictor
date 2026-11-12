@@ -196,7 +196,7 @@ these unit checks. The existing fixed-preseason issuance ledger is separate.
 
 ## Verification and artifact lineage
 
-Seven T1 checks pass for date/future isolation, identical-date state, reset,
+Eight T1 checks pass for date/future isolation, identical-date state, reset,
 zero-game initialization, atomic updates, strict calendar progression, explicit
 coverage/observation cutoff, missing teams, permanent exclusions, and postponed
 identity reuse. Deployment-model exported probabilities match sklearn on every
@@ -271,7 +271,13 @@ calendar day needs explicit zero, empty IDs and a valid coverage witness; absenc
 of rows is not evidence. Dates advance one day at a time beginning January1.
 Data must verify the underlying snapshot/status/completeness, not merely populate
 these fields. The model validates witness consistency and timing, not network
-source authenticity. Run `test_reset.py` for independently executable synthetic
+source authenticity. The operational wrapper also refuses a future issuance cutoff and refuses to
+certify a calendar date from an observation made before that date. Today's
+2026 snapshot cannot certify a future January–March2027 prefix. Callers must
+separately enforce scheduled-start/status and the documented60-minute issuance
+policy, preserve actual publication receipts, and disclose missed/manual runs.
+The model state scorer alone does not certify these issuance conditions.
+Run `test_reset.py` for independently executable synthetic
 coverage, late-observation, empty-day, reschedule and score-gate examples.
 
 Remaining integration milestone: Data/App must connect verified complete-day

@@ -2,7 +2,7 @@
 import argparse
 import copy
 import json
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import numpy as np
@@ -81,6 +81,8 @@ def timestamp(value):
 
 def advance_verified_date(state, batch, cutoff_utc):
     cutoff = timestamp(cutoff_utc)
+    if cutoff > datetime.now(timezone.utc):
+        raise ValueError("Cannot certify a future issuance cutoff")
     required = {"official_date", "observed_at", "source_sha256", "source_total_games", "expected_game_ids",
                 "completed_games", "excluded_games", "unknown_ids", "batch_complete"}
     if not required.issubset(batch):
@@ -99,6 +101,9 @@ def advance_verified_date(state, batch, cutoff_utc):
     batch_observed = timestamp(batch["observed_at"])
     if batch_observed > cutoff or any(timestamp(r["observed_at"]) > batch_observed for r in games):
         raise ValueError("An outcome or batch was observed after the forecast cutoff")
+    if date.fromisoformat(batch["official_date"]) > batch_observed.date() or any(
+            date.fromisoformat(r["official_date"]) > timestamp(r["observed_at"]).date() for r in games):
+        raise ValueError("Cannot certify a game/date before that calendar date was observed")
     if date.fromisoformat(batch["official_date"]) >= cutoff.date():
         raise ValueError("Cannot certify a current/future date as a prior-date batch")
     updated = apply_date(state, batch["official_date"], games, excluded)

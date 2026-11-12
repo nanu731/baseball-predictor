@@ -1,5 +1,6 @@
 import copy
 import unittest
+from datetime import datetime, timedelta, timezone
 
 import numpy as np
 import pandas as pd
@@ -102,6 +103,16 @@ class ResetTests(unittest.TestCase):
         self.assertEqual(state["excluded_games"][0]["official_date"], "2024-01-01")
         with self.assertRaises(ValueError):
             apply_date(state, "2024-01-03", [dict(game, official_date="2024-01-03")])
+
+    def test_future_calendar_prefix_cannot_be_certified_from_earlier_snapshot(self):
+        state = initialize_state(2027, self.totals())
+        batch = self.witness()
+        batch.update(official_date="2027-01-01", observed_at="2026-11-12T10:00:00Z")
+        with self.assertRaises(ValueError):
+            advance_verified_date(state, batch, "2026-11-12T11:00:00Z")
+        tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+        with self.assertRaisesRegex(ValueError, "future issuance"):
+            advance_verified_date(initialize_state(2024, self.totals()), self.witness(), tomorrow)
 
 
 if __name__ == "__main__":
