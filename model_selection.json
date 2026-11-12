@@ -1,0 +1,3136 @@
+{
+  "plan_sha256": "aaf24ed659d89e4d98b4665d76af5d024aa9e0065e32c3eeb1de932fba4f8839",
+  "data_sha256": "09fe76e3b2b5112e521e67e80c9b6198bef97dad9262c49f9441796b957e10e2",
+  "selected": {
+    "name": "logistic_full_C0.01",
+    "family": "logistic",
+    "columns": [
+      "elo_difference",
+      "season_win_pct_difference",
+      "season_run_diff_difference",
+      "recent_run_diff_difference",
+      "rest_days_difference"
+    ],
+    "C": 0.01
+  },
+  "candidates": [
+    {
+      "spec": {
+        "name": "home_frequency",
+        "family": "baseline",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ]
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5216494845360825,
+        "log_loss": 0.6925072752071312,
+        "brier": 0.24967965844777543,
+        "roc_auc": 0.499802371541502,
+        "confusion_matrix": [
+          [
+            0,
+            2320
+          ],
+          [
+            0,
+            2530
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 4850,
+            "mean_probability": 0.533782127805141,
+            "observed_home_win_rate": 0.5216494845360825
+          }
+        ],
+        "ece": 0.012132643269058496
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5214521452145214,
+          "log_loss": 0.692577714048741,
+          "brier": 0.24971475750831132,
+          "roc_auc": 0.5,
+          "confusion_matrix": [
+            [
+              0,
+              1160
+            ],
+            [
+              0,
+              1264
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 2424,
+              "mean_probability": 0.5346790890269152,
+              "observed_home_win_rate": 0.5214521452145214
+            }
+          ],
+          "ece": 0.013226943812393754
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5218466611706513,
+          "log_loss": 0.692436894435465,
+          "brier": 0.24964458832298614,
+          "roc_auc": 0.5,
+          "confusion_matrix": [
+            [
+              0,
+              1160
+            ],
+            [
+              0,
+              1266
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 2426,
+              "mean_probability": 0.5328859060402684,
+              "observed_home_win_rate": 0.5218466611706513
+            }
+          ],
+          "ece": 0.01103924486961716
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "elo",
+        "family": "elo",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ]
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5531958762886598,
+        "log_loss": 0.6905261685838644,
+        "brier": 0.24839467721667766,
+        "roc_auc": 0.573221599427559,
+        "confusion_matrix": [
+          [
+            915,
+            1405
+          ],
+          [
+            762,
+            1768
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "n": 3,
+            "mean_probability": 0.19028577447665784,
+            "observed_home_win_rate": 0.0
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 86,
+            "mean_probability": 0.2650339612940325,
+            "observed_home_win_rate": 0.38372093023255816
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 420,
+            "mean_probability": 0.35712470689942855,
+            "observed_home_win_rate": 0.40476190476190477
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1168,
+            "mean_probability": 0.45681072441127163,
+            "observed_home_win_rate": 0.4785958904109589
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 1534,
+            "mean_probability": 0.5498361568258524,
+            "observed_home_win_rate": 0.5202086049543677
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1188,
+            "mean_probability": 0.644919467846299,
+            "observed_home_win_rate": 0.563973063973064
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 396,
+            "mean_probability": 0.7345026850472466,
+            "observed_home_win_rate": 0.6590909090909091
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "n": 55,
+            "mean_probability": 0.8278986318103305,
+            "observed_home_win_rate": 0.7090909090909091
+          }
+        ],
+        "ece": 0.04829713691599104
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5515676567656765,
+          "log_loss": 0.6897864138140958,
+          "brier": 0.24796497786284796,
+          "roc_auc": 0.5780162183544304,
+          "confusion_matrix": [
+            [
+              478,
+              682
+            ],
+            [
+              405,
+              859
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 42,
+              "mean_probability": 0.2653180166698394,
+              "observed_home_win_rate": 0.42857142857142855
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 237,
+              "mean_probability": 0.35513201472270267,
+              "observed_home_win_rate": 0.37130801687763715
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 604,
+              "mean_probability": 0.45751790453866775,
+              "observed_home_win_rate": 0.49503311258278143
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 709,
+              "mean_probability": 0.5501405119809302,
+              "observed_home_win_rate": 0.5091678420310296
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 582,
+              "mean_probability": 0.6475534594138371,
+              "observed_home_win_rate": 0.570446735395189
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 227,
+              "mean_probability": 0.7349141423199913,
+              "observed_home_win_rate": 0.6607929515418502
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 23,
+              "mean_probability": 0.8183635726745997,
+              "observed_home_win_rate": 0.6956521739130435
+            }
+          ],
+          "ece": 0.05236103561085702
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5548227535037098,
+          "log_loss": 0.6912653134980933,
+          "brier": 0.24882402232536818,
+          "roc_auc": 0.568083701040475,
+          "confusion_matrix": [
+            [
+              437,
+              723
+            ],
+            [
+              357,
+              909
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "n": 3,
+              "mean_probability": 0.19028577447665784,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 44,
+              "mean_probability": 0.26476281752621694,
+              "observed_home_win_rate": 0.3409090909090909
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 183,
+              "mean_probability": 0.359705406603713,
+              "observed_home_win_rate": 0.44808743169398907
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 564,
+              "mean_probability": 0.4560533896649112,
+              "observed_home_win_rate": 0.46099290780141844
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 825,
+              "mean_probability": 0.5495745958501553,
+              "observed_home_win_rate": 0.5296969696969697
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 606,
+              "mean_probability": 0.6423897927764852,
+              "observed_home_win_rate": 0.5577557755775577
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 169,
+              "mean_probability": 0.733950017586223,
+              "observed_home_win_rate": 0.6568047337278107
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 32,
+              "mean_probability": 0.8347519555641374,
+              "observed_home_win_rate": 0.71875
+            }
+          ],
+          "ece": 0.044236588508590004
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_core_C0.01",
+        "family": "logistic",
+        "columns": [
+          "elo_difference"
+        ],
+        "C": 0.01
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5505154639175258,
+        "log_loss": 0.6836785442944778,
+        "brier": 0.2453338570363882,
+        "roc_auc": 0.573278162055336,
+        "confusion_matrix": [
+          [
+            843,
+            1477
+          ],
+          [
+            703,
+            1827
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 148,
+            "mean_probability": 0.3724101924409633,
+            "observed_home_win_rate": 0.4391891891891892
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1398,
+            "mean_probability": 0.4637031192321466,
+            "observed_home_win_rate": 0.4563662374821173
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2451,
+            "mean_probability": 0.5474435063530361,
+            "observed_home_win_rate": 0.5242758057935537
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 808,
+            "mean_probability": 0.6312242967170424,
+            "observed_home_win_rate": 0.6324257425742574
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 45,
+            "mean_probability": 0.7230342318699676,
+            "observed_home_win_rate": 0.6888888888888889
+          }
+        ],
+        "ece": 0.01637764844605112
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5523927392739274,
+          "log_loss": 0.6829763436004948,
+          "brier": 0.24496889700410598,
+          "roc_auc": 0.5780162183544304,
+          "confusion_matrix": [
+            [
+              439,
+              721
+            ],
+            [
+              364,
+              900
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 77,
+              "mean_probability": 0.37552610648141144,
+              "observed_home_win_rate": 0.4805194805194805
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 726,
+              "mean_probability": 0.46292350380615055,
+              "observed_home_win_rate": 0.45041322314049587
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1147,
+              "mean_probability": 0.5476158464446825,
+              "observed_home_win_rate": 0.5196163905841326
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 454,
+              "mean_probability": 0.6323516579680066,
+              "observed_home_win_rate": 0.6387665198237885
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 20,
+              "mean_probability": 0.7133760968694511,
+              "observed_home_win_rate": 0.7
+            }
+          ],
+          "ece": 0.021642821227789374
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5486397361912614,
+          "log_loss": 0.6843801660925878,
+          "brier": 0.24569851619477734,
+          "roc_auc": 0.568083701040475,
+          "confusion_matrix": [
+            [
+              404,
+              756
+            ],
+            [
+              339,
+              927
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 71,
+              "mean_probability": 0.3690309617210408,
+              "observed_home_win_rate": 0.39436619718309857
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 672,
+              "mean_probability": 0.464545382326303,
+              "observed_home_win_rate": 0.46279761904761907
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1304,
+              "mean_probability": 0.5472919157969636,
+              "observed_home_win_rate": 0.5283742331288344
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 354,
+              "mean_probability": 0.6297784718358621,
+              "observed_home_win_rate": 0.6242937853107344
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 25,
+              "mean_probability": 0.730760739870381,
+              "observed_home_win_rate": 0.68
+            }
+          ],
+          "ece": 0.012717458518951735
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_core_C0.1",
+        "family": "logistic",
+        "columns": [
+          "elo_difference"
+        ],
+        "C": 0.1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5505154639175258,
+        "log_loss": 0.6837122993705115,
+        "brier": 0.2453502760327053,
+        "roc_auc": 0.573284124982963,
+        "confusion_matrix": [
+          [
+            851,
+            1469
+          ],
+          [
+            711,
+            1819
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 1,
+            "mean_probability": 0.2956422563617127,
+            "observed_home_win_rate": 0.0
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 168,
+            "mean_probability": 0.372995593539249,
+            "observed_home_win_rate": 0.44047619047619047
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1393,
+            "mean_probability": 0.4634993283231682,
+            "observed_home_win_rate": 0.457286432160804
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2414,
+            "mean_probability": 0.5476334420176971,
+            "observed_home_win_rate": 0.5236122618061309
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 822,
+            "mean_probability": 0.6319993864736961,
+            "observed_home_win_rate": 0.6313868613138686
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 52,
+            "mean_probability": 0.723467423395653,
+            "observed_home_win_rate": 0.6923076923076923
+          }
+        ],
+        "ece": 0.01657688198445659
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5515676567656765,
+          "log_loss": 0.6830078320290941,
+          "brier": 0.244983191828958,
+          "roc_auc": 0.5780162183544304,
+          "confusion_matrix": [
+            [
+              442,
+              718
+            ],
+            [
+              369,
+              895
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 88,
+              "mean_probability": 0.37509270327954086,
+              "observed_home_win_rate": 0.4659090909090909
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 723,
+              "mean_probability": 0.4625627742401778,
+              "observed_home_win_rate": 0.4536652835408022
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1124,
+              "mean_probability": 0.5475940212899953,
+              "observed_home_win_rate": 0.5177935943060499
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 466,
+              "mean_probability": 0.6331649090351645,
+              "observed_home_win_rate": 0.6373390557939914
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 23,
+              "mean_probability": 0.7154213609626616,
+              "observed_home_win_rate": 0.6956521739130435
+            }
+          ],
+          "ece": 0.020759179665329287
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5494641384995878,
+          "log_loss": 0.6844161859474266,
+          "brier": 0.2457170576113877,
+          "roc_auc": 0.568083701040475,
+          "confusion_matrix": [
+            [
+              409,
+              751
+            ],
+            [
+              342,
+              924
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 1,
+              "mean_probability": 0.2956422563617127,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 80,
+              "mean_probability": 0.3706887728249278,
+              "observed_home_win_rate": 0.4125
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 670,
+              "mean_probability": 0.46450996802764893,
+              "observed_home_win_rate": 0.46119402985074626
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1290,
+              "mean_probability": 0.5476677900005937,
+              "observed_home_win_rate": 0.5286821705426357
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 356,
+              "mean_probability": 0.6304737305364934,
+              "observed_home_win_rate": 0.6235955056179775
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 29,
+              "mean_probability": 0.7298487832563014,
+              "observed_home_win_rate": 0.6896551724137931
+            }
+          ],
+          "ece": 0.014001620319489932
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_core_C1",
+        "family": "logistic",
+        "columns": [
+          "elo_difference"
+        ],
+        "C": 1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5507216494845361,
+        "log_loss": 0.6837163257046144,
+        "brier": 0.2453522217016661,
+        "roc_auc": 0.5732858286765709,
+        "confusion_matrix": [
+          [
+            852,
+            1468
+          ],
+          [
+            711,
+            1819
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 1,
+            "mean_probability": 0.2951933772896621,
+            "observed_home_win_rate": 0.0
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 170,
+            "mean_probability": 0.3729599659311544,
+            "observed_home_win_rate": 0.43529411764705883
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1392,
+            "mean_probability": 0.46345460782572095,
+            "observed_home_win_rate": 0.45761494252873564
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2409,
+            "mean_probability": 0.5475990241172664,
+            "observed_home_win_rate": 0.5238688252386883
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 824,
+            "mean_probability": 0.6318999942663015,
+            "observed_home_win_rate": 0.6298543689320388
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 54,
+            "mean_probability": 0.7229732952160958,
+            "observed_home_win_rate": 0.7037037037037037
+          }
+        ],
+        "ece": 0.016270724861441894
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5515676567656765,
+          "log_loss": 0.6830117440628157,
+          "brier": 0.24498497316090104,
+          "roc_auc": 0.5780162183544304,
+          "confusion_matrix": [
+            [
+              442,
+              718
+            ],
+            [
+              369,
+              895
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 90,
+              "mean_probability": 0.375272628124176,
+              "observed_home_win_rate": 0.45555555555555555
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 721,
+              "mean_probability": 0.4625584170287392,
+              "observed_home_win_rate": 0.4549237170596394
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1124,
+              "mean_probability": 0.547627124787457,
+              "observed_home_win_rate": 0.5177935943060499
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 466,
+              "mean_probability": 0.6334015298488478,
+              "observed_home_win_rate": 0.6373390557939914
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 23,
+              "mean_probability": 0.7158214977100587,
+              "observed_home_win_rate": 0.6956521739130435
+            }
+          ],
+          "ece": 0.020033726050088692
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.549876339653751,
+          "log_loss": 0.684420326487681,
+          "brier": 0.24571916748188644,
+          "roc_auc": 0.568083701040475,
+          "confusion_matrix": [
+            [
+              410,
+              750
+            ],
+            [
+              342,
+              924
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 1,
+              "mean_probability": 0.2951933772896621,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 80,
+              "mean_probability": 0.3703582209640051,
+              "observed_home_win_rate": 0.4125
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 671,
+              "mean_probability": 0.4644175788609279,
+              "observed_home_win_rate": 0.46050670640834573
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1285,
+              "mean_probability": 0.5475744442314342,
+              "observed_home_win_rate": 0.5291828793774319
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 358,
+              "mean_probability": 0.6299454814689086,
+              "observed_home_win_rate": 0.6201117318435754
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 31,
+              "mean_probability": 0.7282794675592845,
+              "observed_home_win_rate": 0.7096774193548387
+            }
+          ],
+          "ece": 0.01402351105253583
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_full_C0.01",
+        "family": "logistic",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "C": 0.01
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5550515463917526,
+        "log_loss": 0.680635222129727,
+        "brier": 0.2438489081950995,
+        "roc_auc": 0.5868264447321794,
+        "confusion_matrix": [
+          [
+            894,
+            1426
+          ],
+          [
+            732,
+            1798
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 18,
+            "mean_probability": 0.27724190817955197,
+            "observed_home_win_rate": 0.3888888888888889
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 287,
+            "mean_probability": 0.3664994409039777,
+            "observed_home_win_rate": 0.3902439024390244
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1321,
+            "mean_probability": 0.45944238048286046,
+            "observed_home_win_rate": 0.4640423921271764
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2162,
+            "mean_probability": 0.548150549563606,
+            "observed_home_win_rate": 0.5175763182238667
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 955,
+            "mean_probability": 0.6367669869115719,
+            "observed_home_win_rate": 0.6324607329842932
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 107,
+            "mean_probability": 0.72265279635829,
+            "observed_home_win_rate": 0.7009345794392523
+          }
+        ],
+        "ece": 0.01802860440471593
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5556930693069307,
+          "log_loss": 0.6802719142569698,
+          "brier": 0.24368827905880208,
+          "roc_auc": 0.5881325703841117,
+          "confusion_matrix": [
+            [
+              450,
+              710
+            ],
+            [
+              367,
+              897
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 18,
+              "mean_probability": 0.27724190817955197,
+              "observed_home_win_rate": 0.3888888888888889
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 143,
+              "mean_probability": 0.3640785093699889,
+              "observed_home_win_rate": 0.3776223776223776
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 656,
+              "mean_probability": 0.4589321468911311,
+              "observed_home_win_rate": 0.46646341463414637
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1023,
+              "mean_probability": 0.5475530259871302,
+              "observed_home_win_rate": 0.5102639296187683
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 517,
+              "mean_probability": 0.6362969838008184,
+              "observed_home_win_rate": 0.6344294003868471
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 67,
+              "mean_probability": 0.7247378659351951,
+              "observed_home_win_rate": 0.7014925373134329
+            }
+          ],
+          "ece": 0.020444164059320577
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5544105523495466,
+          "log_loss": 0.6809982304906353,
+          "brier": 0.2440094049083662,
+          "roc_auc": 0.5857656479816964,
+          "confusion_matrix": [
+            [
+              444,
+              716
+            ],
+            [
+              365,
+              901
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 144,
+              "mean_probability": 0.36890356041342487,
+              "observed_home_win_rate": 0.4027777777777778
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 665,
+              "mean_probability": 0.4599457086575589,
+              "observed_home_win_rate": 0.4616541353383459
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1139,
+              "mean_probability": 0.5486872191147337,
+              "observed_home_win_rate": 0.52414398595259
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 438,
+              "mean_probability": 0.6373217622728947,
+              "observed_home_win_rate": 0.6301369863013698
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 40,
+              "mean_probability": 0.7191603048169746,
+              "observed_home_win_rate": 0.7
+            }
+          ],
+          "ece": 0.01561503614306624
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_full_C0.1",
+        "family": "logistic",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "C": 0.1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5583505154639176,
+        "log_loss": 0.6807043807562961,
+        "brier": 0.24388384568788718,
+        "roc_auc": 0.5866584605424561,
+        "confusion_matrix": [
+          [
+            910,
+            1410
+          ],
+          [
+            732,
+            1798
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 20,
+            "mean_probability": 0.27266526310439176,
+            "observed_home_win_rate": 0.35
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 295,
+            "mean_probability": 0.3654850684028443,
+            "observed_home_win_rate": 0.39322033898305087
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1327,
+            "mean_probability": 0.4590979724910668,
+            "observed_home_win_rate": 0.4589299171062547
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2134,
+            "mean_probability": 0.5486107036162579,
+            "observed_home_win_rate": 0.5215557638238051
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 955,
+            "mean_probability": 0.63701968880841,
+            "observed_home_win_rate": 0.6293193717277487
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 119,
+            "mean_probability": 0.723495954891367,
+            "observed_home_win_rate": 0.7058823529411765
+          }
+        ],
+        "ece": 0.015904468456890152
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5585808580858086,
+          "log_loss": 0.6804636212992713,
+          "brier": 0.24378491121124915,
+          "roc_auc": 0.5874546458969881,
+          "confusion_matrix": [
+            [
+              460,
+              700
+            ],
+            [
+              370,
+              894
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 18,
+              "mean_probability": 0.2698072555774418,
+              "observed_home_win_rate": 0.3888888888888889
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 153,
+              "mean_probability": 0.36267263329806443,
+              "observed_home_win_rate": 0.3790849673202614
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 659,
+              "mean_probability": 0.4589440905371683,
+              "observed_home_win_rate": 0.4628224582701062
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1005,
+              "mean_probability": 0.5483217931711964,
+              "observed_home_win_rate": 0.5154228855721393
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 513,
+              "mean_probability": 0.6368733478506867,
+              "observed_home_win_rate": 0.6276803118908382
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 76,
+              "mean_probability": 0.726151909281416,
+              "observed_home_win_rate": 0.7105263157894737
+            }
+          ],
+          "ece": 0.019050072413717246
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5581203627370157,
+          "log_loss": 0.680944941730669,
+          "brier": 0.2439826986027143,
+          "roc_auc": 0.5859862722667103,
+          "confusion_matrix": [
+            [
+              450,
+              710
+            ],
+            [
+              362,
+              904
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 2,
+              "mean_probability": 0.29838733084694186,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 142,
+              "mean_probability": 0.36851536819883923,
+              "observed_home_win_rate": 0.4084507042253521
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 668,
+              "mean_probability": 0.4592497811851076,
+              "observed_home_win_rate": 0.4550898203592814
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1129,
+              "mean_probability": 0.5488678825332522,
+              "observed_home_win_rate": 0.5270150575730735
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 442,
+              "mean_probability": 0.6371895370240481,
+              "observed_home_win_rate": 0.6312217194570136
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 43,
+              "mean_probability": 0.718801709922908,
+              "observed_home_win_rate": 0.6976744186046512
+            }
+          ],
+          "ece": 0.015360484122203916
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "logistic_full_C1",
+        "family": "logistic",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "C": 1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5585567010309278,
+        "log_loss": 0.6807188252764961,
+        "brier": 0.24389112900656917,
+        "roc_auc": 0.5865845202398801,
+        "confusion_matrix": [
+          [
+            912,
+            1408
+          ],
+          [
+            733,
+            1797
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 20,
+            "mean_probability": 0.271762379445373,
+            "observed_home_win_rate": 0.35
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 298,
+            "mean_probability": 0.36550746498345044,
+            "observed_home_win_rate": 0.3959731543624161
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1327,
+            "mean_probability": 0.4591407330510818,
+            "observed_home_win_rate": 0.4581763376036172
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2129,
+            "mean_probability": 0.548676293739469,
+            "observed_home_win_rate": 0.5218412400187882
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 957,
+            "mean_probability": 0.6371128765271562,
+            "observed_home_win_rate": 0.6290491118077325
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 119,
+            "mean_probability": 0.7239085291984637,
+            "observed_home_win_rate": 0.7058823529411765
+          }
+        ],
+        "ece": 0.016271597481906184
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5585808580858086,
+          "log_loss": 0.6804991285962361,
+          "brier": 0.24380271261783262,
+          "roc_auc": 0.5873189245962462,
+          "confusion_matrix": [
+            [
+              461,
+              699
+            ],
+            [
+              371,
+              893
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 18,
+              "mean_probability": 0.2688362533647138,
+              "observed_home_win_rate": 0.3888888888888889
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 155,
+              "mean_probability": 0.3626498213830246,
+              "observed_home_win_rate": 0.3870967741935484
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 659,
+              "mean_probability": 0.45899327271065354,
+              "observed_home_win_rate": 0.4613050075872534
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1002,
+              "mean_probability": 0.5484180762150266,
+              "observed_home_win_rate": 0.5159680638722555
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 514,
+              "mean_probability": 0.6370587272362951,
+              "observed_home_win_rate": 0.6264591439688716
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 76,
+              "mean_probability": 0.726759782704913,
+              "observed_home_win_rate": 0.7105263157894737
+            }
+          ],
+          "ece": 0.019253506625920534
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5585325638911789,
+          "log_loss": 0.6809383408383056,
+          "brier": 0.2439794725046307,
+          "roc_auc": 0.5859692487879282,
+          "confusion_matrix": [
+            [
+              451,
+              709
+            ],
+            [
+              362,
+              904
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 2,
+              "mean_probability": 0.2980975141713058,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 143,
+              "mean_probability": 0.3686049108440517,
+              "observed_home_win_rate": 0.40559440559440557
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 668,
+              "mean_probability": 0.4592862066503965,
+              "observed_home_win_rate": 0.4550898203592814
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1127,
+              "mean_probability": 0.5489058713432765,
+              "observed_home_win_rate": 0.5270629991126885
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 443,
+              "mean_probability": 0.6371757043725346,
+              "observed_home_win_rate": 0.6320541760722348
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 43,
+              "mean_probability": 0.7188691043963672,
+              "observed_home_win_rate": 0.6976744186046512
+            }
+          ],
+          "ece": 0.01503957310389833
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "linear_probability",
+        "family": "linear",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ]
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5589690721649484,
+        "log_loss": 0.6806548242391122,
+        "brier": 0.24385845291173974,
+        "roc_auc": 0.5865824758075507,
+        "confusion_matrix": [
+          [
+            911,
+            1409
+          ],
+          [
+            730,
+            1800
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 21,
+            "mean_probability": 0.26277940395728006,
+            "observed_home_win_rate": 0.3333333333333333
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 289,
+            "mean_probability": 0.36535759077282676,
+            "observed_home_win_rate": 0.39100346020761245
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1331,
+            "mean_probability": 0.45980967832429703,
+            "observed_home_win_rate": 0.45830202854996244
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2166,
+            "mean_probability": 0.5482691543847549,
+            "observed_home_win_rate": 0.523084025854109
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 904,
+            "mean_probability": 0.6368203146539639,
+            "observed_home_win_rate": 0.6305309734513275
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 137,
+            "mean_probability": 0.7284872832191149,
+            "observed_home_win_rate": 0.6934306569343066
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "n": 2,
+            "mean_probability": 0.8031013505917648,
+            "observed_home_win_rate": 1.0
+          }
+        ],
+        "ece": 0.015738779088162305
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.558993399339934,
+          "log_loss": 0.6804121093894291,
+          "brier": 0.24375649665168747,
+          "roc_auc": 0.5873202886294194,
+          "confusion_matrix": [
+            [
+              461,
+              699
+            ],
+            [
+              370,
+              894
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 19,
+              "mean_probability": 0.25964361007600634,
+              "observed_home_win_rate": 0.3684210526315789
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 150,
+              "mean_probability": 0.36245146580765597,
+              "observed_home_win_rate": 0.38
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 662,
+              "mean_probability": 0.4597259634614517,
+              "observed_home_win_rate": 0.4622356495468278
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1022,
+              "mean_probability": 0.5482125997690193,
+              "observed_home_win_rate": 0.5185909980430529
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 484,
+              "mean_probability": 0.6367772668767484,
+              "observed_home_win_rate": 0.6239669421487604
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 85,
+              "mean_probability": 0.7314668036952346,
+              "observed_home_win_rate": 0.7058823529411765
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 2,
+              "mean_probability": 0.8031013505917648,
+              "observed_home_win_rate": 1.0
+            }
+          ],
+          "ece": 0.018730368593697075
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5589447650453421,
+          "log_loss": 0.680897338994113,
+          "brier": 0.24396032511881588,
+          "roc_auc": 0.5859631203355669,
+          "confusion_matrix": [
+            [
+              450,
+              710
+            ],
+            [
+              360,
+              906
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 2,
+              "mean_probability": 0.2925694458293808,
+              "observed_home_win_rate": 0.0
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 139,
+              "mean_probability": 0.36849369685034916,
+              "observed_home_win_rate": 0.4028776978417266
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 669,
+              "mean_probability": 0.4598925172468734,
+              "observed_home_win_rate": 0.45440956651718983
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1144,
+              "mean_probability": 0.5483196778264349,
+              "observed_home_win_rate": 0.5270979020979021
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 420,
+              "mean_probability": 0.6368699220924695,
+              "observed_home_win_rate": 0.638095238095238
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 52,
+              "mean_probability": 0.7236169132100726,
+              "observed_home_win_rate": 0.6730769230769231
+            }
+          ],
+          "ece": 0.015025982155460268
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "tree_2",
+        "family": "tree",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 2
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5612371134020618,
+        "log_loss": 0.6826603976746531,
+        "brier": 0.24478597215631576,
+        "roc_auc": 0.5766785641270274,
+        "confusion_matrix": [
+          [
+            975,
+            1345
+          ],
+          [
+            783,
+            1747
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 240,
+            "mean_probability": 0.30540598972177924,
+            "observed_home_win_rate": 0.3625
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1518,
+            "mean_probability": 0.45995263972844896,
+            "observed_home_win_rate": 0.45849802371541504
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2066,
+            "mean_probability": 0.552362048705793,
+            "observed_home_win_rate": 0.5314617618586641
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1026,
+            "mean_probability": 0.6498469536509986,
+            "observed_home_win_rate": 0.6325536062378168
+          }
+        ],
+        "ece": 0.01584198693745388
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5635313531353136,
+          "log_loss": 0.6817100166649456,
+          "brier": 0.24432184529978396,
+          "roc_auc": 0.580096709951986,
+          "confusion_matrix": [
+            [
+              486,
+              674
+            ],
+            [
+              384,
+              880
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 134,
+              "mean_probability": 0.30181818181818176,
+              "observed_home_win_rate": 0.34328358208955223
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 736,
+              "mean_probability": 0.4597062326319969,
+              "observed_home_win_rate": 0.4592391304347826
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 975,
+              "mean_probability": 0.5525085696478653,
+              "observed_home_win_rate": 0.5302564102564102
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 579,
+              "mean_probability": 0.6481159420289853,
+              "observed_home_win_rate": 0.6269430051813472
+            }
+          ],
+          "ece": 0.01644188807548042
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5589447650453421,
+          "log_loss": 0.6836099951880626,
+          "brier": 0.2452497163855957,
+          "roc_auc": 0.5730099553303917,
+          "confusion_matrix": [
+            [
+              489,
+              671
+            ],
+            [
+              399,
+              867
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 106,
+              "mean_probability": 0.3099415204678363,
+              "observed_home_win_rate": 0.3867924528301887
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 782,
+              "mean_probability": 0.4601845522898156,
+              "observed_home_win_rate": 0.4578005115089514
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1091,
+              "mean_probability": 0.5522311065256642,
+              "observed_home_win_rate": 0.532538955087076
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 447,
+              "mean_probability": 0.6520891364902505,
+              "observed_home_win_rate": 0.639821029082774
+            }
+          ],
+          "ece": 0.015242580359310299
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "tree_3",
+        "family": "tree",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 3
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5612371134020618,
+        "log_loss": 0.68256388259678,
+        "brier": 0.24475502439511934,
+        "roc_auc": 0.5802424356003817,
+        "confusion_matrix": [
+          [
+            975,
+            1345
+          ],
+          [
+            783,
+            1747
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 100,
+            "mean_probability": 0.2681380822646024,
+            "observed_home_win_rate": 0.32
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 229,
+            "mean_probability": 0.35292031884924746,
+            "observed_home_win_rate": 0.42358078602620086
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1429,
+            "mean_probability": 0.46563835446950047,
+            "observed_home_win_rate": 0.4576627011896431
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2066,
+            "mean_probability": 0.5518211173151529,
+            "observed_home_win_rate": 0.5314617618586641
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1026,
+            "mean_probability": 0.6484564043524697,
+            "observed_home_win_rate": 0.6325536062378168
+          }
+        ],
+        "ece": 0.01879244258406558
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5635313531353136,
+          "log_loss": 0.6814744162586954,
+          "brier": 0.2442175270133042,
+          "roc_auc": 0.5841973346791793,
+          "confusion_matrix": [
+            [
+              486,
+              674
+            ],
+            [
+              384,
+              880
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 81,
+              "mean_probability": 0.2718120805369128,
+              "observed_home_win_rate": 0.32098765432098764
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 142,
+              "mean_probability": 0.3644970918406616,
+              "observed_home_win_rate": 0.43661971830985913
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 647,
+              "mean_probability": 0.46936957006014707,
+              "observed_home_win_rate": 0.4574961360123648
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 975,
+              "mean_probability": 0.5519930698284234,
+              "observed_home_win_rate": 0.5302564102564102
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 579,
+              "mean_probability": 0.6452067574522872,
+              "observed_home_win_rate": 0.6269430051813472
+            }
+          ],
+          "ece": 0.022143028841434983
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5589447650453421,
+          "log_loss": 0.6836524507763007,
+          "brier": 0.24529207866285216,
+          "roc_auc": 0.575742564144468,
+          "confusion_matrix": [
+            [
+              489,
+              671
+            ],
+            [
+              399,
+              867
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 19,
+              "mean_probability": 0.2524752475247524,
+              "observed_home_win_rate": 0.3157894736842105
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 87,
+              "mean_probability": 0.33402489626556026,
+              "observed_home_win_rate": 0.40229885057471265
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 782,
+              "mean_probability": 0.4625512745626612,
+              "observed_home_win_rate": 0.4578005115089514
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1091,
+              "mean_probability": 0.5516674475622303,
+              "observed_home_win_rate": 0.532538955087076
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 447,
+              "mean_probability": 0.6526656785251894,
+              "observed_home_win_rate": 0.639821029082774
+            }
+          ],
+          "ece": 0.01544461855774113
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "forest_3",
+        "family": "forest",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 3
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5579381443298969,
+        "log_loss": 0.6811678145129683,
+        "brier": 0.24409869014506685,
+        "roc_auc": 0.5850566478124575,
+        "confusion_matrix": [
+          [
+            886,
+            1434
+          ],
+          [
+            710,
+            1820
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 259,
+            "mean_probability": 0.35909310176412446,
+            "observed_home_win_rate": 0.3783783783783784
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1337,
+            "mean_probability": 0.46241037569787674,
+            "observed_home_win_rate": 0.45774121166791326
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2169,
+            "mean_probability": 0.5453811541502406,
+            "observed_home_win_rate": 0.5218994928538497
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1085,
+            "mean_probability": 0.6398607313971971,
+            "observed_home_win_rate": 0.6341013824884792
+          }
+        ],
+        "ece": 0.01410684038535744
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5610561056105611,
+          "log_loss": 0.6801362014808624,
+          "brier": 0.24360303737118402,
+          "roc_auc": 0.5887017132256656,
+          "confusion_matrix": [
+            [
+              451,
+              709
+            ],
+            [
+              355,
+              909
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 152,
+              "mean_probability": 0.36084730485199334,
+              "observed_home_win_rate": 0.375
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 654,
+              "mean_probability": 0.46336444088136003,
+              "observed_home_win_rate": 0.45565749235474007
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1032,
+              "mean_probability": 0.5462500913495301,
+              "observed_home_win_rate": 0.5174418604651163
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 586,
+              "mean_probability": 0.6395007576509241,
+              "observed_home_win_rate": 0.6399317406143344
+            }
+          ],
+          "ece": 0.01533589285816004
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5548227535037098,
+          "log_loss": 0.6821985770809093,
+          "brier": 0.24459393430165877,
+          "roc_auc": 0.5819847333442283,
+          "confusion_matrix": [
+            [
+              435,
+              725
+            ],
+            [
+              355,
+              911
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 107,
+              "mean_probability": 0.35660114971406764,
+              "observed_home_win_rate": 0.38317757009345793
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 683,
+              "mean_probability": 0.4614968198706467,
+              "observed_home_win_rate": 0.45973645680819913
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1137,
+              "mean_probability": 0.5445924618110437,
+              "observed_home_win_rate": 0.5259454705364995
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 499,
+              "mean_probability": 0.6402834660972291,
+              "observed_home_win_rate": 0.627254509018036
+            }
+          ],
+          "ece": 0.013087008909282981
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "forest_6",
+        "family": "forest",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 6
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5639175257731959,
+        "log_loss": 0.6815896360628788,
+        "brier": 0.2442767260325706,
+        "roc_auc": 0.5847765605833446,
+        "confusion_matrix": [
+          [
+            917,
+            1403
+          ],
+          [
+            712,
+            1818
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 16,
+            "mean_probability": 0.2945446516803666,
+            "observed_home_win_rate": 0.1875
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 286,
+            "mean_probability": 0.34877232529461777,
+            "observed_home_win_rate": 0.3986013986013986
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1327,
+            "mean_probability": 0.46243106352915314,
+            "observed_home_win_rate": 0.4483798040693293
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2135,
+            "mean_probability": 0.5464008349763492,
+            "observed_home_win_rate": 0.5269320843091335
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 983,
+            "mean_probability": 0.6406461082080167,
+            "observed_home_win_rate": 0.6347914547304171
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 103,
+            "mean_probability": 0.7129213606930215,
+            "observed_home_win_rate": 0.6699029126213593
+          }
+        ],
+        "ece": 0.017806527400036794
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5668316831683168,
+          "log_loss": 0.680264054284892,
+          "brier": 0.24363939330317638,
+          "roc_auc": 0.5886205532518551,
+          "confusion_matrix": [
+            [
+              455,
+              705
+            ],
+            [
+              345,
+              919
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 7,
+              "mean_probability": 0.2966965745951347,
+              "observed_home_win_rate": 0.2857142857142857
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 171,
+              "mean_probability": 0.34816360012337905,
+              "observed_home_win_rate": 0.38011695906432746
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 622,
+              "mean_probability": 0.46214865390840004,
+              "observed_home_win_rate": 0.44694533762057875
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1035,
+              "mean_probability": 0.5463345378875878,
+              "observed_home_win_rate": 0.5207729468599034
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 531,
+              "mean_probability": 0.6405028564419412,
+              "observed_home_win_rate": 0.6384180790960452
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 58,
+              "mean_probability": 0.7134450766605175,
+              "observed_home_win_rate": 0.7068965517241379
+            }
+          ],
+          "ece": 0.0177147034087158
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5610057708161583,
+          "log_loss": 0.682914125028188,
+          "brier": 0.24491353334339153,
+          "roc_auc": 0.5807726616549546,
+          "confusion_matrix": [
+            [
+              462,
+              698
+            ],
+            [
+              367,
+              899
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 9,
+              "mean_probability": 0.2928709338577692,
+              "observed_home_win_rate": 0.1111111111111111
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 115,
+              "mean_probability": 0.34967747315793796,
+              "observed_home_win_rate": 0.4260869565217391
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 705,
+              "mean_probability": 0.4626802249250515,
+              "observed_home_win_rate": 0.44964539007092197
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1100,
+              "mean_probability": 0.5464632145098655,
+              "observed_home_win_rate": 0.5327272727272727
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 452,
+              "mean_probability": 0.6408143973402867,
+              "observed_home_win_rate": 0.6305309734513275
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 45,
+              "mean_probability": 0.7122463490015825,
+              "observed_home_win_rate": 0.6222222222222222
+            }
+          ],
+          "ece": 0.017898275691447307
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "boosting_1",
+        "family": "boosting",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 1
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5597938144329897,
+        "log_loss": 0.6814793088033388,
+        "brier": 0.24424042542173047,
+        "roc_auc": 0.5848606378628867,
+        "confusion_matrix": [
+          [
+            905,
+            1415
+          ],
+          [
+            720,
+            1810
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 235,
+            "mean_probability": 0.38309483554689944,
+            "observed_home_win_rate": 0.3617021276595745
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1390,
+            "mean_probability": 0.47189793585081335,
+            "observed_home_win_rate": 0.4568345323741007
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2359,
+            "mean_probability": 0.5505719974686875,
+            "observed_home_win_rate": 0.5315811784654515
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 866,
+            "mean_probability": 0.6274291939354192,
+            "observed_home_win_rate": 0.6420323325635104
+          }
+        ],
+        "ece": 0.017198160261177854
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5639438943894389,
+          "log_loss": 0.6804261449343064,
+          "brier": 0.24372737020631105,
+          "roc_auc": 0.588419017350502,
+          "confusion_matrix": [
+            [
+              433,
+              727
+            ],
+            [
+              330,
+              934
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 133,
+              "mean_probability": 0.3815716052235573,
+              "observed_home_win_rate": 0.3458646616541353
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 630,
+              "mean_probability": 0.4700762961704026,
+              "observed_home_win_rate": 0.4507936507936508
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1153,
+              "mean_probability": 0.5478256729540475,
+              "observed_home_win_rate": 0.5247181266261925
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 508,
+              "mean_probability": 0.6251729622444396,
+              "observed_home_win_rate": 0.6476377952755905
+            }
+          ],
+          "ece": 0.022670060304425803
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5556471558120363,
+          "log_loss": 0.6825316044416467,
+          "brier": 0.244753057673246,
+          "roc_auc": 0.5813902734651631,
+          "confusion_matrix": [
+            [
+              472,
+              688
+            ],
+            [
+              390,
+              876
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 102,
+              "mean_probability": 0.38508100841949283,
+              "observed_home_win_rate": 0.38235294117647056
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 760,
+              "mean_probability": 0.47340797927010114,
+              "observed_home_win_rate": 0.4618421052631579
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1206,
+              "mean_probability": 0.5531976294466144,
+              "observed_home_win_rate": 0.5381426202321725
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 358,
+              "mean_probability": 0.6306307741002727,
+              "observed_home_win_rate": 0.6340782122905028
+            }
+          ],
+          "ece": 0.011730771264956497
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "boosting_2",
+        "family": "boosting",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 2
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.5602061855670103,
+        "log_loss": 0.681138877897987,
+        "brier": 0.24409103864278162,
+        "roc_auc": 0.5845680284857571,
+        "confusion_matrix": [
+          [
+            916,
+            1404
+          ],
+          [
+            729,
+            1801
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 254,
+            "mean_probability": 0.34433582691809983,
+            "observed_home_win_rate": 0.3661417322834646
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1391,
+            "mean_probability": 0.46607495163555834,
+            "observed_home_win_rate": 0.4572250179726815
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2237,
+            "mean_probability": 0.5500448171850534,
+            "observed_home_win_rate": 0.5288332588287885
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 968,
+            "mean_probability": 0.6414006229750985,
+            "observed_home_win_rate": 0.6384297520661157
+          }
+        ],
+        "ece": 0.014056704488809099
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5627062706270627,
+          "log_loss": 0.6800349138309416,
+          "brier": 0.24355984286583257,
+          "roc_auc": 0.587714153208206,
+          "confusion_matrix": [
+            [
+              437,
+              723
+            ],
+            [
+              337,
+              927
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 148,
+              "mean_probability": 0.3410900121810488,
+              "observed_home_win_rate": 0.35135135135135137
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 626,
+              "mean_probability": 0.4637657903223215,
+              "observed_home_win_rate": 0.45527156549520764
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1115,
+              "mean_probability": 0.5481103813065471,
+              "observed_home_win_rate": 0.5237668161434977
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 535,
+              "mean_probability": 0.6409558432512128,
+              "observed_home_win_rate": 0.6411214953271028
+            }
+          ],
+          "ece": 0.014054357242730726
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5577081615828524,
+          "log_loss": 0.6822419318545073,
+          "brier": 0.24462179650070595,
+          "roc_auc": 0.5813303508198507,
+          "confusion_matrix": [
+            [
+              479,
+              681
+            ],
+            [
+              392,
+              874
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 106,
+              "mean_probability": 0.34886771919247295,
+              "observed_home_win_rate": 0.3867924528301887
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 765,
+              "mean_probability": 0.46796453984743575,
+              "observed_home_win_rate": 0.4588235294117647
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1122,
+              "mean_probability": 0.5519671843905208,
+              "observed_home_win_rate": 0.533868092691622
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 433,
+              "mean_probability": 0.6419501775992991,
+              "observed_home_win_rate": 0.6351039260969977
+            }
+          ],
+          "ece": 0.014132111515064777
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "neural_8",
+        "family": "neural",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 8
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.557319587628866,
+        "log_loss": 0.6809815638704864,
+        "brier": 0.24401724509387515,
+        "roc_auc": 0.5860384864385989,
+        "confusion_matrix": [
+          [
+            910,
+            1410
+          ],
+          [
+            737,
+            1793
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 22,
+            "mean_probability": 0.27951140729275087,
+            "observed_home_win_rate": 0.3181818181818182
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 317,
+            "mean_probability": 0.36918950570448483,
+            "observed_home_win_rate": 0.41324921135646686
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1308,
+            "mean_probability": 0.45904949326619116,
+            "observed_home_win_rate": 0.45795107033639143
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2089,
+            "mean_probability": 0.5496241059543255,
+            "observed_home_win_rate": 0.5198659645763524
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1041,
+            "mean_probability": 0.63868348982423,
+            "observed_home_win_rate": 0.6282420749279539
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 73,
+            "mean_probability": 0.7137732676303792,
+            "observed_home_win_rate": 0.726027397260274
+          }
+        ],
+        "ece": 0.018594481367424216
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.5577557755775577,
+          "log_loss": 0.680668217228071,
+          "brier": 0.24388226741827196,
+          "roc_auc": 0.5877288165648189,
+          "confusion_matrix": [
+            [
+              453,
+              707
+            ],
+            [
+              365,
+              899
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 22,
+              "mean_probability": 0.27951140729275087,
+              "observed_home_win_rate": 0.3181818181818182
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 174,
+              "mean_probability": 0.36540456608525096,
+              "observed_home_win_rate": 0.41379310344827586
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 622,
+              "mean_probability": 0.45919195725967227,
+              "observed_home_win_rate": 0.45980707395498394
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 996,
+              "mean_probability": 0.5493455709174596,
+              "observed_home_win_rate": 0.5120481927710844
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 568,
+              "mean_probability": 0.6381387507929881,
+              "observed_home_win_rate": 0.6338028169014085
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 42,
+              "mean_probability": 0.7153546547509662,
+              "observed_home_win_rate": 0.6904761904761905
+            }
+          ],
+          "ece": 0.020754476777622606
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5568837592745259,
+          "log_loss": 0.6812946521892063,
+          "brier": 0.24415211149357097,
+          "roc_auc": 0.5847483248896879,
+          "confusion_matrix": [
+            [
+              457,
+              703
+            ],
+            [
+              372,
+              894
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 143,
+              "mean_probability": 0.37379495670970647,
+              "observed_home_win_rate": 0.4125874125874126
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 686,
+              "mean_probability": 0.4589203203741425,
+              "observed_home_win_rate": 0.45626822157434405
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1093,
+              "mean_probability": 0.5498779219623021,
+              "observed_home_win_rate": 0.5269899359560841
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 473,
+              "mean_probability": 0.6393376373289771,
+              "observed_home_win_rate": 0.6215644820295984
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 31,
+              "mean_probability": 0.711630743144423,
+              "observed_home_win_rate": 0.7741935483870968
+            }
+          ],
+          "ece": 0.017613099378029268
+        }
+      }
+    },
+    {
+      "spec": {
+        "name": "neural_16",
+        "family": "neural",
+        "columns": [
+          "elo_difference",
+          "season_win_pct_difference",
+          "season_run_diff_difference",
+          "recent_run_diff_difference",
+          "rest_days_difference"
+        ],
+        "size": 16
+      },
+      "validation": {
+        "n": 4850,
+        "accuracy": 0.557319587628866,
+        "log_loss": 0.6810060617234049,
+        "brier": 0.24402864287543125,
+        "roc_auc": 0.5860572270682841,
+        "confusion_matrix": [
+          [
+            899,
+            1421
+          ],
+          [
+            726,
+            1804
+          ]
+        ],
+        "calibration_bins": [
+          {
+            "lower": 0.2,
+            "upper": 0.30000000000000004,
+            "n": 22,
+            "mean_probability": 0.2746459286199502,
+            "observed_home_win_rate": 0.3181818181818182
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "n": 313,
+            "mean_probability": 0.3677011285902613,
+            "observed_home_win_rate": 0.40894568690095845
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "n": 1290,
+            "mean_probability": 0.4587500981986392,
+            "observed_home_win_rate": 0.45813953488372094
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "n": 2127,
+            "mean_probability": 0.5493027429941736,
+            "observed_home_win_rate": 0.5199811941701927
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "n": 1017,
+            "mean_probability": 0.6389045683453992,
+            "observed_home_win_rate": 0.6302851524090463
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.7999999999999999,
+            "n": 81,
+            "mean_probability": 0.7154152050312742,
+            "observed_home_win_rate": 0.7037037037037037
+          }
+        ],
+        "ece": 0.017883809270363985
+      },
+      "folds": {
+        "2023": {
+          "n": 2424,
+          "accuracy": 0.556930693069307,
+          "log_loss": 0.6808091677613506,
+          "brier": 0.2439496454003976,
+          "roc_auc": 0.5876026434962898,
+          "confusion_matrix": [
+            [
+              448,
+              712
+            ],
+            [
+              362,
+              902
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.2,
+              "upper": 0.30000000000000004,
+              "n": 22,
+              "mean_probability": 0.2746459286199502,
+              "observed_home_win_rate": 0.3181818181818182
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 174,
+              "mean_probability": 0.3643064714650253,
+              "observed_home_win_rate": 0.40229885057471265
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 614,
+              "mean_probability": 0.45870177495101977,
+              "observed_home_win_rate": 0.46416938110749184
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1009,
+              "mean_probability": 0.5491324395491789,
+              "observed_home_win_rate": 0.5113974231912785
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 559,
+              "mean_probability": 0.6380052277986644,
+              "observed_home_win_rate": 0.6350626118067979
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 46,
+              "mean_probability": 0.7170281342569131,
+              "observed_home_win_rate": 0.6739130434782609
+            }
+          ],
+          "ece": 0.021711395105574866
+        },
+        "2024": {
+          "n": 2426,
+          "accuracy": 0.5577081615828524,
+          "log_loss": 0.6812027933656225,
+          "brier": 0.24410757522476412,
+          "roc_auc": 0.5850138911586861,
+          "confusion_matrix": [
+            [
+              451,
+              709
+            ],
+            [
+              364,
+              902
+            ]
+          ],
+          "calibration_bins": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 139,
+              "mean_probability": 0.371950555495233,
+              "observed_home_win_rate": 0.4172661870503597
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 676,
+              "mean_probability": 0.4587939894324237,
+              "observed_home_win_rate": 0.4526627218934911
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1118,
+              "mean_probability": 0.5494564426149248,
+              "observed_home_win_rate": 0.5277280858676208
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 458,
+              "mean_probability": 0.6400022350825714,
+              "observed_home_win_rate": 0.6244541484716157
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.7999999999999999,
+              "n": 35,
+              "mean_probability": 0.713295355191863,
+              "observed_home_win_rate": 0.7428571428571429
+            }
+          ],
+          "ece": 0.017679966497143207
+        }
+      }
+    }
+  ]
+}
