@@ -188,7 +188,9 @@ owns the archived-source/coverage witness validation.
 
 Postponement history is preserved but allows the same event ID to complete once
 when rescheduled. Suspended, cancelled, tied, forfeited and upheld-protest games
-stay excluded. Completed games cannot be applied twice. Earlier official dates
+stay excluded. Re-observing the same permanently excluded identity on a later
+resumption date records exclusion history without counting a result; conflicting
+reclassification fails closed. Completed games cannot be applied twice. Earlier official dates
 never authorize using an outcome before its actual recorded observation.
 Current real2027 outcome coverage is **not available**. No operational T1 daily
 forecast has been claimed, and no complete live-state pipeline is certified by
@@ -196,7 +198,7 @@ these unit checks. The existing fixed-preseason issuance ledger is separate.
 
 ## Verification and artifact lineage
 
-Eight T1 checks pass for date/future isolation, identical-date state, reset,
+Nine T1 checks pass for date/future isolation, identical-date state, reset,
 zero-game initialization, atomic updates, strict calendar progression, explicit
 coverage/observation cutoff, missing teams, permanent exclusions, and postponed
 identity reuse. Deployment-model exported probabilities match sklearn on every

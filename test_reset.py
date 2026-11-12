@@ -114,6 +114,20 @@ class ResetTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "future issuance"):
             advance_verified_date(initialize_state(2024, self.totals()), self.witness(), tomorrow)
 
+    def test_repeat_permanent_exclusion_is_observed_without_counting_game(self):
+        state = initialize_state(2024, self.totals())
+        excluded = [dict(game_id="suspended", reason="suspended")]
+        state = apply_date(state, "2024-01-01", [], excluded)
+        state = apply_date(state, "2024-01-02", [], excluded)
+        self.assertEqual(state["seen_game_ids"], ["suspended"])
+        self.assertEqual(len(state["excluded_games"]), 2)
+        self.assertTrue(all(team["games"] == 0 for team in state["teams"].values()))
+        with self.assertRaises(ValueError):
+            apply_date(state, "2024-01-03", [dict(self.games()[0], game_id="suspended", official_date="2024-01-03")])
+        state = apply_date(initialize_state(2024, self.totals()), "2024-01-01", self.games()[:1])
+        with self.assertRaises(ValueError):
+            apply_date(state, "2024-01-02", [], [dict(game_id="0", reason="suspended")])
+
 
 if __name__ == "__main__":
     unittest.main()

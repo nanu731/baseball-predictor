@@ -47,7 +47,11 @@ def apply_date(state, on_date, games, excluded=()):
     if current != expected or current.year != state["season"]:
         raise ValueError("Date batch must advance exactly one day in the initialized season")
     ids = [row["game_id"] for row in games] + [row["game_id"] for row in excluded]
-    if any(not isinstance(gid, str) or not gid for gid in ids) or len(set(ids)) != len(ids) or set(ids) & set(state["seen_game_ids"]):
+    seen = set(state["seen_game_ids"])
+    permanent = {row["game_id"]: row["reason"] for row in state["excluded_games"] if row["reason"] != "postponed"}
+    repeated_result = any(row["game_id"] in seen for row in games)
+    conflicting_exclusion = any(row["game_id"] in seen and permanent.get(row["game_id"]) != row["reason"] for row in excluded)
+    if any(not isinstance(gid, str) or not gid for gid in ids) or len(set(ids)) != len(ids) or repeated_result or conflicting_exclusion:
         raise ValueError("Duplicate, repeated or invalid game identity")
     if games:
         validate_data(pd.DataFrame(games))
@@ -65,8 +69,8 @@ def apply_date(state, on_date, games, excluded=()):
             team["games"] += 1
             team["run_diff"] += sign * margin
     # A postponed game can retain its identity when it is rescheduled.
-    updated["seen_game_ids"].extend([row["game_id"] for row in games] +
-                                    [row["game_id"] for row in excluded if row["reason"] != "postponed"])
+    postponed = {row["game_id"] for row in excluded if row["reason"] == "postponed"}
+    updated["seen_game_ids"].extend([gid for gid in ids if gid not in seen and gid not in postponed])
     updated["excluded_games"].extend([{**row, "official_date": on_date} for row in excluded])
     updated["processed_through_date"] = on_date
     return updated

@@ -8942,6 +8942,6 @@
   "source_fetched_at": "2026-11-12T17:12:52.894696+00:00",
   "promotion": "none",
   "source_usage": "Derived inputs/probabilities only; raw MLB summaries remain local.",
-  "runtime_source_sha256": "70f550511e8e9d4f4af17e8b8db10f1c65bed5e9fe9fc0bd5c8e038cc0810848",
-  "runtime_only_revision": "Postponement reuse, frozen-reference integrity and future-observation/issuance guards; no coefficient, feature or prediction changes."
+  "runtime_source_sha256": "3115913406391ebae2cfdd699d6c843277862c37efd6680ea6567788e690cc09",
+  "runtime_only_revision": "Reschedule and repeated-exclusion observations, frozen-reference integrity, and future-availability guards; coefficients/features/predictions unchanged."
 }
