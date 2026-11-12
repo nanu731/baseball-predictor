@@ -40,11 +40,11 @@ class CaptureTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         self.model = artifact()
 
-    def capture(self, data, at="2026-11-12T20:00:00+00:00", model=None):
+    def capture(self, data, at="2026-11-12T20:00:00+00:00", model=None, selected_date="2027-04-01"):
         model = model or self.model
         identity = {"artifact_sha256": digest(encoded(model)), "artifact_git_commit": "b" * 40,
                     "artifact_git_path": "preseason_artifact.json"}
-        return record_snapshot(data, "2027-04-01", model, identity, at,
+        return record_snapshot(data, selected_date, model, identity, at,
                                self.root, self.root / "cache")
 
     def rows(self, kind):
@@ -140,6 +140,23 @@ class CaptureTests(unittest.TestCase):
         forecast = self.rows("forecast")[0]
         self.assertEqual(forecast["official_date"], "2027-04-01")
         self.assertEqual(forecast["scheduled_start"], "2027-04-02T02:10:00+00:00")
+
+    def test_new_official_date_and_later_cancellation_preserve_original(self):
+        self.capture(payload(game()))
+        original = self.rows("forecast")[0]
+        changed = game(start="2027-04-02T17:00:00Z")
+        changed["officialDate"] = "2027-04-02"
+        data = encoded({"dates": [{"date": "2027-04-02", "games": [changed]}]})
+        self.capture(data, "2026-11-13T20:00:00Z", selected_date="2027-04-02")
+        forecasts = self.rows("forecast")
+        self.assertEqual([row["official_date"] for row in forecasts], ["2027-04-01", "2027-04-02"])
+        self.assertEqual(forecasts[0], original)
+        changed["status"].update(detailedState="Cancelled: Rain", codedGameState="C",
+                                 abstractGameState="Final", statusCode="CR")
+        data = encoded({"dates": [{"date": "2027-04-02", "games": [changed]}]})
+        self.capture(data, "2026-11-14T20:00:00Z", selected_date="2027-04-02")
+        self.assertEqual(self.rows("forecast"), forecasts)
+        self.assertEqual(self.rows("schedule_observation")[-1]["state"], "cancelled")
 
     def test_bad_artifact_or_torn_ledger_fails_closed(self):
         bad = copy.deepcopy(self.model)
