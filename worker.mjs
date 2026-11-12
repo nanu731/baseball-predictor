@@ -3,13 +3,13 @@ const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-or
 export function validDate(date) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
 }
-export function createHandler({assets,artifact=null,metrics=null,replay=[],fetcher=fetch,now=()=>new Date()}) {
+export function createHandler({assets,artifact=null,metrics=null,replay=[],preseasonArtifact=null,preseasonMetrics=null,preseasonReplay=[],fetcher=fetch,now=()=>new Date()}) {
   const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
   return async function handle(request) {
     const url=new URL(request.url);
     if(!['GET','HEAD'].includes(request.method)) return json({error:'Use GET to read this site.'},405);
-    if(url.pathname==='/api/model') return json({artifact,metrics});
-    if(url.pathname==='/api/replay') return json(replay);
+    if(url.pathname==='/api/model') return json({artifact,metrics,preseason_artifact:preseasonArtifact,preseason_metrics:preseasonMetrics});
+    if(url.pathname==='/api/replay') return json(url.searchParams.get('model')==='preseason'?preseasonReplay:replay);
     if(url.pathname==='/api/health') return json({status:artifact&&metrics&&replay.length?'research-ready':'awaiting-model',current_forecasts_available:false,data_through_date:artifact?.data_through_date??null});
     if(url.pathname==='/api/schedule') {
       const date=url.searchParams.get('date')??'2027-04-01';

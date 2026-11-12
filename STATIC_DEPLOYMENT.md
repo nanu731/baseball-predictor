@@ -1,0 +1,41 @@
+# Static publication record
+
+## Supported publisher
+
+`deploy_static.py` exports the reviewed public files with `build_static.py`, then uses an existing Wrangler installation to publish a **Cloudflare Workers Static Assets project without a Worker script**. No dependencies are installed. No existing NBA application is edited.
+
+The configuration contains only the project name, compatibility date, public URL settings and an assets directory with `404-page` handling. It has **no `main`, bindings, Functions, or `run_worker_first`**. Wrangler's assets-only upload branch sends asset metadata without any JavaScript modules. A dry-run may generate an internal no-op bundle locally; that bundle is not part of the assets-only network upload.
+
+Cloudflare documents [static asset requests as free and unlimited, with no asset storage charge](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). This describes current pricing, not a guarantee that pricing never changes. No paid service, custom domain, storage binding or subscription is added.
+
+`deploy_app.py` is the preserved **inactive legacy dynamic publisher**. Its publication entry point now stops with an error before reading credentials or contacting Cloudflare. `--check` remains available for inspecting the old bundle. Do not use it for publication.
+
+## Public content
+
+The upload allowlist is `index.html`, `styles.css`, `app.mjs`, `static_schedule.mjs`, `404.html`, `_headers`, and these JSON files:
+
+- `/api/model.json`: public model parameters, source/cutoff metadata, derived matchup probabilities and held-out evaluation summaries for both model tracks.
+- `/api/replay-daily.json`: the daily model's retrospective 2025 held-out predictions.
+- `/api/replay-preseason.json`: the preseason model's retrospective 2025 held-out predictions.
+
+Internal artifact/provenance fields are filtered, including nested evaluation fields. Raw MLB snapshots, team-total input tables, repository files, local paths, account details and credentials are not exported. Retrosheet attribution is preserved on the page and in the public metrics.
+
+The exporter requires an empty output directory so old server files cannot accidentally be included. It adapts the local research app's API calls and download links to static JSON paths, and fails explicitly if the source integration changes unexpectedly. The local `dev_app.mjs` server remains available for research; it is not deployed.
+
+Schedules are fetched **directly by the visitor's browser from MLB**, with date validation, timeouts and visible failure states. The content security policy permits only the site and MLB schedule host for data requests. No proxy is deployed. An MLB outage or future CORS change will show schedule unavailable rather than invented games.
+
+## Prediction scope
+
+2027 game cards show the separate preseason model's probabilities derived from 2026 team totals. They exclude roster changes, starting pitchers, lineups and 2027 results. The daily model's older hypothetical scenarios are labeled historical and never presented as current daily predictions. Both 2025 held-out result/replay tracks remain separate; each contains 2,426 evaluated games.
+
+## Verification before publication
+
+- Export/privacy checks, including nested unknown provenance, public matchup fields, actual replay counts, no server entry/bindings, rejection of nonempty output directories and the inactive legacy publisher.
+- Existing local app checks and new browser-schedule checks covering invalid dates, team IDs, missing pitchers, unannounced start times, empty schedules, invalid responses and network failures.
+- Isolated Chromium browser QA using an existing installation: direct MLB CORS request returned eight real games for April 1, 2027; both result and replay views loaded; displayed preseason probabilities matched the exported artifact.
+- Browser QA also checked team filtering, January 1 navigation boundary, empty/error states, a controlled America/New_York time conversion, rapid replay switching, evidence failures clearing probabilities, and a 390-pixel viewport without page overflow. No uncaught page errors occurred.
+- Static-only publishing dry-run passed with no bindings. Local account/login details remain outside this record.
+
+Browser checks are recorded in `test_static_browser.cjs`; they use an existing Playwright/browser installation via `MLB_PLAYWRIGHT_MODULE` and optional `MLB_BROWSER_EXECUTABLE`. Unit checks are in `test_build_static.py`, `test_static_schedule.mjs` and `test_app.mjs`.
+
+Publication and production verification will be appended after the hosting service confirms the public URL. Independent review gates are separate from these implementation checks and are not claimed complete here.
