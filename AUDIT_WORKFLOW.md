@@ -6,6 +6,8 @@ Status: preparation only. No model or hosted application has been assessed or sc
 
 Audit owns review reports only. Implementation owners make fixes. The objective is a credible, reproducible, free MLB game-probability application for the 2027 season. Review scores measure project quality, not prediction accuracy or a guarantee of future performance.
 
+Assess the whole user objective, not only conformance to the implementation's narrower scope. Honest labels are necessary but do not erase capability gaps. The council-approved rolling-history and prior-season-summary models require separate frozen plans, selection records, test results, and deployment artifacts. Publish both test results without selecting between them using the final holdout. For the preseason track, verify that final 2026 aggregates feed the same two-feature definition evaluated historically; a schedule plus static preseason probabilities does not establish current game-day readiness. Record remaining gaps explicitly in every release recommendation.
+
 ## Evidence required before the five scored reviews
 
 - **Pinned release:** source commit, hosted URL, deployment identifier, model/data artifact hashes, and a list of any uncommitted release changes. Reviewers must examine the same release; retain its evidence if implementation continues.
