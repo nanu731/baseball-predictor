@@ -1,4 +1,5 @@
 import {validateEvidence,validateReplay} from './public_contract.mjs';
+import {evidenceSha256} from './evidence_identity.mjs';
 const $ = id => document.getElementById(id);
 const names = {ANA:'Los Angeles Angels',ARI:'Arizona Diamondbacks',ATL:'Atlanta Braves',BAL:'Baltimore Orioles',BOS:'Boston Red Sox',CHA:'Chicago White Sox',CHN:'Chicago Cubs',CIN:'Cincinnati Reds',CLE:'Cleveland Guardians',COL:'Colorado Rockies',DET:'Detroit Tigers',HOU:'Houston Astros',KCA:'Kansas City Royals',LAN:'Los Angeles Dodgers',MIA:'Miami Marlins',MIL:'Milwaukee Brewers',MIN:'Minnesota Twins',NYA:'New York Yankees',NYN:'New York Mets',ATH:'Athletics',PHI:'Philadelphia Phillies',PIT:'Pittsburgh Pirates',SDN:'San Diego Padres',SEA:'Seattle Mariners',SFN:'San Francisco Giants',SLN:'St. Louis Cardinals',TBA:'Tampa Bay Rays',TEX:'Texas Rangers',TOR:'Toronto Blue Jays',WAS:'Washington Nationals'};
 const featureLabels = {elo_difference:'Team strength (Elo difference)',season_win_pct_difference:'Season win percentage difference',season_run_diff_difference:'Runs per game difference',recent_run_diff_difference:'Recent form difference',rest_days_difference:'Rest days difference',prior_win_pct_difference:'Prior-season win percentage difference',prior_run_diff_difference:'Prior-season runs per game difference'};
@@ -7,7 +8,16 @@ function el(tag, text, className) {const node=document.createElement(tag); if(te
 const pct = value => Number.isFinite(value) ? `${(100*value).toFixed(1)}%` : 'Unavailable';
 const decimal = value => Number.isFinite(value) ? value.toFixed(4) : 'Unavailable';
 function empty(parent,title,text){const box=el('div',undefined,'empty');box.append(el('h3',title),el('p',text));parent.replaceChildren(box);}
-async function get(path){const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});const body=await response.json();if(!response.ok)throw new Error(body.error??'Data could not be loaded. Try Refresh data.');return body;}
+async function get(path){
+  const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw new Error('Data could not be loaded. Try Refresh data.');
+  const text=await response.text();
+  if(evidenceSha256&&['/api/model','/api/model.json'].includes(path)){
+    const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    if(hash!==evidenceSha256)throw new Error('Model evidence does not match this validated release. Refresh data to try again.');
+  }
+  return JSON.parse(text);
+}
 function teamRow(name,side,probability){const row=el('div',undefined,'team-row'), label=el('div',name,'team-name');label.append(el('span',side,'team-side'));row.append(label,el('span',probability,'probability'));return row;}
 function currentGame(game){
   const cutoff=game.time?Date.parse(game.time):Date.parse(game.date+'T00:00:00Z');

@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import hashlib
+from validate_public_inputs import validate_inputs
 
 ROOT = Path(__file__).resolve().parent
 ATTRIBUTION = ('The information used here was obtained free of charge from and is copyrighted by Retrosheet. '
@@ -149,7 +150,8 @@ def build(output):
     # Only a fresh directory is accepted so a forgotten Function cannot become billable.
     if any(output.iterdir()):
         raise ValueError('Static export requires an empty output directory.')
-    for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs'):
+    validate_inputs(ROOT)
+    for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs'):
         shutil.copyfile(ROOT / name, output / name)
     # Keep the local research server usable while exporting its browser-only counterpart.
     app = (output / 'app.mjs').read_text()
@@ -190,6 +192,8 @@ def build(output):
     def write(name, data):
         (api / name).write_text(json.dumps(data, separators=(',', ':'), allow_nan=False))
     write('model.json', evidence)
+    evidence_hash = hashlib.sha256((api / 'model.json').read_bytes()).hexdigest()
+    (output / 'evidence_identity.mjs').write_text(f"export const evidenceSha256='{evidence_hash}';\n")
     write('forecasts.json', evidence['forecast_archive'])
     write('publications.json', evidence['publication_receipts'])
     write('reset-research.json', evidence['experimental_research'])

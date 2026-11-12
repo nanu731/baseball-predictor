@@ -15,7 +15,7 @@ class StaticExportTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             output = build_static.build(folder)
             names = {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()}
-            self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs',
+            self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs',
                                     'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/replay-daily.json', 'api/replay-preseason.json',
                                     '_headers', '404.html'})
             data = json.loads((output / 'api/model.json').read_text())

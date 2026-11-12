@@ -68,7 +68,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   const changedModel=structuredClone(evidence);changedModel.preseason_artifact_sha256='f'.repeat(64);
   await page.route('**/api/model.json',route=>route.fulfill({json:changedModel}));
   await refreshGame(actual);
-  assert.match(await page.locator('#games').innerText(),/Unrecorded model preview/);
+  assert.match(await page.locator('#model-results').innerText(),/Model evidence unavailable/);
   assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
   await page.unroute('**/api/model.json');
   const rescheduledStart=new Date(record.scheduled_start);rescheduledStart.setUTCHours(rescheduledStart.getUTCHours()+1);
