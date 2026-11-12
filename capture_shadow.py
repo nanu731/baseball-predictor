@@ -94,10 +94,13 @@ def save_day(content, day, observed_at, cache):
     return witness
 
 
-def verified_state(initial, target_date, cutoff, cache):
+def verified_state(initial, target_date, cutoff, cache, *, witness_ids=None):
     cache = Path(cache)
     latest = {}
+    selected = set(witness_ids) if witness_ids is not None else None
     for witness in read_ledger(cache / "day_witnesses.jsonl", "verified_day"):
+        if selected is not None and witness["event_id"] not in selected:
+            continue
         batch = witness["batch"]
         day = batch["official_date"]
         if day >= target_date:
@@ -121,6 +124,8 @@ def verified_state(initial, target_date, cutoff, cache):
         state = advance_verified_date(state, witness["batch"], cutoff)
         used.append(witness["event_id"])
         current += timedelta(days=1)
+    if selected is not None and (len(selected) != len(witness_ids) or selected != set(used)):
+        raise ValueError("Archived shadow witness identities do not match complete prior-date coverage")
     return state, used
 
 
@@ -193,6 +198,67 @@ def shadow_events(content, day, artifact, identity, state, witness_ids, issued_a
             "early_lead_minutes": (intended - cutoff).total_seconds() / 60,
             "paired_p0": paired_p0, "publication_verified": False}))
     return rows, unavailable
+
+
+def validate_shadow_archive(root=ROOT):
+    """Read-only integrity/parity check; synthetic rehearsal roots must never be exported."""
+    root, cache = Path(root), Path(root) / "cache/t1"
+    artifact, initial, identity = load_shadow(root)
+    rows = read_ledger(root / T1_LEDGER, "forecast")
+    if not rows:
+        return {"validated_forecasts": 0, "artifact_sha256": identity["artifact_sha256"]}
+    p0, p0_identity = load_artifact(root)
+    probabilities = artifact_probabilities(p0)
+    witnesses = read_ledger(cache / "day_witnesses.jsonl", "verified_day")
+    for row in rows:
+        if any(row[key] != value for key, value in identity.items()) or row["model_version"] != artifact["model_version"]:
+            raise ValueError("Shadow forecast artifact identity mismatch")
+        if any(not isinstance(row[key], str) or len(row[key]) != 64 or any(c not in "0123456789abcdef" for c in row[key])
+               for key in ("schedule_sha256", "state_sha256", "witness_ledger_sha256")):
+            raise ValueError("Invalid shadow source/state digest")
+        raw = (cache / (row["schedule_sha256"] + ".json")).read_bytes()
+        if digest(raw) != row["schedule_sha256"] or row["source_url"] != source_url(row["official_date"]):
+            raise ValueError("Shadow forecast schedule identity mismatch")
+        games = schedule_games(json.loads(raw), row["official_date"])
+        game = next((g for g in games if g["game_id"] == row["game_id"]), None)
+        if game is None or any(row[key] != game[key] for key in GAME_KEYS):
+            raise ValueError("Shadow forecast differs from its archived game")
+        issued = timestamp(row["issued_at"])
+        intended = timestamp(row["scheduled_start"]) - timedelta(minutes=60)
+        if (row["forecast_type"] != "experimental_shadow_t1" or row["recorded_at"] != row["issued_at"]
+                or game["state"] != "upcoming" or issued > intended
+                or date.fromisoformat(row["official_date"]) > issued.date()
+                or timestamp(row["intended_cutoff_at"]) != intended or row["input_cutoff_at"] != row["issued_at"]
+                or row["input_season"] != 2026 or row["target_season"] != 2027
+                or row["source_fetched_at"] != artifact["source_fetched_at"]
+                or row["early_lead_minutes"] != (intended - issued).total_seconds() / 60):
+            raise ValueError("Shadow forecast deadline or issuance identity mismatch")
+        state, used = verified_state(initial, row["official_date"], row["issued_at"], cache, witness_ids=row["witness_ids"])
+        saved = (cache / (row["state_sha256"] + ".state.json")).read_bytes()
+        if (digest(saved) != row["state_sha256"] or encoded(json.loads(saved)) != encoded(state)
+                or row["processed_through_date"] != state["processed_through_date"] or row["witness_ids"] != used):
+            raise ValueError("Shadow forecast state or coverage witness mismatch")
+        prefix, prefix_ids, matched = b"", set(), False
+        for witness in witnesses:
+            prefix += encoded(witness) + b"\n"
+            prefix_ids.add(witness["event_id"])
+            if digest(prefix) == row["witness_ledger_sha256"]:
+                matched = set(used).issubset(prefix_ids)
+                break
+        if not matched:
+            raise ValueError("Original shadow witness ledger prefix is unavailable")
+        expected = score_state(state, artifact["model"], row["home_team_id"], row["away_team_id"], row["official_date"])
+        paired = dict(row["paired_p0"])
+        paired_id = paired.pop("event_id")
+        if (row["home_win_probability"] != expected or paired_id != digest(encoded(paired))
+                or paired["model_version"] != p0["model_version"] or paired["forecast_type"] != "preseason_prior"
+                or paired["source_fetched_at"] != p0["source_fetched_at"]
+                or paired["input_snapshot_sha256"] != p0["source_sha256"]
+                or any(paired[key] != value for key, value in p0_identity.items())
+                or any(paired[key] != row[key] for key in (*GAME_KEYS, "issued_at", "recorded_at", "schedule_sha256"))
+                or paired["home_win_probability"] != probabilities[row["home_team_id"], row["away_team_id"]]):
+            raise ValueError("Shadow or paired P0 probability/identity mismatch")
+    return {"validated_forecasts": len(rows), "artifact_sha256": identity["artifact_sha256"]}
 
 
 def run(action, day, root=ROOT):

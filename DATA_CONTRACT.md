@@ -414,3 +414,19 @@ at its evaluation cutoff, preserving every original outcome event ID. Public
 availability uses Implementation's per-record membership evidence; unrelated
 ledger appends cannot erase a forecast's earlier verification. A late or absent
 forecast remains a coverage miss against independently witnessed eligible games.
+
+## Read-only T1 verification and isolated rehearsal
+
+`capture_shadow.validate_shadow_archive(root)` independently checks current
+T1 records against committed artifact identity, archived schedule bytes, exact
+saved/rebuilt state, original witness IDs and a verifiable historical ledger
+prefix. It recomputes T1 and embedded P0 probabilities and checks actual issue,
+target-date horizon and T−60 deadline relationships. It writes nothing.
+Historical verification uses only the record's original witnesses; later day
+captures/corrections cannot erase earlier provenance or enter its past inputs.
+
+The executed multi-date simulation and its precise limits are recorded in
+[DATA_REHEARSAL.md](DATA_REHEARSAL.md). Its sources, clocks and publication
+handoffs are synthetic temporary fixtures. They do not enter actual ledgers,
+serve as public receipts or establish 2027 performance. The real T1 archive
+remains empty; publication and operational claims require separate real evidence.

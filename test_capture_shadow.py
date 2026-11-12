@@ -7,8 +7,9 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from capture_forecasts import digest, encoded, read_ledger
-from capture_shadow import (T1_LEDGER, complete_day_batch, run, save_day, verified_state)
+from capture_forecasts import digest, encoded, event, read_ledger
+from capture_forecasts import record_snapshot
+from capture_shadow import (T1_LEDGER, complete_day_batch, run, save_day, validate_shadow_archive, verified_state)
 from fetch_data import MLB_TEAM_IDS
 from test_capture_forecasts import artifact as p0_fixture, game as game_fixture
 from train_reset import FEATURES, initialize_state
@@ -58,9 +59,10 @@ class ShadowTests(unittest.TestCase):
             @classmethod
             def now(cls, tz=None):
                 return instant.astimezone(tz or timezone.utc)
+        fetch_result = {"side_effect": content} if isinstance(content, Exception) else {"return_value": content}
         with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
              patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)), \
-             patch("capture_shadow.fetch_day", return_value=content), \
+             patch("capture_shadow.fetch_day", **fetch_result), \
              patch("capture_shadow.datetime", SyntheticClock), patch("train_reset.datetime", SyntheticClock):
             return run(action, day, self.root)
 
@@ -87,6 +89,88 @@ class ShadowTests(unittest.TestCase):
         state, _ = verified_state(self.initial, "2027-01-03", "2027-01-03T12:00:00Z", self.cache)
         self.assertEqual(state["teams"]["LAN"]["games"], 1)
         self.assertEqual(state["teams"]["LAN"]["run_diff"], 2)
+        save_day(source("2027-01-01", fixture("2027-01-01", "Postponed: Rain", "D")),
+                 "2027-01-01", "2027-01-03T11:00:00Z", self.cache)
+        before = {str(path): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)):
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 2)
+            self.assertEqual({str(path): path.read_bytes() for path in self.root.rglob("*") if path.is_file()}, before)
+            rows = read_ledger(self.root / T1_LEDGER, "forecast")
+            rows[0]["home_win_probability"] = .99
+            fields = {k: v for k, v in rows[0].items() if k not in {"event_id", "kind", "schema_version"}}
+            rows[0] = event("forecast", fields)
+            (self.root / T1_LEDGER).write_bytes(b"".join(encoded(row) + b"\n" for row in rows))
+            with self.assertRaisesRegex(ValueError, "probability/identity"):
+                validate_shadow_archive(self.root)
+
+    def test_isolated_multi_date_rehearsal_with_retry_correction_and_publication_handoff(self):
+        from evaluate_prospective import P0, T1, evaluate
+        from expected_schedule import expected_schedule_manifest
+        from publication_membership import PUBLIC_URL, verified_membership
+
+        save_day(source("2027-01-01"), "2027-01-01", "2027-01-02T10:00:00Z", self.cache)
+        scheduled = fixture("2027-01-02", "Scheduled", "S")
+        unannounced = fixture("2027-01-02", "Scheduled", "S", game_id=1002)
+        unannounced["status"]["startTimeTBD"] = True
+        initial = source("2027-01-02", scheduled, unannounced)
+        self.assertEqual(self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z", initial)["added"], 1)
+        original = (self.root / T1_LEDGER).read_bytes()
+        failed = self.command("issue", "2027-01-02", "2027-01-02T12:01:00Z", OSError("synthetic timeout"))
+        self.assertEqual(failed["status"], "not_ready")
+        self.assertEqual((self.root / T1_LEDGER).read_bytes(), original)
+        self.assertEqual(self.command("issue", "2027-01-02", "2027-01-02T12:02:00Z", initial)["added"], 0)
+        scheduled["gameDate"] = "2027-01-02T19:00:00Z"
+        self.assertEqual(self.command("issue", "2027-01-02", "2027-01-02T13:00:00Z",
+                                     source("2027-01-02", scheduled, unannounced))["added"], 1)
+        shadows = read_ledger(self.root / T1_LEDGER, "forecast")
+        self.assertTrue((self.root / T1_LEDGER).read_bytes().startswith(original))
+
+        def simulated_receipt(records, verified_at):
+            asset_hash = digest(encoded({"synthetic_only": True, "forecasts": records}))
+            return {"kind": "verified_publication", "synthetic_only": True, "public_url": PUBLIC_URL,
+                    "verified_at": verified_at, "source_commit": "a" * 40, "deployment_id": "synthetic-local-only",
+                    "public_assets_sha256": {"/api/forecasts.json": asset_hash},
+                    "forecast_membership": [{"forecast_event_id": row["event_id"], "forecast_type": row["forecast_type"],
+                        "artifact_sha256": row["artifact_sha256"], "issued_at": row["issued_at"],
+                        "public_path": "/api/forecasts.json", "public_sha256": asset_hash} for row in records]}
+
+        first_receipt = simulated_receipt([shadows[-1], shadows[-1]["paired_p0"]], "2027-01-02T13:05:00Z")
+        unannounced["status"]["startTimeTBD"] = False
+        late_source = source("2027-01-02", scheduled, unannounced)
+        late = self.command("issue", "2027-01-02", "2027-01-02T16:30:00Z", late_source)
+        self.assertEqual(late["added"], 0)
+        record_snapshot(late_source, "2027-01-02", self.p0, self.p0_identity, "2027-01-02T16:30:00Z",
+                        self.root, self.root / "cache/forecasts")
+        finals = [fixture("2027-01-02", start="2027-01-02T19:00:00Z"), fixture("2027-01-02", game_id=1002)]
+        self.assertEqual(self.command("collect-day", "2027-01-02", "2027-01-03T10:00:00Z",
+                                     source("2027-01-02", *finals))["status"], "day_complete")
+        finals[0]["teams"]["home"]["score"], finals[0]["teams"]["away"]["score"] = 1, 4
+        self.command("collect-day", "2027-01-02", "2027-01-03T10:30:00Z", source("2027-01-02", *finals))
+        outcomes = read_ledger(self.root / "outcome_ledger.jsonl", "outcome")
+        self.assertEqual(len(outcomes), 3)
+        self.assertEqual(outcomes[0]["home_win"], 1)
+        self.assertEqual(outcomes[-1]["home_win"], 0)
+        p0 = read_ledger(self.root / "forecast_ledger.jsonl", "forecast")
+        later_receipt = simulated_receipt([*shadows, shadows[-1]["paired_p0"], *p0], "2027-01-03T11:00:00Z")
+        memberships = verified_membership(receipts=[first_receipt, later_receipt], as_of="2027-01-03T12:00:00Z")
+        self.assertEqual(next(row["verified_at"] for row in memberships
+                              if row["forecast_event_id"] == shadows[-1]["event_id"]), "2027-01-02T13:05:00Z")
+        manifest = expected_schedule_manifest(self.root, "2027-01-03T12:00:00Z")
+        observations = read_ledger(self.root / "game_observations.jsonl", "schedule_observation")
+        identities = {P0: {**self.p0_identity, "model_version": self.p0["model_version"]},
+                      T1: {**self.identity, "model_version": self.model["model_version"]}}
+        result = evaluate(manifest, observations, outcomes, p0, shadows, memberships, identities, "2027-01-03T12:00:00Z")
+        self.assertEqual(result["full_season_coverage"], "unknown")
+        self.assertEqual(result["completed_eligible_coverage"]["eligible_games"], 2)
+        self.assertEqual(result["matched_game_ids"], ["1001"])
+        self.assertEqual(result["completed_eligible_coverage"][T1]["fraction"], .5)
+        self.assertEqual(next(row["outcome_event_id"] for row in result["games"] if row["game_id"] == "1001"), outcomes[-1]["event_id"])
+        before_gap = (self.root / T1_LEDGER).read_bytes()
+        missing = self.command("issue", "2027-01-04", "2027-01-04T12:00:00Z", source("2027-01-04"))
+        self.assertEqual(missing["status"], "not_ready")
+        self.assertIn("2027-01-03", missing["reason"])
+        self.assertEqual((self.root / T1_LEDGER).read_bytes(), before_gap)
 
     def test_missing_day_prevents_scoring_and_writes_nothing(self):
         result = self.command("issue", "2027-01-03", "2027-01-03T12:00:00Z", source("2027-01-03"))
