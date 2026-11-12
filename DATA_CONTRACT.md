@@ -115,3 +115,58 @@ feed**. No 2026 results, 2027 roster changes, starter announcements or future
 game schedules are included. A deployed page must show this cutoff and label
 any matchups hypothetical/stale until lawful current data and snapshots are
 integrated. Never silently turn an absent value into a fabricated prediction.
+
+## Separate preseason summary foundation
+
+Prepared 2026-11-12 for a separately evaluated previous-season-summary model;
+this does not change the frozen game-level experiment or grant model promotion.
+
+`python3 fetch_data.py --preseason-totals` writes the distinct ignored files
+`data/preseason_team_totals.csv` and `data/preseason_manifest.json`. It reads
+existing Retrosheet archives and the single locally recorded 2026 snapshot;
+it does not fetch or schedule additional MLB API requests. The original
+`data/games.csv` and `data/manifest.json` remain byte-for-byte unchanged.
+
+The summary CSV contains 360 rows: 30 canonical franchises in each season
+2015–2026. Its columns are `season`, `team_id`, `wins`, `losses`, `ties`,
+`games_played`, `runs_scored`, `runs_allowed`, `source`, `source_fetched_at`.
+`source` is `retrosheet` for 2015–2025 or `mlb_statsapi_single_snapshot` for 2026.
+Team keys use the same canonical `OAK` → `ATH` mapping as the game dataset.
+
+- Historical summaries include **all 25,193 games**, including 35 games completed
+  later and the 2016 tie. These are valid inputs for the **following season**,
+  once the source season is complete; they are not valid same-season inputs.
+  Ties contribute one game and their full runs to each team, but neither a win
+  nor a loss. The model may explicitly award half a win for a tie.
+- Every team satisfies `games_played = wins + losses + ties`; league wins equal
+  league losses, and total runs scored equal total runs allowed. Summed team
+  games equal twice the source game count. Each season has exactly 30 known
+  franchises. Observed team counts are 58–60 games in 2020, and 161–163 otherwise.
+  Missing teams, implausible counts or inconsistent inputs stop the export
+  rather than being imputed.
+- The 2026 source is **one** first-party [regular-season standings request](https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason).
+  Its raw response and retrieval metadata are local in ignored
+  `cache/mlb/standings_2026.json` and `cache/mlb/standings_2026.metadata.json`.
+  Explicit source ties are used; missing games are not inferred to be ties.
+- That snapshot contains 30 teams, 2,429 games, 2,429 wins, 2,429 losses, zero ties
+  and 21,769 runs scored/allowed. The Yankees and Orioles have 161 games each;
+  the other 28 teams have 162. The raw snapshot SHA-256 is
+  `0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f`.
+  Retrieval occurred at `2026-11-12T17:09:56.395985+00:00`; team `lastUpdated`
+  values range from `2026-09-27T21:21:55Z` to `2026-11-12T01:39:41Z`.
+- The manifest preserves every source digest, retrieval timestamp, observed
+  coverage and aggregate balance checks. The summary CSV SHA-256 is
+  `382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43`.
+
+The 2026 snapshot is for the requested **individual noncommercial research**.
+Public access and this one retrieval do not establish redistribution, automated
+bulk use or public deployment permission. The manifest explicitly records that
+permission is not established. Keep the raw response and normalized data local;
+resolve the intended publication use independently before releasing them.
+Retrosheet attribution remains required for its portion.
+
+These aggregates support only their separately tested previous-season feature
+definition. They cannot reconstruct chronological 2026 Elo, recent form,
+pitcher workloads or a 2026 game-level backtest, and they do not capture 2027
+offseason roster changes. The original game-level model's freshness limitation
+therefore remains in force.

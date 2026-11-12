@@ -1,12 +1,16 @@
 import csv
+import hashlib
 import io
+import json
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from fetch_data import atomic_write, collect, download_season, parse_season
+from fetch_data import (MLB_TEAM_IDS, TOTAL_FIELDS, atomic_write, collect,
+                        collect_preseason_totals, download_season, parse_season,
+                        read_standings_snapshot, summarize_full_season, validate_team_totals)
 
 
 def record(day="20250401", number="0", away="LAN", home="CHN", away_score="4", home_score="1"):
@@ -84,6 +88,74 @@ class DataTests(unittest.TestCase):
                 '{"url":"https://www.retrosheet.org/gamelogs/gl2025.zip","sha256":"wrong"}')
             with self.assertRaisesRegex(ValueError, "Cache integrity"):
                 download_season(2025, directory)
+
+    def test_preseason_includes_late_completion_and_half_credit_tie_inputs(self):
+        delayed = record(number="1")
+        delayed[13] = "20250402,CHI11,1,0,18"
+        games, _ = parse_season(archive([delayed, record(number="2", home_score="4")]),
+                                2025, "now", preseason=True)
+        totals = {row["team_id"]: row for row in summarize_full_season(games, 2025, "now")}
+        self.assertEqual(len(games), 2)
+        self.assertEqual(totals["CHN"]["games_played"], 2)
+        self.assertEqual(totals["CHN"]["losses"], 1)
+        self.assertEqual(totals["CHN"]["ties"], 1)
+        self.assertEqual(totals["CHN"]["runs_scored"], 5)
+        self.assertEqual(totals["CHN"]["runs_allowed"], 8)
+        self.assertEqual(games[1]["home_win"], "")
+        delayed[13] = "20260402,CHI11,1,0,18"
+        with self.assertRaisesRegex(ValueError, "not completed"):
+            parse_season(archive([delayed]), 2025, "now", preseason=True)
+
+    def test_team_totals_require_full_balanced_coverage(self):
+        rows = [dict(zip(TOTAL_FIELDS, [2025, team, 81, 81, 0, 162, 700, 700,
+                                       "fixture", "now"])) for team in MLB_TEAM_IDS.values()]
+        self.assertEqual(validate_team_totals(rows, 2025)["games"], 2430)
+        for field, value in [("wins", 80), ("runs_scored", 701), ("games_played", 150)]:
+            changed = [dict(row) for row in rows]
+            changed[0][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_team_totals(changed, 2025)
+        with self.assertRaises(ValueError):
+            validate_team_totals(rows[:-1], 2025)
+
+    def test_standings_snapshot_validates_hash_and_explicit_ties(self):
+        teams = [{"team": {"id": team}, "season": "2026", "wins": 81, "losses": 81,
+                  "gamesPlayed": 162, "runsScored": 700, "runsAllowed": 700,
+                  "leagueRecord": {"ties": 0}, "lastUpdated": "2026-10-01T00:00:00Z"}
+                 for team in MLB_TEAM_IDS]
+        with tempfile.TemporaryDirectory() as directory:
+            data = json.dumps({"records": [{"standingsType": "regularSeason", "teamRecords": teams}]}).encode()
+            path = Path(directory, "standings_2026.json")
+            path.write_bytes(data)
+            Path(directory, "standings_2026.metadata.json").write_text(json.dumps({
+                "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason",
+                "fetched_at": "2026-11-12T00:00:00Z", "sha256": hashlib.sha256(data).hexdigest(),
+            }))
+            rows, coverage = read_standings_snapshot(directory)
+            self.assertEqual(len(rows), 30)
+            self.assertEqual(coverage["games"], 2430)
+            self.assertFalse(coverage["redistribution_permission_established"])
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "integrity"):
+                read_standings_snapshot(directory)
+
+    def test_preseason_export_does_not_modify_original_games(self):
+        rows = [dict(zip(TOTAL_FIELDS, [2025, team, 81, 81, 0, 162, 700, 700,
+                                       "fixture", "now"])) for team in MLB_TEAM_IDS.values()]
+        with tempfile.TemporaryDirectory() as directory:
+            games, manifest = Path(directory, "games.csv"), Path(directory, "manifest.json")
+            games.write_bytes(b"frozen games")
+            manifest.write_bytes(b"frozen manifest")
+            with patch("fetch_data.download_season", return_value=(b"archive", {"fetched_at": "now"})), \
+                 patch("fetch_data.parse_season", return_value=([{}] * 2430, {"excluded": {}})), \
+                 patch("fetch_data.summarize_full_season", return_value=rows), \
+                 patch("fetch_data.read_standings_snapshot", return_value=([], {})):
+                collect_preseason_totals(2025, 2025, output_dir=directory)
+            self.assertEqual(games.read_bytes(), b"frozen games")
+            self.assertEqual(manifest.read_bytes(), b"frozen manifest")
+            output = Path(directory, "preseason_team_totals.csv").read_bytes()
+            metadata = json.loads(Path(directory, "preseason_manifest.json").read_text())
+            self.assertEqual(hashlib.sha256(output).hexdigest(), metadata["csv_sha256"])
 
 
 if __name__ == "__main__":
