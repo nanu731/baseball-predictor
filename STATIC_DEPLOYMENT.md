@@ -38,4 +38,14 @@ Schedules are fetched **directly by the visitor's browser from MLB**, with date 
 
 Browser checks are recorded in `test_static_browser.cjs`; they use an existing Playwright/browser installation via `MLB_PLAYWRIGHT_MODULE` and optional `MLB_BROWSER_EXECUTABLE`. Unit checks are in `test_build_static.py`, `test_static_schedule.mjs` and `test_app.mjs`.
 
-Publication and production verification will be appended after the hosting service confirms the public URL. Independent review gates are separate from these implementation checks and are not claimed complete here.
+## Production verification — November 12, 2026
+
+Published at **https://mlbpredictions.happybuddha1008.workers.dev** with the supported static-assets-only publisher. Cloudflare confirmed deployment after retrying several asset uploads; the final publication succeeded. The deployment did not use the legacy dynamic publisher.
+
+The full isolated Chromium check passed against the **public URL**, including eight actual April 1, 2027 schedule games fetched directly by the browser, displayed preseason probabilities matching the public artifact, both 2,426-game result/replay tracks, filtering, mobile layout, time-zone/TBD behavior, schedule failures, replay request ordering and failed-evidence clearing. There were no uncaught page errors.
+
+Additional checks from the browser confirmed HTTP 200 and correct content types for the page, browser module and all three JSON files. The page returns the configured CSP, nosniff, referrer-policy and permissions-policy headers. The public evidence contains 870 derived preseason matchups, no local paths, no raw team state and no internal nested data manifest. `/worker.mjs`, `/deploy_app.py`, `/model_artifact.json`, `/.git/config` and an unknown path all returned HTTP 404.
+
+Verification limitation: a default Python `urllib` request to the public homepage received HTTP 403 in this environment. The isolated browser and its direct public requests succeeded; this result does not establish access for every automated HTTP client or network. Browser checks used an existing Chromium executable rather than downloading a new browser version.
+
+The public URL was handed to Brain and Independent Review & Audit for the five fresh reviews. Independent review gates are separate from these implementation checks and are **not claimed complete** here.
