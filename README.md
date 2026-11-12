@@ -7,6 +7,8 @@ External spending budget: $0.
 Live site: [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.dev/).
 Hosted as static assets only; model/technical and final UX review gates are
 tracked separately and publication alone does not mean those gates have passed.
+The [first independent review round](AUDIT_ROUND_1.md) averaged **82.6/100**;
+the requested 95-point gate remains unmet and final UX review is pending.
 
 ## What the models do
 
@@ -43,6 +45,7 @@ performance, not a promise about 2027.
 
 - [Project objective and review gates](PROJECT_BRIEF.md)
 - [Modeling research](MODEL_RESEARCH.md) and [data research](DATA_RESEARCH.md)
+- [Pitcher-data follow-up](PITCHER_RESEARCH.md)
 - [Data contract and source provenance](DATA_CONTRACT.md)
 - [Daily experiment plan](MODEL_PLAN.md) and [preseason experiment plan](MODEL_PRESEASON_PLAN.md)
 - [Complete results and uncertainty](MODEL_REPORT.md)
