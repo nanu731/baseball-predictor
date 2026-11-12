@@ -29,6 +29,17 @@ TOTAL_FIELDS = [
     "season", "team_id", "wins", "losses", "ties", "games_played",
     "runs_scored", "runs_allowed", "source", "source_fetched_at",
 ]
+# One-off reviewed completion evidence; replacing this snapshot requires another review.
+STANDINGS_2026_COMPLETION = {
+    "reviewed_on": "2026-11-12",
+    "sha256": "0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f",
+    "regular_season_end": "2026-09-27",
+    "calendar_source": "https://www.mlb.com/press-release/press-release-mlb-announces-2026-regular-season-schedule",
+    "cancelled_game_id": 823490,
+    "cancelled_game_not_rescheduled": True,
+    "cancellation_source": "https://www.mlb.com/yankees/press-release/today-s-yankees-orioles-game-sunday-september-27-will-not-be-played",
+    "unplayed_team_games": {"BAL": 1, "NYA": 1},
+}
 FIELDS = [
     "game_id", "season", "game_type", "official_date", "game_datetime",
     "home_team_id", "away_team_id", "home_score", "away_score", "home_win",
@@ -212,6 +223,10 @@ def validate_team_totals(rows, season):
         minimum, maximum = (58, 60) if season == 2020 else (160, 163)
         if not minimum <= row["games_played"] <= maximum:
             raise ValueError(f"{season}: incomplete or unexpected season game count")
+        if season == 2026:
+            expected = 162 - STANDINGS_2026_COMPLETION["unplayed_team_games"].get(row["team_id"], 0)
+            if row["games_played"] != expected:
+                raise ValueError("2026: games do not match reviewed final-season completion evidence")
     totals = {k: sum(row[k] for row in rows) for k in numeric}
     if totals["wins"] != totals["losses"] or totals["runs_scored"] != totals["runs_allowed"]:
         raise ValueError(f"{season}: league totals do not balance")
@@ -250,6 +265,8 @@ def read_standings_snapshot(cache_dir="cache/mlb"):
                     "&season=2026&standingsTypes=regularSeason")
     if metadata["url"] != expected_url or hashlib.sha256(content).hexdigest() != metadata["sha256"]:
         raise ValueError("2026 standings snapshot integrity check failed")
+    if metadata["sha256"] != STANDINGS_2026_COMPLETION["sha256"]:
+        raise ValueError("2026 snapshot lacks reviewed final-season completion evidence")
     rows, updates = [], []
     for division in json.loads(content)["records"]:
         if division["standingsType"] != "regularSeason":

@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from fetch_data import (MLB_TEAM_IDS, TOTAL_FIELDS, atomic_write, collect,
+from fetch_data import (MLB_TEAM_IDS, STANDINGS_2026_COMPLETION, TOTAL_FIELDS, atomic_write, collect,
                         collect_preseason_totals, download_season, parse_season,
                         read_standings_snapshot, summarize_full_season, validate_team_totals)
 
@@ -123,6 +123,10 @@ class DataTests(unittest.TestCase):
                   "gamesPlayed": 162, "runsScored": 700, "runsAllowed": 700,
                   "leagueRecord": {"ties": 0}, "lastUpdated": "2026-10-01T00:00:00Z"}
                  for team in MLB_TEAM_IDS]
+        for team in teams:
+            if team["team"]["id"] in (110, 147):
+                team["gamesPlayed"] = 161
+                team["wins" if team["team"]["id"] == 110 else "losses"] = 80
         with tempfile.TemporaryDirectory() as directory:
             data = json.dumps({"records": [{"standingsType": "regularSeason", "teamRecords": teams}]}).encode()
             path = Path(directory, "standings_2026.json")
@@ -131,13 +135,28 @@ class DataTests(unittest.TestCase):
                 "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason",
                 "fetched_at": "2026-11-12T00:00:00Z", "sha256": hashlib.sha256(data).hexdigest(),
             }))
-            rows, coverage = read_standings_snapshot(directory)
+            # A fixture gets its own deliberate attestation; production pins the real source bytes.
+            with patch.dict(STANDINGS_2026_COMPLETION, sha256=hashlib.sha256(data).hexdigest()):
+                rows, coverage = read_standings_snapshot(directory)
             self.assertEqual(len(rows), 30)
-            self.assertEqual(coverage["games"], 2430)
+            self.assertEqual(coverage["games"], 2429)
             self.assertFalse(coverage["redistribution_permission_established"])
+            with self.assertRaisesRegex(ValueError, "lacks reviewed final-season"):
+                read_standings_snapshot(directory)
             path.write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "integrity"):
                 read_standings_snapshot(directory)
+
+    def test_balanced_unfinished_season_is_not_final(self):
+        rows = [dict(zip(TOTAL_FIELDS, [2026, team, 80, 80, 0, 160, 700, 700,
+                                       "fixture", "now"])) for team in MLB_TEAM_IDS.values()]
+        with self.assertRaisesRegex(ValueError, "reviewed final-season"):
+            validate_team_totals(rows, 2026)
+        for row in rows:
+            row.update(wins=81, losses=81, games_played=162)
+        # Even balanced 162-game totals cannot erase the two documented cancellations.
+        with self.assertRaisesRegex(ValueError, "reviewed final-season"):
+            validate_team_totals(rows, 2026)
 
     def test_preseason_export_does_not_modify_original_games(self):
         rows = [dict(zip(TOTAL_FIELDS, [2025, team, 81, 81, 0, 162, 700, 700,

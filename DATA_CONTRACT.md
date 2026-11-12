@@ -170,3 +170,35 @@ definition. They cannot reconstruct chronological 2026 Elo, recent form,
 pitcher workloads or a 2026 game-level backtest, and they do not capture 2027
 offseason roster changes. The original game-level model's freshness limitation
 therefore remains in force.
+
+## Round-one completion check correction
+
+The audit reproduced a real validation gap: balanced 160-game team summaries
+passed arithmetic checks without proving that the season had ended. The
+collector now accepts only the exact reviewed 2026 snapshot SHA-256 above and
+requires each team's observed game count to match the completion attestation
+in `fetch_data.py`. A self-consistent replacement hash is insufficient.
+
+The review on 2026-11-12 used two primary sources:
+
+- [MLB's season calendar](https://www.mlb.com/press-release/press-release-mlb-announces-2026-regular-season-schedule):
+  the regular season ended September 27, 2026.
+- [The Yankees' cancellation notice](https://www.mlb.com/yankees/press-release/today-s-yankees-orioles-game-sunday-september-27-will-not-be-played):
+  the September 27 Orioles–Yankees game was cancelled without rescheduling.
+
+The existing local MLB schedule response identifies that cancellation as game
+823490. It accounts for precisely one unplayed team-game each for `BAL` and
+`NYA`: their accepted totals are 161; the other 28 teams must each have 162.
+The missing game is not a tie or an invented result. Together with the exact
+reviewed snapshot digest, these are explicit completion evidence rather than
+an assumption based on balanced arithmetic or a late retrieval timestamp.
+
+Tests reject a balanced unfinished 160-game league, unexplained all-162-game
+replacements and unreviewed snapshot bytes with valid self-generated hashes.
+The original verified snapshot still passes. A source correction or new season
+requires fresh evidence and a deliberate attestation change; this is a
+one-off guard, not automatic season-completion detection.
+
+No frozen source bytes, data files, manifests, coefficients or evaluation
+results were changed for this correction. The default historical-game parser
+and the existing preseason-summary rows remain unchanged.
