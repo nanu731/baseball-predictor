@@ -388,3 +388,29 @@ The regression checks preserve existing ledger bytes after each invalid input
 and exercise explicit zero, valid duplicate collapse, overnight starts and
 changed-date rescheduling. No original dataset, artifact, forecast or outcome
 was revised to make these boundary checks pass.
+
+## Expected-game manifest for prospective evaluation
+
+`expected_schedule.expected_schedule_manifest(root, as_of)` is read-only and
+uses only the Python standard library. It verifies the raw hashes and explicit
+counts behind observation, outcome, T1 forecast and complete-day source links.
+The result has `coverage_scope:selected_observed_dates`, `covered_dates`,
+`complete_result_dates`, `source_snapshots` and `expected_games`. Each snapshot
+preserves requested date, actual observation time, SHA-256, explicit count and
+expected string game IDs. Each game retains the normalized game/status fields,
+source hashes and timestamps, plus `resumed` and `missing_from_latest_snapshot`.
+
+The expected population is independent of forecast availability. Known IDs
+are unioned across snapshots; the latest observed revision supplies current
+date/start/team/status. A disappeared ID remains present with an explicit
+unknown-presence flag. A resumption marker remains permanent after later source
+revisions omit it. Verified zero-game day witnesses add calendar coverage
+without inventing games. No missing date is inferred to be empty, and this
+selected-date manifest never claims full-season coverage.
+
+The Model Lab evaluator owns forecast/deadline/publication selection, eligible
+denominators and scores. It selects the latest outcome correction available
+at its evaluation cutoff, preserving every original outcome event ID. Public
+availability uses Implementation's per-record membership evidence; unrelated
+ledger appends cannot erase a forecast's earlier verification. A late or absent
+forecast remains a coverage miss against independently witnessed eligible games.
