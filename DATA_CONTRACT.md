@@ -430,3 +430,13 @@ The executed multi-date simulation and its precise limits are recorded in
 handoffs are synthetic temporary fixtures. They do not enter actual ledgers,
 serve as public receipts or establish 2027 performance. The real T1 archive
 remains empty; publication and operational claims require separate real evidence.
+
+Empty T1 export validation now uses only the standard library: it requires an
+existing genuinely empty ledger, checks exact committed artifact bytes and
+the runtime hash at the same commit, and does not import training code or read
+private CSVs. Immutable snapshot builds must supply both
+`MLB_HISTORY_REPOSITORY` and the full `MLB_SOURCE_COMMIT`; mismatched history,
+mutable references and altered artifact/runtime bytes fail. Ordinary workspace
+checks retain the current committed-artifact boundary. Numerical dependencies
+and private state/witness checks load only for nonempty archives or actual
+capture; all existing nonempty parity/provenance checks remain required.

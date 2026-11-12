@@ -6,6 +6,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -13,8 +14,6 @@ from datetime import date, datetime, timedelta, timezone
 from capture_forecasts import (GAME_KEYS, ROOT, artifact_probabilities, digest, encoded, event, load_artifact,
                                read_ledger, record_snapshot, schedule_games, timestamp)
 from fetch_data import atomic_write
-from train_preseason import load_totals
-from train_reset import advance_verified_date, initialize_state, score_state
 
 T1_LEDGER = "t1_forecast_ledger.jsonl"
 
@@ -95,6 +94,8 @@ def save_day(content, day, observed_at, cache):
 
 
 def verified_state(initial, target_date, cutoff, cache, *, witness_ids=None):
+    from train_reset import advance_verified_date
+
     cache = Path(cache)
     latest = {}
     selected = set(witness_ids) if witness_ids is not None else None
@@ -129,28 +130,55 @@ def verified_state(initial, target_date, cutoff, cache, *, witness_ids=None):
     return state, used
 
 
-def load_shadow(root=ROOT):
+def load_shadow_identity(root=ROOT):
+    """Check committed bytes without importing training code or reading private datasets."""
+    root = Path(root)
     content = (root / "reset_artifact.json").read_bytes()
-    commit = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", "reset_artifact.json"], cwd=root, text=True).strip()
-    if subprocess.check_output(["git", "show", f"{commit}:reset_artifact.json"], cwd=root) != content:
+    history_path, source_commit = os.environ.get("MLB_HISTORY_REPOSITORY"), os.environ.get("MLB_SOURCE_COMMIT")
+    if bool(history_path) != bool(source_commit):
+        raise ValueError("Immutable shadow validation requires both history repository and source commit")
+    history = Path(history_path) if history_path else root
+    if source_commit:
+        if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", source_commit):
+            raise ValueError("Shadow source must be a full immutable commit")
+        commit = subprocess.check_output(["git", "rev-parse", "--verify", f"{source_commit}^{{commit}}"],
+                                         cwd=history, text=True).strip()
+        if commit != source_commit:
+            raise ValueError("Shadow source commit identity mismatch")
+    else:
+        commit = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", "reset_artifact.json"],
+                                         cwd=history, text=True).strip()
+    if subprocess.check_output(["git", "show", f"{commit}:reset_artifact.json"], cwd=history) != content:
         raise ValueError("T1 artifact differs from its committed version")
     artifact = json.loads(content)
     if artifact["status"] != "experimental_shadow_initialization_only" or artifact["target_season"] != 2027:
         raise ValueError("Expected the locked experimental 2027 T1 artifact")
-    if digest((root / "train_reset.py").read_bytes()) != artifact["runtime_source_sha256"]:
+    runtime = subprocess.check_output(["git", "show", f"{commit}:train_reset.py"], cwd=history)
+    if (digest(runtime) != artifact["runtime_source_sha256"]
+            or digest((root / "train_reset.py").read_bytes()) != artifact["runtime_source_sha256"]):
         raise ValueError("T1 runtime differs from its artifact lineage")
+    return artifact, {"artifact_sha256": digest(content), "artifact_git_commit": commit,
+                      "artifact_git_path": "reset_artifact.json"}
+
+
+def load_shadow(root=ROOT):
+    artifact, identity = load_shadow_identity(root)
+    from train_preseason import load_totals
+    from train_reset import initialize_state
+
     totals, _ = load_totals()
     if digest((root / "data/preseason_team_totals.csv").read_bytes()) != artifact["input_hashes"]["totals"]:
         raise ValueError("T1 previous-season summaries changed")
     initial = initialize_state(2027, totals)
     if encoded(initial) != encoded(artifact["initial_state"]):
         raise ValueError("T1 initialized state differs from the locked artifact")
-    return artifact, initial, {"artifact_sha256": digest(content), "artifact_git_commit": commit,
-                               "artifact_git_path": "reset_artifact.json"}
+    return artifact, initial, identity
 
 
 def shadow_events(content, day, artifact, identity, state, witness_ids, issued_at, root=ROOT, cache=None,
                   *, p0_artifact=None, p0_identity=None):
+    from train_reset import score_state
+
     cutoff = timestamp(issued_at)
     if date.fromisoformat(day) > cutoff.date():
         raise ValueError("Target official date is beyond the actual issuance horizon")
@@ -203,10 +231,15 @@ def shadow_events(content, day, artifact, identity, state, witness_ids, issued_a
 def validate_shadow_archive(root=ROOT):
     """Read-only integrity/parity check; synthetic rehearsal roots must never be exported."""
     root, cache = Path(root), Path(root) / "cache/t1"
-    artifact, initial, identity = load_shadow(root)
+    if not (root / T1_LEDGER).is_file():
+        raise ValueError("Missing shadow forecast ledger")
     rows = read_ledger(root / T1_LEDGER, "forecast")
     if not rows:
+        _, identity = load_shadow_identity(root)
         return {"validated_forecasts": 0, "artifact_sha256": identity["artifact_sha256"]}
+    artifact, initial, identity = load_shadow(root)
+    from train_reset import score_state
+
     p0, p0_identity = load_artifact(root)
     probabilities = artifact_probabilities(p0)
     witnesses = read_ledger(cache / "day_witnesses.jsonl", "verified_day")
