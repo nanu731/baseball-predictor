@@ -106,6 +106,18 @@ probabilities remain the published original evidence.
 
 ## C. Pitcher gate and exact narrow feature hypothesis
 
+The subsequent [pitcher-source research](PITCHER_RESEARCH.md) verified a 2024
+annual CSV with `gid`, `id`, `team`, `p_seq`, `stattype`, `p_bfp`, `p_w`, `p_k`,
+`p_gs`, `date`, and `gametype`. Filter `stattype=value`, `gametype=regular`;
+cross-check `p_seq=1` with `p_gs=1` for actual starters. Pitcher `id` persists
+through trades. Game-log fields 102/104 provide an independent starter check.
+The historical `pitching.zip` endpoint was reachable, but full archive integrity
+and all required seasons still need verification. Chadwick's pinned
+`key_retro`/`key_mlbam` bridge requires its ODC attribution for live joins.
+Retrosheet 2026 endpoints returned 404; one successful MLB player game-log probe
+does not establish a complete permitted bulk source. These findings narrow the
+collector work; they do not lift any historical-announcement or current-data gate.
+
 Research/Data must first verify the Retrosheet per-appearance pitching CSV
 schema, coverage and definitions; no columns are assumed to exist merely from
 their likely names. Required fields: stable pitcher/game IDs, official date,
