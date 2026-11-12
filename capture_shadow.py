@@ -157,7 +157,9 @@ def load_shadow_identity(root=ROOT):
     if (digest(runtime) != artifact["runtime_source_sha256"]
             or digest((root / "train_reset.py").read_bytes()) != artifact["runtime_source_sha256"]):
         raise ValueError("T1 runtime differs from its artifact lineage")
-    return artifact, {"artifact_sha256": digest(content), "artifact_git_commit": commit,
+    artifact_commit = subprocess.check_output(["git", "log", "-1", "--format=%H", commit, "--", "reset_artifact.json"],
+                                             cwd=history, text=True).strip() if source_commit else commit
+    return artifact, {"artifact_sha256": digest(content), "artifact_git_commit": artifact_commit,
                       "artifact_git_path": "reset_artifact.json"}
 
 

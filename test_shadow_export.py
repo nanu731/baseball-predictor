@@ -19,17 +19,19 @@ class EmptyShadowExportTests(unittest.TestCase):
         self.snapshot = Path(self.directory.name) / "snapshot"
         self.snapshot.mkdir()
         self.commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        self.artifact_commit = subprocess.check_output(["git", "log", "-1", "--format=%H", self.commit,
+                                                       "--", "reset_artifact.json"], cwd=ROOT, text=True).strip()
         for name in ("capture_shadow.py", "capture_forecasts.py", "fetch_data.py", "reset_artifact.json",
                      "train_reset.py", "t1_forecast_ledger.jsonl"):
             shutil.copyfile(ROOT / name, self.snapshot / name)
 
     def validate(self, extra="", context=None):
         script = """import sys
-from capture_shadow import validate_shadow_archive
+from capture_shadow import load_shadow_identity, validate_shadow_archive
 result = validate_shadow_archive()
 assert result['validated_forecasts'] == 0
 assert not any(name in sys.modules for name in ('numpy','pandas','sklearn','train_reset','train_preseason'))
-""" + extra
+""" + f"assert load_shadow_identity()[1]['artifact_git_commit'] == {self.artifact_commit!r}\n" + extra
         return subprocess.run([sys.executable, "-S", "-c", script], cwd=self.snapshot,
                               env={**os.environ, "MLB_HISTORY_REPOSITORY": str(ROOT),
                                    "MLB_SOURCE_COMMIT": self.commit, **(context or {})},
