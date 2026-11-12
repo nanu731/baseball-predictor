@@ -93,10 +93,17 @@ included in the actual report.
 
 ## Remaining limits
 
-The primary endpoint remains **not assessed**. A verified season calendar and
-pre-opening model/schedule lock, full date coverage, sufficient actual eligible
-outcomes, and the frozen one-time paired block-bootstrap analysis are still
-required. This evaluator deliberately does not turn repeated descriptive
+The primary endpoint remains **not assessed**. The regular-season calendar
+endpoint is now verified as **September 26, 2027** in
+[SEASON_CALENDAR_EVIDENCE.md](SEASON_CALENDAR_EVIDENCE.md), including the archived
+metadata hash. MLB's announced March 24 opening night precedes the metadata's
+March 25 start field; that field must not exclude a legitimate opening-night
+regular-season game. This calendar evidence is not an operational lock or a
+full-season game denominator. A pre-opening model/runtime and schedule lock,
+full date coverage, sufficient actual eligible outcomes, and the frozen
+one-time paired block-bootstrap analysis are still required. Calendar revisions
+must be recorded independently of performance; the first-1,000-game rule and
+promotion criteria remain unchanged. This evaluator deliberately does not turn repeated descriptive
 updates into repeated promotion tests. T1's earlier chronological state and
 inference are enforced by the collector/runtime; this consumer checks recorded
 identities and timing, not a second complete replay of every state witness.
