@@ -31,3 +31,7 @@ App & Integration/Implementation should publish one explicitly frozen export inc
 Avoid endlessly changing the target by appending a new receipt to an artifact and then requiring that same just-published artifact to contain its own receipt. The publication record may attest a preceding release with its scope stated honestly. Freeze the contents intended for this review, and record any verification-only follow-up separately from those contents.
 
 Audit will recheck the twelve public hashes against that export, include the corrected runtime documentation in its snapshot, and only then launch all five scored reviews against the same evidence. No audit-requested implementation or publication changes were made here. First-round reports remain preserved; no second-round grade or acceptance is implied.
+
+## Resolution before scoring
+
+Implementation subsequently published exact source `6b3634d20bf3323414bbeb09cbb90322ef88c709`, deployment `503f619a-66a1-4daf-ab13-f63687f845cf`. Audit independently archived that exact source, rebuilt it, and verified all twelve live public hashes matched, including the three formerly mismatched files. HTTP responses were 200; CSP, nosniff and referrer-policy headers were present. Later receipt/manifest documentation is separate evidence, not a replacement review pin. The mismatch is resolved. Scored review began only after this check; see `AUDIT_RELEASE_R2.md`.
