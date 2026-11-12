@@ -365,3 +365,26 @@ temporary directories and cover issuance → rescheduling → final settlement,
 paired recording, missing dates/results, future observations, source tampering,
 resumed exclusions, TBD starts and missed deadlines. These checks establish a
 guarded executable path, not measured 2027 performance or live coverage.
+
+## Round-two schedule boundary correction
+
+The shared Python parser now requires explicit nonnegative integer `totalGames`
+equal to the number of unique returned game IDs. Optional date-level counts
+must also reconcile. Positive-count empty responses, omitted games, missing
+counts and duplicate-count discrepancies fail before any ledger append.
+`totalGames:0` with `dates:[]` is a valid empty response. Identical duplicates
+collapse only when the declared unique count agrees; distinct doubleheader IDs
+remain separate. Both fixed-preseason and T1 collectors use this shared check.
+
+Supplied starts, including placeholders marked TBD, must be timezone-aware
+timestamps with `T` and must fall within 36 hours of the original official
+date at noon UTC, matching the browser boundary. Unrelated start years fail.
+Overnight UTC starts remain valid, and ordinary rescheduling uses the updated
+official date. Results-only resumed games retain the original official date
+for this start check and their separately requested response date for provenance.
+TBD placeholders still produce null usable start times and no new forecast.
+
+The regression checks preserve existing ledger bytes after each invalid input
+and exercise explicit zero, valid duplicate collapse, overnight starts and
+changed-date rescheduling. No original dataset, artifact, forecast or outcome
+was revised to make these boundary checks pass.

@@ -25,7 +25,7 @@ def source_url(day):
 
 
 def fetch_day(day):
-    schedule_games({"dates": []}, day)
+    schedule_games({"totalGames": 0, "dates": []}, day)
     request = urllib.request.Request(source_url(day), headers={"User-Agent": "MLBPredictor/1.0"})
     with urllib.request.urlopen(request, timeout=30) as response:
         content = response.read(2_000_001)
@@ -40,10 +40,8 @@ def complete_day_batch(content, day, observed_at):
         raise ValueError("A complete-day witness requires a strictly earlier calendar date")
     payload = json.loads(content)
     games = schedule_games(payload, day, allow_resumed=True)
-    total = payload.get("totalGames")
+    total = payload["totalGames"]
     raw_games = [game for entry in payload["dates"] for game in entry["games"]]
-    if type(total) is not int or total < 0 or total != len(raw_games) or total != len(games):
-        raise ValueError("Source totalGames must explicitly reconcile with all unique returned game IDs")
     raw_by_id = {game["gamePk"]: game for game in raw_games}
     completed, excluded, unknown = [], [], []
     for game in games:
@@ -211,7 +209,7 @@ def run(action, day, root=ROOT):
         if not ledger.exists():
             ledger.touch()
         try:
-            schedule_games({"dates": []}, day)
+            schedule_games({"totalGames": 0, "dates": []}, day)
             if action == "collect-day":
                 if date.fromisoformat(day) >= datetime.now(timezone.utc).date():
                     raise ValueError("Cannot collect a complete current/future calendar day")

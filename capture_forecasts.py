@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import subprocess
 import urllib.request
 from datetime import date, datetime, timezone
@@ -41,10 +42,14 @@ def schedule_games(payload, selected_date, *, allow_resumed=False):
         raise ValueError("Choose a real calendar date in 2027")
     if not isinstance(payload.get("dates"), list):
         raise ValueError("Missing schedule dates")
+    total = payload.get("totalGames")
+    if type(total) is not int or total < 0:
+        raise ValueError("Missing or invalid explicit totalGames")
     games = {}
     for day in payload["dates"]:
         if day.get("date") != selected_date or not isinstance(day.get("games"), list):
             raise ValueError("Invalid schedule day or wrong date")
+        day_ids = set()
         for game in day["games"]:
             game_id = game.get("gamePk")
             if type(game_id) is not int or game_id <= 0:
@@ -86,7 +91,14 @@ def schedule_games(payload, selected_date, *, allow_resumed=False):
             tbd = game["status"].get("startTimeTBD", False)
             if type(tbd) is not bool:
                 raise ValueError("Invalid start-time indicator")
-            start = timestamp(game["gameDate"]).isoformat() if game.get("gameDate") and not tbd else None
+            raw_start = game.get("gameDate")
+            if not isinstance(raw_start, str) or not re.search(r"T.*(?:Z|[+-]\d{2}:\d{2})$", raw_start):
+                raise ValueError("Scheduled start requires a timestamp with an explicit timezone")
+            parsed_start = timestamp(raw_start)
+            noon = timestamp(official + "T12:00:00Z")
+            if abs((parsed_start - noon).total_seconds()) > 36 * 60 * 60:
+                raise ValueError("Scheduled start is unrelated to the source official date")
+            start = parsed_start.isoformat() if not tbd else None
             row = dict(zip(GAME_KEYS, [game_id, 2027, official, start, status, status_code,
                                        code, abstract, state, home, away, tbd]))
             if state == "completed":
@@ -97,6 +109,11 @@ def schedule_games(payload, selected_date, *, allow_resumed=False):
             if game_id in games and games[game_id] != row:
                 raise ValueError("Conflicting duplicate game ID")
             games[game_id] = row
+            day_ids.add(game_id)
+        if "totalGames" in day and (type(day["totalGames"]) is not int or day["totalGames"] != len(day_ids)):
+            raise ValueError("Day totalGames does not match unique returned game IDs")
+    if total != len(games):
+        raise ValueError("Source totalGames does not match unique returned game IDs")
     return list(games.values())
 
 
@@ -227,7 +244,7 @@ def record_snapshot(content, selected_date, artifact, identity, recorded_at, out
 def capture(selected_date):
     artifact, identity = load_artifact()
     # Validate the date before making the single selected-date request.
-    schedule_games({"dates": []}, selected_date)
+    schedule_games({"totalGames": 0, "dates": []}, selected_date)
     url = ("https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R"
            f"&date={selected_date}&hydrate=probablePitcher")
     request = urllib.request.Request(url, headers={"User-Agent": "MLBPredictor/1.0"})

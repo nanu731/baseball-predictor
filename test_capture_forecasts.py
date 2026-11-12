@@ -21,7 +21,8 @@ def game(game_id=1001, status="Scheduled", code="S", start="2027-04-01T17:00:00Z
 
 
 def payload(*games):
-    return encoded({"dates": [{"date": "2027-04-01", "games": list(games)}]})
+    return encoded({"totalGames": len({g.get("gamePk") for g in games}),
+                    "dates": [{"date": "2027-04-01", "games": list(games)}]})
 
 
 def artifact(probability=0.6, version="fixture-v1"):
@@ -84,7 +85,8 @@ class CaptureTests(unittest.TestCase):
     def test_closed_tbd_unknown_and_past_start_cannot_issue(self):
         variants = [game(1001, "Cancelled", "C"), game(1002, "Postponed", "D"),
                     game(1003, "Suspended: Rain", "I"), game(1004, "In Progress", "I"),
-                    game(1005, "Unknown", "X"), game(1006, start=None), game(1007)]
+                    game(1005, "Unknown", "X"), game(1006), game(1007)]
+        variants[-2]["status"]["startTimeTBD"] = True
         variants[-1]["status"]["startTimeTBD"] = True
         self.capture(payload(*variants))
         self.assertEqual(self.rows("forecast"), [])
@@ -121,6 +123,36 @@ class CaptureTests(unittest.TestCase):
         games = schedule_games(json.loads(payload(game(), game(), game(1002))), "2027-04-01")
         self.assertEqual([g["game_id"] for g in games], [1001, 1002])
 
+    def test_partial_schedule_counts_fail_before_any_append(self):
+        self.capture(payload(game()))
+        before = {name: (self.root / name).read_bytes() for name in LEDGERS.values()}
+        missing = json.loads(payload(game()))
+        missing["totalGames"] = 2
+        duplicate_count = json.loads(payload(game(), game()))
+        duplicate_count["totalGames"] = 2
+        bad_day_count = json.loads(payload(game()))
+        bad_day_count["dates"][0]["totalGames"] = 2
+        for body in [{"totalGames": 8, "dates": []}, {"dates": []},
+                     {"totalGames": True, "dates": []}, {"totalGames": -1, "dates": []},
+                     missing, duplicate_count, bad_day_count]:
+            with self.subTest(body=body), self.assertRaisesRegex(ValueError, "totalGames"):
+                self.capture(encoded(body))
+            self.assertEqual({name: (self.root / name).read_bytes() for name in LEDGERS.values()}, before)
+        zero = self.capture(encoded({"totalGames": 0, "dates": []}))
+        self.assertTrue(all(count == 0 for count in zero["added"].values()))
+
+    def test_unrelated_start_year_and_bad_tbd_timestamp_fail_before_append(self):
+        self.capture(payload(game()))
+        before = {name: (self.root / name).read_bytes() for name in LEDGERS.values()}
+        for start, tbd in [("2028-04-01T17:00:00Z", False), ("2028-04-01T17:00:00Z", True),
+                           ("2027-04-05T17:00:00Z", False), (None, True),
+                           ("2027-04-01 17:00:00+00:00", False)]:
+            changed = game(1002, start=start)
+            changed["status"]["startTimeTBD"] = tbd
+            with self.subTest(start=start, tbd=tbd), self.assertRaisesRegex(ValueError, "[Ss]cheduled start"):
+                self.capture(payload(changed), "2027-04-02T12:00:00Z")
+            self.assertEqual({name: (self.root / name).read_bytes() for name in LEDGERS.values()}, before)
+
     def test_reason_suffixes_warmup_and_resumed_games_do_not_issue(self):
         cases = [game(1010, "Cancelled: Rain", "C"), game(1011, "Postponed: Rain", "D"),
                  game(1012, "Warmup", "P"), game(1013, "Suspended: Rain", "T"),
@@ -146,14 +178,14 @@ class CaptureTests(unittest.TestCase):
         original = self.rows("forecast")[0]
         changed = game(start="2027-04-02T17:00:00Z")
         changed["officialDate"] = "2027-04-02"
-        data = encoded({"dates": [{"date": "2027-04-02", "games": [changed]}]})
+        data = encoded({"totalGames": 1, "dates": [{"date": "2027-04-02", "games": [changed]}]})
         self.capture(data, "2026-11-13T20:00:00Z", selected_date="2027-04-02")
         forecasts = self.rows("forecast")
         self.assertEqual([row["official_date"] for row in forecasts], ["2027-04-01", "2027-04-02"])
         self.assertEqual(forecasts[0], original)
         changed["status"].update(detailedState="Cancelled: Rain", codedGameState="C",
                                  abstractGameState="Final", statusCode="CR")
-        data = encoded({"dates": [{"date": "2027-04-02", "games": [changed]}]})
+        data = encoded({"totalGames": 1, "dates": [{"date": "2027-04-02", "games": [changed]}]})
         self.capture(data, "2026-11-14T20:00:00Z", selected_date="2027-04-02")
         self.assertEqual(self.rows("forecast"), forecasts)
         self.assertEqual(self.rows("schedule_observation")[-1]["state"], "cancelled")
