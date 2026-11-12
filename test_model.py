@@ -1,11 +1,15 @@
 """Small regression checks for time safety and inference parity."""
 import unittest
+import json
+import tempfile
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from train_model import (FEATURES, build_features, candidates, export_model, features,
-                         fit, metrics, new_team, offseason, predict, predict_export)
+                         fit, metrics, new_team, offseason, predict, predict_export,
+                         digest, load_data)
 
 
 class ModelTests(unittest.TestCase):
@@ -30,6 +34,19 @@ class ModelTests(unittest.TestCase):
         rebuilt, _ = build_features(changed)
         np.testing.assert_array_equal(original.loc[:1, FEATURES], rebuilt.loc[:1, FEATURES])
         self.assertFalse(np.array_equal(original.loc[2, FEATURES], rebuilt.loc[2, FEATURES]))
+        prefix, _ = build_features(games.iloc[:3])
+        pd.testing.assert_frame_equal(prefix, original.iloc[:3])
+
+    def test_dataset_checksum_gate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            csv = Path(folder) / "games.csv"
+            self.games().to_csv(csv, index=False)
+            manifest = Path(folder) / "manifest.json"
+            manifest.write_text(json.dumps(dict(csv_sha256=digest(csv), seasons=[dict(published_season_archive=True)])))
+            self.assertEqual(len(load_data(csv)), 4)
+            csv.write_text(csv.read_text() + "\n")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                load_data(csv)
 
     def test_date_order_and_no_mutation(self):
         games = self.games()
