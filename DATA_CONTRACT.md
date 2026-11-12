@@ -202,3 +202,93 @@ one-off guard, not automatic season-completion detection.
 No frozen source bytes, data files, manifests, coefficients or evaluation
 results were changed for this correction. The default historical-game parser
 and the existing preseason-summary rows remain unchanged.
+
+## Manual prospective forecast archive
+
+Data & Live Feeds owns `capture_forecasts.py`, its tests and three versioned
+JSONL ledgers. Implementation owns the static public export, display and
+verified publication receipt. There is no unattended runner or paid service.
+The project maintainer runs a selected-date capture, commits its appended
+records, builds/publishes the static export, then verifies the public receipt.
+Capture and publication are separate actions with separate evidence.
+
+`python3 capture_forecasts.py 2027-04-01` makes one selected-date request. The
+command has no clock/backdating option. It verifies the preseason artifact
+against its committed Git bytes before using it. Raw schedule bytes stay in
+ignored `cache/forecasts/{sha256}.json`; no raw standings or team totals are
+copied into the public ledger. Each event has a SHA-256 `event_id` of its
+canonical JSON excluding that ID. The event digest detects accidental edits;
+Git history supplies version evidence, not a tamper-proof external timestamp.
+
+| File | Event kind | Contents |
+| --- | --- | --- |
+| `game_observations.jsonl` | `schedule_observation` | Actual game identity, observed schedule/start/status and source digest. |
+| `forecast_ledger.jsonl` | `forecast` | Fixed preseason probability, issuance/record time, model and input identity, linked observation. |
+| `outcome_ledger.jsonl` | `outcome` | Observed completed scores/target linked to the game and observation; initially empty. |
+
+All records contain `schema_version`, `kind`, `event_id`, `recorded_at`,
+`game_id`, `season`, `official_date`, `scheduled_start`, `status`, `status_code`,
+`coded_game_state`, `abstract_game_state`, `state`, `home_team_id`,
+`away_team_id`, `start_time_tbd`, `schedule_sha256` and `source_url`.
+The normalized `state` is upcoming, cancelled, postponed, suspended, started,
+completed or unknown. Null start time means unavailable/TBD. `official_date`
+is the source date; a night game's UTC start may be on the following date.
+
+Forecasts additionally contain `issued_at`, `observation_id`,
+`home_win_probability`, `forecast_type` (`preseason_prior`), `model_version`,
+`artifact_sha256`, `artifact_git_commit`, `artifact_git_path`, `input_season`,
+`target_season`, `source_fetched_at`, `input_snapshot_sha256` and
+`input_cutoff_at`. The last field is explicitly **null** because an exact
+historical input-availability instant is unavailable; `source_fetched_at` is
+the actual 2026 input snapshot retrieval, not a fabricated cutoff.
+Outcomes add `observed_at`, `observation_id`, `home_score`, `away_score` and
+`home_win`; a tied score has null `home_win` rather than a fabricated winner.
+
+Eligibility uses [MLB machine status definitions](https://statsapi.mlb.com/api/v1/gameStatus),
+not exact English reason strings. Codes C/D mean cancelled/postponed; T/U are
+suspended; Final with F/O/Q/R is completed. Live states, including Warmup
+(P/PW), cannot receive a new forecast. Only Preview with S/P and a known UTC
+start strictly after capture can issue one. Resume markers, any earlier
+started/completed/suspended observation, missing identity, wrong date/type,
+unknown teams or conflicting duplicates prevent fresh issuance. Identical
+duplicates collapse; distinct doubleheader IDs remain separate.
+
+Observations append when schedule/status fields change. Eligible games get a
+new forecast when the linked observation or artifact changes. Earlier events
+are never rewritten, including after postponement, rescheduling, cancellation
+or a new model. Final capture never backfills a forecast. Outcome corrections
+append separately. Unchanged refreshes append nothing. A process lock prevents
+two local collectors interleaving; interrupted partial ledger lines cause an
+explicit stop for manual recovery rather than deleting or replacing records.
+
+The initial **real** capture occurred at `2026-11-12T18:42:58.921836+00:00` for
+April 1, 2027: eight observations, five issued local estimates, zero outcomes.
+Games 854204, 853879 and 854049 had TBD start times and received no estimate.
+A second real request at `2026-11-12T18:43:49.370670+00:00` appended nothing.
+
+- Forecast ledger SHA-256: `a9a72cbddffc1b53a049a917224af8cf6ea3514a46e6425d04a133e62d326590`.
+- Observation ledger SHA-256: `ff75a6e4b5c77b81fbbdc1a066300e359058fd32d419021e3ae97f123b599608`.
+- Empty outcome ledger SHA-256: `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+- Exact artifact SHA-256: `e0d3f6c9222d48318d709ac2be1e9bdeba53b261ad8a6f46ab76f06ad2372ca4`.
+- Artifact Git revision: `76963ace805921c2b7c4064237fde165ac5a0489`.
+
+For example, actual game 854284 (TOR at BAL) was recorded with home probability
+`0.5410249810282919`, linked to observation
+`822993bd178ee4cc25c7c90e26394a5fc629193dd85d972a88c7d754576d6544`.
+Its original probability and model remain recoverable after later revisions.
+These records do not assert that a visitor saw them at their local issue time.
+
+The public receipt must identify the deployed release, verified public URL,
+verification time, all three source ledger hashes, model artifact hash and
+the served forecast asset hash. Verification is an upper bound on publication,
+not proof the release was public at an earlier local capture time. The UI may
+display only matching recorded game/model estimates; unrecorded games remain
+unavailable. Display last successful capture/publication separately, and show
+missing data rather than implying manual capture is a running daily service.
+
+Lifecycle tests use temporary synthetic games/clocks; they are not inserted
+into the real ledgers. They exercise schedule changes, postponement, start,
+completion, cancellation, model revision, correction, unchanged refresh and
+interrupted-write detection. No real 2027 results exist yet. A future daily
+model must use actual observed availability for resumed/corrected results;
+the original game date alone cannot release a later outcome into earlier state.
