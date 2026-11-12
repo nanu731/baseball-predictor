@@ -8,7 +8,7 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
  try{
   const context=await browser.newContext();
   const evidence=await (await context.request.get(base+'/api/model.json')).json();
-  const row=evidence.forecast_archive.forecasts[0];
+  const row=(await (await context.request.get(base+'/api/forecasts.json')).json()).forecasts[0];
   const {TEAM_IDS}=await import('./static_schedule.mjs');
   const numeric=code=>Number(Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code));
   let payload={totalGames:1,dates:[{date:row.official_date,totalGames:1,games:[{gamePk:row.game_id,officialDate:row.official_date,season:'2027',gameType:'R',gameDate:row.scheduled_start,status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:numeric(row.home_team_id),name:'Designated home'}},away:{team:{id:numeric(row.away_team_id),name:'Away'}}}}]}]};

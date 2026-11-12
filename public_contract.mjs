@@ -13,6 +13,16 @@ function validateModel(model){
 }
 
 export function validateEvidence(data){
+  if(data.archive_summary){
+    const s=data.archive_summary;
+    requireValue(s.schema_version===1&&s.capture_mode==='manual_selected_date'&&Number.isSafeInteger(s.forecast_records)&&s.forecast_records>=0&&Number.isSafeInteger(s.recorded_games)&&s.recorded_games>=0&&s.recorded_games<=s.forecast_records&&Number.isSafeInteger(s.published_forecast_records)&&s.published_forecast_records>=0&&s.published_forecast_records<=s.forecast_records,'archive summary');
+    requireValue(Array.isArray(s.recorded_dates)&&s.recorded_dates.every(day=>validDate(day)&&day.startsWith('2027-')),'recorded date summary');
+    requireValue(Object.entries(data.archive_files??{}).every(([day,hash])=>validDate(day)&&day.startsWith('2027-')&&/^[a-f0-9]{64}$/.test(hash)),'date archive identities');
+  }
+  if(data.shadow_summary){
+    const s=data.shadow_summary;
+    requireValue(s.forecast_type==='experimental_shadow_t1'&&s.promotion==='none'&&Number.isSafeInteger(s.recorded_forecasts)&&s.recorded_forecasts>=0&&s.capture_status?.recorded_shadow_forecasts===s.recorded_forecasts&&s.artifact_sha256===s.capture_status.artifact_sha256,'shadow summary');
+  }
   for(const [artifactKey,metricsKey] of [['artifact','metrics'],['preseason_artifact','preseason_metrics']]){
     const a=data?.[artifactKey],m=data?.[metricsKey];
     validateModel(a?.model);validateModel(m?.evaluated_model);
@@ -52,6 +62,36 @@ export function validateEvidence(data){
     }
   }
   if(data.forecast_archive)validateForecastArchive(data.forecast_archive,data);
+  if(data.t1_forecast_archive){
+    const a=data.t1_forecast_archive,s=a.capture_status;
+    requireValue(a.schema_version===1&&a.forecast_type==='experimental_shadow_t1'&&a.promotion==='none'&&/^[a-f0-9]{64}$/.test(a.artifact_sha256)&&/^[a-f0-9]{64}$/.test(a.ledger_sha256)&&Array.isArray(a.forecasts),'shadow archive identity');
+    requireValue(s&&s.artifact_sha256===a.artifact_sha256&&s.capture_mode==='manual_selected_date'&&s.recorded_shadow_forecasts===a.forecasts.length&&finite(Date.parse(s.checked_at))&&Date.parse(s.checked_at)<=Date.now()+60000,'shadow status identity');
+    const ids=new Set();
+    for(const row of a.forecasts){
+      requireValue(row.forecast_type==='experimental_shadow_t1'&&row.artifact_sha256===a.artifact_sha256&&/^[a-f0-9]{64}$/.test(row.event_id)&&!ids.has(row.event_id)&&probability(row.home_win_probability),'shadow forecast identity');ids.add(row.event_id);
+      requireValue(teams.has(row.home_team_id)&&teams.has(row.away_team_id)&&row.home_team_id!==row.away_team_id&&Number.isSafeInteger(row.game_id)&&row.game_id>0,'shadow game identity');
+      requireValue(row.state==='upcoming'&&row.issued_at===row.recorded_at&&row.input_cutoff_at===row.issued_at&&finite(Date.parse(row.scheduled_start))&&Date.parse(row.intended_cutoff_at)===Date.parse(row.scheduled_start)-3600000&&Date.parse(row.issued_at)<=Date.parse(row.intended_cutoff_at),'shadow deadline');
+      const prior=new Date(row.official_date+'T00:00:00Z');prior.setUTCDate(prior.getUTCDate()-1);
+      requireValue(validDate(row.processed_through_date)&&row.processed_through_date===prior.toISOString().slice(0,10)&&['state_sha256','witness_ledger_sha256','schedule_sha256'].every(key=>/^[a-f0-9]{64}$/.test(row[key])),'shadow prior-date proof');
+      requireValue(Number.isSafeInteger(row.witness_count)&&row.witness_count>=0&&!('witness_ids' in row),'bounded public witness identity');
+      const p=row.paired_p0;
+      requireValue(p?.forecast_type==='preseason_prior'&&p.issued_at===row.issued_at&&p.game_id===row.game_id&&p.scheduled_start===row.scheduled_start&&p.home_team_id===row.home_team_id&&p.away_team_id===row.away_team_id&&probability(p.home_win_probability),'shadow paired reference');
+    }
+  }
+  if(data.publication_membership){
+    requireValue(Array.isArray(data.publication_membership),'publication membership');
+    for(const row of data.publication_membership){
+      const receipt=data.publication_receipts?.find(r=>r.source_commit===row.source_commit&&r.deployment_id===row.deployment_id&&r.verified_at===row.verified_at);
+      requireValue(receipt&&receipt.public_assets_sha256?.[row.public_path]===row.public_sha256&&/^[a-f0-9]{64}$/.test(row.forecast_event_id)&&/^[a-f0-9]{64}$/.test(row.artifact_sha256)&&['preseason_prior','experimental_shadow_t1'].includes(row.forecast_type),'verified record membership');
+      requireValue(finite(Date.parse(row.issued_at))&&finite(Date.parse(row.verified_at))&&Date.parse(row.issued_at)<=Date.parse(row.verified_at),'publication membership chronology');
+    }
+  }
+  if(data.prospective_evaluation){
+    const p=data.prospective_evaluation;
+    requireValue(p.schema_version===1&&p.coverage_scope==='selected_observed_dates'&&finite(Date.parse(p.evaluated_as_of))&&Date.parse(p.evaluated_as_of)<=Date.now()+60000,'prospective scope');
+    requireValue(p.archive?.p0_forecast_records===(data.archive_summary?.forecast_records??data.forecast_archive?.forecasts.length)&&p.archive?.t1_forecast_records===(data.shadow_summary?.recorded_forecasts??data.t1_forecast_archive?.forecasts.length),'prospective archive agreement');
+    if(p.archive.resolved_game_outcomes===0)requireValue(p.status==='insufficient_evidence'&&p.paired_scores?.preseason_prior===null&&p.paired_scores?.experimental_shadow_t1===null,'unresolved prospective scores');
+  }
   if(data.experimental_research){
     const r=data.experimental_research;
     requireValue(r.status==='experimental_shadow_initialization_only'&&r.promotion==='none'&&r.evaluation_scope==='reused_development_data_not_untouched_test','research scope');
@@ -130,6 +170,14 @@ if(typeof process!=='undefined'&&process.argv[1]?.split(/[\\/]/).at(-1)==='publi
   const folder=process.argv[2];
   const read=async name=>JSON.parse(await readFile(`${folder}/${name}`,'utf8'));
   const evidence=validateEvidence(await read('model.json'));
+  validateEvidence({...evidence,forecast_archive:await read('forecasts.json'),t1_forecast_archive:await read('t1-forecasts.json'),publication_receipts:await read('publications.json'),publication_membership:await read('publication-membership.json')});
+  const {createHash}=await import('node:crypto');
+  for(const [day,hash] of Object.entries(evidence.archive_files??{})){
+    requireValue(validDate(day)&&day.startsWith('2027-'),'forecast file date');
+    const text=await readFile(`${folder}/forecast-days/${day}.json`,'utf8');
+    requireValue(createHash('sha256').update(text).digest('hex')===hash,'forecast file identity');
+    validateEvidence({...evidence,...JSON.parse(text)});
+  }
   for(const track of ['daily','preseason'])validateReplay(await read(`replay-${track}.json`),track,evidence);
   console.log('Public evidence and replay contracts passed.');
 }

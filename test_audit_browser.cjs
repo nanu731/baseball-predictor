@@ -57,7 +57,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   }
   try{assert.match(await page.locator('#status').innerText(),/1 upcoming/);}catch{failures.push('upcoming count includes ineligible games');}
   const evidence=await (await context.request.get(base+'/api/model.json')).json();
-  const record=evidence.forecast_archive.forecasts[0];
+  const record=(await (await context.request.get(base+'/api/forecasts.json')).json()).forecasts[0];
   const {TEAM_IDS}=await import('./static_schedule.mjs');
   const numeric=code=>Number(Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code));
   const actual={...fixtureGame(record.game_id),gameDate:record.scheduled_start,teams:{home:{team:{id:numeric(record.home_team_id),name:'Recorded home team'}},away:{team:{id:numeric(record.away_team_id),name:'Recorded away team'}}}};

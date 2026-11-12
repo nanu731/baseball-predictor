@@ -8,13 +8,14 @@ function el(tag, text, className) {const node=document.createElement(tag); if(te
 const pct = value => Number.isFinite(value) ? `${(100*value).toFixed(1)}%` : 'Unavailable';
 const decimal = value => Number.isFinite(value) ? value.toFixed(4) : 'Unavailable';
 function empty(parent,title,text){const box=el('div',undefined,'empty');box.append(el('h3',title),el('p',text));parent.replaceChildren(box);}
-async function get(path){
+async function get(path,expectedHash=null){
   const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!response.ok)throw new Error('Data could not be loaded. Try Refresh data.');
   const text=await response.text();
-  if(evidenceSha256&&['/api/model','/api/model.json'].includes(path)){
+  const expected=expectedHash??(['/api/model','/api/model.json'].includes(path)?evidenceSha256:null);
+  if(expected){
     const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    if(hash!==evidenceSha256)throw new Error('Model evidence does not match this validated release. Refresh data to try again.');
+    if(hash!==expected)throw new Error('Model evidence does not match this validated release. Refresh data to try again.');
   }
   return JSON.parse(text);
 }
@@ -47,9 +48,9 @@ function modelPreview(game){
   if(game.state!=='upcoming'||!future)return null;
   return evidence?.preseason_artifact?.preseason_matchups?.find(row=>row.home_team_id===game.home.id&&row.away_team_id===game.away.id)??null;
 }
-function publicationReceipt(){
-  const archive=evidence?.forecast_archive;
-  return (evidence?.publication_receipts??[]).filter(row=>row.artifact_sha256===evidence.preseason_artifact_sha256&&Object.entries(archive?.ledger_sha256??{}).every(([key,value])=>row.ledger_sha256?.[key]===value)).at(-1)??null;
+function publicationReceipt(record){
+  if(!record)return null;
+  return (evidence?.publication_membership??[]).find(row=>row.forecast_event_id===record.event_id&&row.forecast_type===record.forecast_type&&row.artifact_sha256===record.artifact_sha256)??null;
 }
 function card(game,historical=false){
   if(!historical)game=currentGame(game);
@@ -61,7 +62,7 @@ function card(game,historical=false){
   if(recorded)article.dataset.forecastId=recorded.event_id;
   const probability=historical?game.home_win_probability:recorded?.home_win_probability??preview?.home_win_probability;const hasProbability=Number.isFinite(probability)&&probability>=0&&probability<=1;
   article.append(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—'),teamRow(home.name,'Home',hasProbability?pct(probability):'—'));
-  const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt()?'public availability verified':'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
+  const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt(recorded)?`public availability verified ${new Date(publicationReceipt(recorded).verified_at).toLocaleString()}`:'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
   article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:forecastNote,'game-note'));
   const detail=el('details'),summary=el('summary','See matchup details');detail.append(summary);
   if(!historical){detail.append(el('p',`Away probable pitcher: ${away.pitcher??'Not announced'}`),el('p',`Home probable pitcher: ${home.pitcher??'Not announced'}`));if(game.venue)detail.append(el('p',`Ballpark: ${game.venue}`));const scenario=evidence?.artifact?.preseason_matchups?.find(x=>x.home_team_id===home.id&&x.away_team_id===away.id);if(scenario&&recorded&&game.state==='upcoming'){detail.append(el('p',`Historical model scenario: ${home.name} ${pct(scenario.home_win_probability)}. Uses team results through ${evidence.artifact.data_through_date}; not a current 2027 forecast. Pitchers and roster changes are excluded.`));}}
@@ -72,6 +73,15 @@ function card(game,historical=false){
 function renderSchedule(){if(!schedule)return;const games=schedule?.games??[],team=$('team').value;const filtered=games.filter(g=>team==='all'||g.home.id===team||g.away.id===team);$('games').replaceChildren(...filtered.map(g=>card(g)));if(!filtered.length)empty($('games'),games.length?'No games for this team':'No games on this date','Choose another date or select All teams to browse more matchups.');}
 function scheduleSummary(){if(!schedule)return 'Schedule unavailable.';const upcoming=schedule.games.filter(game=>currentGame(game).state==='upcoming').length,recorded=schedule.games.filter(game=>currentGame(game).state==='upcoming'&&recordedForecast(currentGame(game))).length,previews=schedule.games.filter(game=>!recordedForecast(currentGame(game))&&modelPreview(currentGame(game))).length;const stale=schedule.games.some(game=>currentGame(game).state==='awaiting_update');return `${stale?'Schedule status is stale after a start-time cutoff. ':''}${schedule.games.length} games listed for ${schedule.date}; ${upcoming} upcoming; ${recorded} recorded preseason estimates; ${previews} unrecorded model previews. Daily forecasts unavailable.`;}
 function setStatus(view,text){if(!$(view).hidden)$('status').textContent=text;}
+async function loadRecordedDate(date){
+  if(!evidence?.archive_summary)return null;
+  const hash=evidence.archive_files?.[date];
+  const data=hash?await get(`/api/forecast-days/${date}.json`,hash):{
+    forecast_archive:{schema_version:1,capture_mode:'manual_selected_date',ledger_sha256:evidence.archive_summary.ledger_sha256,forecasts:[],observations:[],outcomes:[]},
+    publication_membership:[],publication_receipts:[]};
+  validateEvidence({...evidence,...data});
+  return data;
+}
 async function loadSchedule(){
   const date=$('schedule-date').value;
   if(!$('schedule-date').checkValidity()){setStatus('schedule','Choose a valid game date in 2027.');return;}
@@ -83,7 +93,9 @@ async function loadSchedule(){
   $('previous').disabled=date==='2027-01-01';$('next').disabled=date==='2027-12-31';
   try{
     const data=await get(`/api/schedule?date=${encodeURIComponent(date)}`);
+    const recorded=await loadRecordedDate(date);
     if(request!==scheduleRequest)return;
+    if(recorded)Object.assign(evidence,recorded);
     schedule=data;renderSchedule();armScheduleExpiry();
     $('schedule-source').textContent=`Source: ${data.source}. Retrieved ${new Date(data.retrieved_at).toLocaleString()}. Schedule responses may be cached for up to 15 minutes.`;
     setStatus('schedule',scheduleSummary());
@@ -128,6 +140,16 @@ function renderMethod(){
     const x=r.exploratory_2025,ci=x.paired_14day_log_loss_difference_95;
     research.append(el('h3','Experimental research — not the primary forecast'),el('p','A separate seasonal-reset challenger remains experimental and unpromoted. All 2023–2025 results are reused development evidence, not a new untouched test. It has no verified current 2027 state and supplies no game predictions here.'));
     research.append(el('p',`Exploratory 2025: ${pct(x.model.accuracy)} accuracy, ${decimal(x.model.log_loss)} log loss and ${decimal(x.model.brier)} Brier score. The 14-day paired log-loss difference interval versus preseason is ${decimal(ci[0])} to ${decimal(ci[1])}${ci[0]<=0&&ci[1]>=0?' and includes zero':''}; superiority is not established.`));
+    const shadow=evidence.shadow_summary;
+    if(shadow){
+      research.append(el('p',`Manual experimental capture: ${shadow.capture_status.status.replaceAll('_',' ')}; ${shadow.recorded_forecasts} real shadow records. Last checked ${new Date(shadow.capture_status.checked_at).toLocaleString()}. ${shadow.capture_status.reason}.`));
+      const archiveLink=el('a','Download experimental shadow archive (unpromoted)');archiveLink.href='/api/t1-forecasts.json';research.append(archiveLink);
+    }
+    const evaluation=evidence.prospective_evaluation;
+    if(evaluation){
+      research.append(el('p',`Prospective evaluation as of ${new Date(evaluation.evaluated_as_of).toLocaleString()}: ${evaluation.archive.expected_games} games on selected observed dates, ${evaluation.archive.resolved_game_outcomes} resolved outcomes. Full-season coverage is ${evaluation.full_season_coverage}; ${evaluation.status.replaceAll('_',' ')}. This is not an automatic daily service.`));
+      const evaluationLink=el('a','Download read-only prospective evaluation');evaluationLink.href='/api/prospective-evaluation.json';research.append(evaluationLink);
+    }
     const link=el('a','Download sanitized experimental research evidence');link.href='/api/reset-research.json';research.append(link);
   }
 }
@@ -158,7 +180,7 @@ function renderDiagnostics(root,preseason){
     root.append(el('p',`${days}-day blocks (${b.n_blocks} blocks): model-minus-home-baseline log-loss difference 95% interval ${decimal(ci.log_loss_difference_vs_baseline[0])} to ${decimal(ci.log_loss_difference_vs_baseline[1])}; Brier difference ${decimal(ci.brier_difference_vs_baseline[0])} to ${decimal(ci.brier_difference_vs_baseline[1])}. Negative differences favor the model; this is a descriptive sensitivity check.`, 'source'));
   }
 }
-async function loadEvidence(){try{evidence=validateEvidence(await get('/api/model'));renderEvidence();const prior=evidence.preseason_artifact;if(prior?.projection_status==='preseason_prior'&&prior.input_season===2026&&prior.target_season===2027){$('forecast-notice').querySelector('strong').textContent='2027 recorded preseason estimates';const recordedRows=evidence.forecast_archive?.forecasts??[],recordedDates=[...new Set(recordedRows.map(row=>row.official_date))].sort(),recordedGames=new Set(recordedRows.map(row=>row.game_id)).size;$('freshness').textContent=`Recorded coverage: ${recordedGames} games on ${recordedDates.join(', ')||'no captured dates'}. Other eligible future games show unrecorded model previews, excluded from prospective scoring. Manual selected-date capture; no automated daily forecasting service. Only records matching the current game, start time and model count as recorded forecasts. ${publicationReceipt()?`Public availability of this archive was verified ${new Date(publicationReceipt().verified_at).toLocaleString()}.`:'Public availability of these records has not yet been verified for this archive.'} Recording time is separate from public publication. Based on 2026 team totals. Not updated for roster changes, starting pitchers, lineups or 2027 game results. Source snapshot retrieved ${prior.source_fetched_at?new Date(prior.source_fetched_at).toLocaleString():'at an unavailable time'}.`;}else{$('freshness').textContent=`Daily model data ends ${evidence.artifact?.data_through_date??'at an unknown date'}. Current forecasts are unavailable. Pitchers and roster changes are excluded.`;}const teams=Object.keys(evidence.artifact?.team_state??names).sort((a,b)=>(names[a]??a).localeCompare(names[b]??b));$('team').replaceChildren(new Option('All teams','all'),...teams.map(id=>new Option(names[id]??id,id)));}catch(error){evidence=null;$('forecast-notice').querySelector('strong').textContent='Current forecasts unavailable';$('freshness').textContent='Model evidence could not be loaded. Refresh data to try again.';$('status').textContent=error.message;empty($('model-results'),'Model evidence unavailable',error.message);}}
+async function loadEvidence(){try{evidence=validateEvidence(await get('/api/model'));renderEvidence();const prior=evidence.preseason_artifact;if(prior?.projection_status==='preseason_prior'&&prior.input_season===2026&&prior.target_season===2027){$('forecast-notice').querySelector('strong').textContent='2027 recorded preseason estimates';const summary=evidence.archive_summary??{recorded_dates:[],recorded_games:0,published_forecast_records:0},recordedDates=summary.recorded_dates,recordedGames=summary.recorded_games;$('freshness').textContent=`Recorded coverage: ${recordedGames} games on ${recordedDates.join(', ')||'no captured dates'}. Other eligible future games show unrecorded model previews, excluded from prospective scoring. Manual selected-date capture; no automated daily forecasting service. Only records matching the current game, start time and model count as recorded forecasts. ${summary.published_forecast_records} recorded forecast revisions have verified public membership; other records remain pending. Recording time is separate from public publication. Based on 2026 team totals. Not updated for roster changes, starting pitchers, lineups or 2027 game results. Source snapshot retrieved ${prior.source_fetched_at?new Date(prior.source_fetched_at).toLocaleString():'at an unavailable time'}.`;}else{$('freshness').textContent=`Daily model data ends ${evidence.artifact?.data_through_date??'at an unknown date'}. Current forecasts are unavailable. Pitchers and roster changes are excluded.`;}const teams=Object.keys(evidence.artifact?.team_state??names).sort((a,b)=>(names[a]??a).localeCompare(names[b]??b));$('team').replaceChildren(new Option('All teams','all'),...teams.map(id=>new Option(names[id]??id,id)));}catch(error){evidence=null;$('forecast-notice').querySelector('strong').textContent='Current forecasts unavailable';$('freshness').textContent='Model evidence could not be loaded. Refresh data to try again.';$('status').textContent=error.message;empty($('model-results'),'Model evidence unavailable',error.message);}}
 function show(view){for(const id of ['schedule','replay','method']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-pressed',String(id===view));}if(view==='replay')loadReplay();else if(view==='schedule')$('status').textContent=$('games').getAttribute('aria-busy')==='true'?'Loading schedule…':scheduleSummary();else setStatus('method',`${$('evidence-track').selectedOptions[0].text} retrospective held-out results.`);}
 document.addEventListener('visibilitychange',activateSchedule);
 window.addEventListener('focus',activateSchedule);

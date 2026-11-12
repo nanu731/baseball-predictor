@@ -35,3 +35,15 @@ try{
  assert.throws(()=>assertSourceExport(actual,wrong),/does not reproduce/);
 }finally{fs.rmSync(folder,{recursive:true,force:true});}
 console.log('Publication verifier rejected wrong immutable source, active version, traffic allocation and weakened required headers.');
+
+(async()=>{
+ const {createHash}=require('node:crypto');
+ const {verifyPublicAssets}=require('./publication_verification.cjs');
+ const hash=createHash('sha256').update('fixture').digest('hex');
+ const expected={'/index.html':hash,'/api/model.json':hash};
+ const good=async url=>new Response('fixture',{headers:requiredHeaders(policy,url.pathname)});
+ await verifyPublicAssets('https://example.invalid',expected,policy,good);
+ await assert.rejects(verifyPublicAssets('https://example.invalid',expected,policy,async()=>new Response('unavailable',{status:503})),/Public asset unavailable/);
+ await assert.rejects(verifyPublicAssets('https://example.invalid',expected,policy,async url=>new Response('different',{headers:requiredHeaders(policy,url.pathname)})),/Public asset differs/);
+ console.log('Built-in HTTP verification fails visibly on unavailable or changed public assets.');
+})().catch(error=>{console.error(error);process.exitCode=1;});

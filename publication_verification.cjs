@@ -71,4 +71,14 @@ function forecastMembership(evidence,hashes){
  return result;
 }
 
-module.exports={fileHashes,rebuildExport,assertSourceExport,requiredHeaders,assertHeaders,deploymentIdentity,forecastMembership};
+async function verifyPublicAssets(url,hashes,headerText,fetcher=fetch){
+ for(const [name,expected] of [['/',hashes['/index.html']],...Object.entries(hashes)]){
+  const response=await fetcher(new URL(name,url),{cache:'no-store',signal:AbortSignal.timeout(20000)});
+  assert.equal(response.status,200,`Public asset unavailable: ${name}`);
+  assertHeaders(Object.fromEntries(response.headers),requiredHeaders(headerText,name));
+  const actual=createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex');
+  assert.equal(actual,expected,`Public asset differs: ${name}`);
+ }
+}
+
+module.exports={fileHashes,rebuildExport,assertSourceExport,requiredHeaders,assertHeaders,deploymentIdentity,forecastMembership,verifyPublicAssets};

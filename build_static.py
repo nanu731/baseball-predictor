@@ -107,16 +107,22 @@ def public_receipts():
         return []
     allowed_paths = {'/' + name for name in ('index.html', 'styles.css', '404.html', 'app.mjs',
                      'static_schedule.mjs', 'public_contract.mjs', 'api/model.json', 'api/forecasts.json',
-                     'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json', 'api/reset-research.json')}
+                     'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json', 'api/reset-research.json',
+                     'evidence_identity.mjs', 'api/t1-forecasts.json', 'api/publication-membership.json', 'api/prospective-evaluation.json')}
     result = []
     for line in path.read_text().splitlines():
         row = json.loads(line)
         if row.get('kind') != 'verified_publication' or row.get('public_url') != 'https://mlbpredictions.happybuddha1008.workers.dev':
             raise ValueError('Unexpected publication receipt')
         public = pick(row, ('schema_version', 'kind', 'public_url', 'source_commit', 'deployment_id', 'publisher',
-                           'publisher_version', 'verified_at', 'published_at', 'publication_time_basis', 'artifact_sha256'))
+                           'publisher_version', 'verified_at', 'published_at', 'publication_time_basis', 'artifact_sha256',
+                           'version_id', 'deployment_created_at', 'source_export_verified', 'deployment_metadata_verified',
+                           'required_headers_verified'))
         public['ledger_sha256'] = pick(row['ledger_sha256'], ('forecast_ledger.jsonl', 'game_observations.jsonl', 'outcome_ledger.jsonl'))
         public['public_assets_sha256'] = {key: value for key, value in row['public_assets_sha256'].items() if key in allowed_paths}
+        # Record-level membership is exported once, rather than repeated in every receipt.
+        if row.get('shadow_identity'):
+            public['shadow_identity'] = pick(row['shadow_identity'], ('artifact_sha256', 'ledger_sha256'))
         result.append(public)
     return result
 
@@ -142,6 +148,67 @@ def public_research():
         'source_sha256': {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
                           for name in ('reset_artifact.json', 'reset_exploratory_2025.json')},
     }
+
+
+def public_shadow():
+    from capture_shadow import validate_shadow_archive
+    from capture_forecasts import read_ledger
+    proof = validate_shadow_archive(ROOT)
+    rows = read_ledger(ROOT / 't1_forecast_ledger.jsonl', 'forecast')
+    status = json.loads((ROOT / 't1_capture_status.json').read_text())
+    if (proof['validated_forecasts'] != len(rows) or status['recorded_shadow_forecasts'] != len(rows)
+            or status['artifact_sha256'] != proof['artifact_sha256']):
+        raise ValueError('Shadow capture status does not match its validated archive')
+    common = ('schema_version', 'kind', 'event_id', 'recorded_at', 'game_id', 'season', 'official_date', 'scheduled_start',
+              'status', 'status_code', 'coded_game_state', 'abstract_game_state', 'state', 'home_team_id', 'away_team_id',
+              'start_time_tbd', 'schedule_sha256', 'source_url', 'issued_at', 'forecast_type', 'home_win_probability',
+              'artifact_sha256', 'artifact_git_commit', 'artifact_git_path', 'model_version', 'input_season', 'target_season',
+              'input_cutoff_at', 'source_fetched_at')
+    extra = ('intended_cutoff_at', 'early_lead_minutes', 'processed_through_date', 'state_sha256',
+             'witness_ledger_sha256', 'publication_verified')
+    public = []
+    for row in rows:
+        record = pick(row, common + extra)
+        record['witness_count'] = len(row['witness_ids'])
+        record['paired_p0'] = pick(row['paired_p0'], common + ('input_snapshot_sha256',))
+        public.append(record)
+    return {'schema_version': 1, 'forecast_type': 'experimental_shadow_t1', 'promotion': 'none',
+            'artifact_sha256': proof['artifact_sha256'],
+            'ledger_sha256': hashlib.sha256((ROOT / 't1_forecast_ledger.jsonl').read_bytes()).hexdigest(),
+            'capture_status': pick(status, ('schema_version', 'status', 'reason', 'checked_at', 'attempted_date',
+                                           'capture_mode', 'model_version', 'artifact_sha256', 'processed_through_date',
+                                           'recorded_shadow_forecasts', 'publication_verified')),
+            'forecasts': public}
+
+
+def public_evaluation():
+    report = json.loads((ROOT / 'prospective_evaluation.json').read_text())
+    for name in ('forecast_ledger.jsonl', 't1_forecast_ledger.jsonl', 'game_observations.jsonl', 'outcome_ledger.jsonl',
+                 'publication_receipts.jsonl', 'preseason_artifact.json', 'reset_artifact.json'):
+        if report['input_sha256'][name] != hashlib.sha256((ROOT / name).read_bytes()).hexdigest():
+            raise ValueError('Prospective evaluation is stale; rerun read-only evaluation before export')
+    return pick(report, ('schema_version', 'evaluated_as_of', 'status', 'coverage_scope', 'covered_dates',
+                         'complete_result_dates', 'full_season_coverage', 'unobserved_dates', 'primary_endpoint',
+                         'archive', 'unknown_eligibility_game_ids', 'observed_cohort', 'known_eligible_cohort',
+                         'cutoff_passed_coverage', 'completed_eligible_coverage', 'coverage_by', 'excluded_games',
+                         'p0_available_completed_scores', 'matched_game_ids', 'paired_scores', 'rejected_forecasts',
+                         'games', 'input_sha256', 'model_identities'))
+
+
+def forecast_days(archive, memberships, receipts):
+    rows = archive['forecasts'] + archive['observations'] + archive['outcomes']
+    result = {}
+    for day in sorted({row['official_date'] for row in rows}):
+        games = {row['game_id'] for row in rows if row['official_date'] == day}
+        subset = {key: [row for row in archive[key] if row['game_id'] in games]
+                  for key in ('forecasts', 'observations', 'outcomes')}
+        subset.update(pick(archive, ('schema_version', 'capture_mode', 'ledger_sha256')))
+        ids = {row['event_id'] for row in subset['forecasts']}
+        members = [row for row in memberships if row['forecast_event_id'] in ids]
+        versions = {(row['source_commit'], row['deployment_id']) for row in members}
+        result[day] = {'forecast_archive': subset, 'publication_membership': members,
+                       'publication_receipts': [row for row in receipts if (row['source_commit'], row['deployment_id']) in versions]}
+    return result
 
 
 def build(output):
@@ -185,18 +252,50 @@ def build(output):
         'forecast_archive': public_forecasts(),
         'publication_receipts': public_receipts(),
         'experimental_research': public_research(),
+        't1_forecast_archive': public_shadow(),
+        'prospective_evaluation': public_evaluation(),
     }
+    from publication_membership import verified_membership
+    evidence['publication_membership'] = verified_membership(ROOT)
     assert evidence['preseason_artifact']['input_season'] == 2026
     assert evidence['preseason_artifact']['target_season'] == 2027
     assert evidence['preseason_artifact']['projection_status'] == 'preseason_prior'
     def write(name, data):
         (api / name).write_text(json.dumps(data, separators=(',', ':'), allow_nan=False))
-    write('model.json', evidence)
-    evidence_hash = hashlib.sha256((api / 'model.json').read_bytes()).hexdigest()
-    (output / 'evidence_identity.mjs').write_text(f"export const evidenceSha256='{evidence_hash}';\n")
     write('forecasts.json', evidence['forecast_archive'])
     write('publications.json', evidence['publication_receipts'])
     write('reset-research.json', evidence['experimental_research'])
+    write('t1-forecasts.json', evidence['t1_forecast_archive'])
+    write('prospective-evaluation.json', evidence['prospective_evaluation'])
+    write('publication-membership.json', evidence['publication_membership'])
+    days = forecast_days(evidence['forecast_archive'], evidence['publication_membership'], evidence['publication_receipts'])
+    if days:
+        (api / 'forecast-days').mkdir()
+    evidence['archive_files'] = {}
+    for day, data in days.items():
+        write(f'forecast-days/{day}.json', data)
+        evidence['archive_files'][day] = hashlib.sha256((api / f'forecast-days/{day}.json').read_bytes()).hexdigest()
+    archive = evidence.pop('forecast_archive')
+    published = {row['forecast_event_id'] for row in evidence.pop('publication_membership')}
+    evidence['archive_summary'] = {'schema_version': 1, 'capture_mode': archive['capture_mode'], 'ledger_sha256': archive['ledger_sha256'],
+        'forecast_records': len(archive['forecasts']), 'recorded_games': len({row['game_id'] for row in archive['forecasts']}),
+        'recorded_dates': sorted({row['official_date'] for row in archive['forecasts']}),
+        'published_forecast_records': sum(row['event_id'] in published for row in archive['forecasts'])}
+    shadow = evidence.pop('t1_forecast_archive')
+    evidence['shadow_summary'] = {**pick(shadow, ('schema_version', 'forecast_type', 'promotion', 'artifact_sha256', 'ledger_sha256', 'capture_status')),
+                                   'recorded_forecasts': len(shadow['forecasts'])}
+    evidence.pop('publication_receipts')
+    evidence['prospective_evaluation'] = pick(evidence['prospective_evaluation'],
+        ('schema_version', 'evaluated_as_of', 'status', 'coverage_scope', 'covered_dates', 'full_season_coverage',
+         'primary_endpoint', 'archive', 'unknown_eligibility_game_ids', 'completed_eligible_coverage', 'paired_scores'))
+    write('model.json', evidence)
+    if (api / 'model.json').stat().st_size > 512_000:
+        raise ValueError('Homepage evidence exceeded its bounded loading budget')
+    for file in api.rglob('*.json'):
+        if file.stat().st_size > 20_000_000:
+            raise ValueError('Static JSON exceeds the safe asset-size budget; preserve history and partition the archive')
+    evidence_hash = hashlib.sha256((api / 'model.json').read_bytes()).hexdigest()
+    (output / 'evidence_identity.mjs').write_text(f"export const evidenceSha256='{evidence_hash}';\n")
     replay_keys = ('game_id', 'season', 'official_date', 'home_team_id', 'away_team_id', 'home_score',
                    'away_score', 'home_win', 'home_win_probability', 'baseline_home_probability',
                    'elo_difference', 'season_win_pct_difference', 'season_run_diff_difference',

@@ -41,6 +41,7 @@ def legacy_archive(root, source_commit):
 
 def verified_membership(root=ROOT, receipts=None, as_of=None):
     root = Path(root)
+    history = os.environ.get('MLB_HISTORY_REPOSITORY', str(root))
     if receipts is None:
         path = root / 'publication_receipts.jsonl'
         receipts = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
@@ -60,7 +61,7 @@ def verified_membership(root=ROOT, receipts=None, as_of=None):
             expected = receipt.get('public_assets_sha256', {}).get('/api/forecasts.json')
             if not expected:
                 continue
-            content = legacy_archive(str(root), source)
+            content = legacy_archive(history, source)
             if content is None or hashlib.sha256(content).hexdigest() != expected:
                 raise ValueError('Historical public archive does not match its receipt')
             archive = json.loads(content)

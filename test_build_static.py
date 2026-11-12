@@ -16,13 +16,25 @@ class StaticExportTest(unittest.TestCase):
             output = build_static.build(folder)
             names = {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()}
             self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs',
-                                    'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/replay-daily.json', 'api/replay-preseason.json',
-                                    '_headers', '404.html'})
+                                    'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/t1-forecasts.json', 'api/prospective-evaluation.json', 'api/publication-membership.json', 'api/replay-daily.json', 'api/replay-preseason.json',
+                                    '_headers', '404.html', 'api/forecast-days/2027-04-01.json'})
             data = json.loads((output / 'api/model.json').read_text())
             self.assertNotIn('/Users/', json.dumps(data))
-            self.assertEqual(len(data['forecast_archive']['forecasts']), 5)
-            self.assertEqual(len(data['forecast_archive']['observations']), 8)
-            self.assertEqual(data['forecast_archive']['capture_mode'], 'manual_selected_date')
+            archive=json.loads((output / 'api/forecasts.json').read_text())
+            shadow=json.loads((output / 'api/t1-forecasts.json').read_text())
+            members=json.loads((output / 'api/publication-membership.json').read_text())
+            self.assertLess((output / 'api/model.json').stat().st_size, 512_000)
+            self.assertNotIn('forecast_archive', data)
+            self.assertNotIn('publication_receipts', data)
+            self.assertEqual(len(archive['forecasts']), 5)
+            self.assertEqual(len(archive['observations']), 8)
+            self.assertEqual(archive['capture_mode'], 'manual_selected_date')
+            self.assertEqual(shadow['forecasts'], [])
+            self.assertEqual(shadow['capture_status']['status'], 'not_ready')
+            self.assertEqual(len(members), 5)
+            self.assertTrue(all(row['verified_at']=='2026-11-12T18:54:53.229Z' for row in members))
+            self.assertEqual(data['prospective_evaluation']['archive']['resolved_game_outcomes'], 0)
+            self.assertIsNone(data['prospective_evaluation']['paired_scores']['preseason_prior'])
             self.assertNotIn('team_state', data['artifact'])
             research=data['experimental_research']
             self.assertEqual(research['promotion'], 'none')
@@ -61,7 +73,7 @@ class StaticExportTest(unittest.TestCase):
     def test_publisher_has_no_server_entry_or_bindings(self):
         run_command = deploy_static.subprocess.run
         def check(command, **options):
-            if command[0] == 'node':
+            if '--config' not in command:
                 return run_command(command, **options)
             config = json.loads(Path(command[command.index('--config') + 1]).read_text())
             self.assertEqual(set(config), {'name', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets'})
@@ -69,6 +81,7 @@ class StaticExportTest(unittest.TestCase):
             self.assertNotIn('run_worker_first', config['assets'])
             self.assertTrue((Path(config['assets']['directory']) / 'index.html').is_file())
             self.assertTrue(options['check'])
+            return deploy_static.subprocess.CompletedProcess(command, 0, stdout='synthetic dry-run output\n', stderr='')
         with patch('sys.argv', ['deploy_static.py', '--wrangler', '/tmp/existing-wrangler']), patch.object(deploy_static.subprocess, 'run', side_effect=check) as run:
             deploy_static.main()
             self.assertEqual(sum('--config' in call.args[0] for call in run.call_args_list), 1)
@@ -78,6 +91,19 @@ class StaticExportTest(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'inactive'):
                 deploy_app.main()
             request.assert_not_called()
+
+    def test_publish_supplied_assets_does_not_rebuild_or_accept_server_entry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            assets=Path(folder);(assets/'index.html').write_text('synthetic local fixture')
+            def publish(command, **options):
+                config=json.loads(Path(command[command.index('--config')+1]).read_text())
+                self.assertEqual(config['assets']['directory'],str(assets.resolve()))
+                return deploy_static.subprocess.CompletedProcess(command,0,stdout='synthetic version output',stderr='')
+            with patch.object(deploy_static,'build',side_effect=AssertionError('Must not rebuild')), patch.object(deploy_static.subprocess,'run',side_effect=publish):
+                self.assertEqual(deploy_static.publish_assets(assets,'/tmp/existing-wrangler'),'synthetic version output')
+                (assets/'_worker.js').write_text('synthetic forbidden fixture')
+                with self.assertRaisesRegex(ValueError,'no server entry'):
+                    deploy_static.publish_assets(assets,'/tmp/existing-wrangler')
 
 
 if __name__ == '__main__':
