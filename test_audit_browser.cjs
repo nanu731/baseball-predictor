@@ -10,7 +10,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   const context=await browser.newContext();
   const page=await context.newPage();
   let games=[fixtureGame(1)];
-  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:{dates:[{date:'2027-04-01',games}]}}));
+  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:{totalGames:new Set(games.map(game=>game.gamePk)).size,dates:[{date:'2027-04-01',games}]}}));
   await page.goto(base);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   await page.locator('#tab-replay').click();

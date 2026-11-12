@@ -17,10 +17,11 @@ function gameState(status) {
 }
 
 export function normalizeSchedule(data,date) {
-  if(!validDate(date)||!date.startsWith('2027-')||!data||!Array.isArray(data.dates))throw new Error('Invalid schedule response');
+  if(!validDate(date)||!date.startsWith('2027-')||!data||!Array.isArray(data.dates)||!Number.isSafeInteger(data.totalGames)||data.totalGames<0)throw new Error('Invalid schedule response');
   const games=new Map();
   for(const day of data.dates){
     if(!day||day.date!==date||!Array.isArray(day.games))throw new Error('Invalid schedule day');
+    if(day.totalGames!==undefined&&(!Number.isSafeInteger(day.totalGames)||day.totalGames<0||day.totalGames!==new Set(day.games.map(game=>game.gamePk)).size))throw new Error('Incomplete schedule day');
     for(const g of day.games){
       if(!g||!Number.isSafeInteger(g.gamePk)||g.gamePk<=0||g.officialDate!==date||String(g.season)!=='2027'||g.gameType!=='R')throw new Error('Invalid game identity');
       const team=side=>{
@@ -40,6 +41,7 @@ export function normalizeSchedule(data,date) {
       games.set(game.id,game);
     }
   }
+  if(data.totalGames!==games.size)throw new Error('Incomplete schedule response');
   return {date,games:[...games.values()],retrieved_at:new Date().toISOString(),source:'MLB Stats API (direct browser request)'};
 }
 

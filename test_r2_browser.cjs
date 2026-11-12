@@ -1,0 +1,47 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
+const base=process.argv[2]??'http://127.0.0.1:8910';
+const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check();return;}catch(e){error=e;}await new Promise(resolve=>setTimeout(resolve,50));}throw error;};
+
+(async()=>{
+ const browser=await chromium.launch({headless:true,...(process.env.MLB_BROWSER_EXECUTABLE?{executablePath:process.env.MLB_BROWSER_EXECUTABLE}:{})});
+ try{
+  const context=await browser.newContext();
+  const evidence=await (await context.request.get(base+'/api/model.json')).json();
+  const row=evidence.forecast_archive.forecasts[0];
+  const {TEAM_IDS}=await import('./static_schedule.mjs');
+  const numeric=code=>Number(Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code));
+  let payload={totalGames:1,dates:[{date:row.official_date,totalGames:1,games:[{gamePk:row.game_id,officialDate:row.official_date,season:'2027',gameType:'R',gameDate:row.scheduled_start,status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:numeric(row.home_team_id),name:'Designated home'}},away:{team:{id:numeric(row.away_team_id),name:'Away'}}}}]}]};
+  const page=await context.newPage();
+  await page.clock.install({time:new Date(Date.parse(row.scheduled_start)-60000)});
+  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:payload}));
+  await page.goto(base);
+  await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/));
+  await page.locator('#tab-method').click();
+  for(const track of ['daily','preseason']){
+   await page.locator('#evidence-track').selectOption(track);
+   const groups=await page.locator('#model-results .evidence > div').allInnerTexts();
+   assert.ok(groups.some(text=>text.includes('Evaluation fit through')&&text.includes('2024')));
+   assert.ok(groups.some(text=>text.includes('Deployment refit through')&&text.includes('2025')));
+  }
+  await page.locator('#tab-schedule').click();
+  assert.match(await page.locator('#games').innerText(),/Neutral-site and venue-specific advantages are not adjusted/);
+  await page.clock.pauseAt(new Date(Date.parse(row.scheduled_start)-30000));
+  await page.clock.fastForward(31000);
+  await eventually(async()=>assert.match(await page.locator('#status').innerText(),/0 upcoming; 0 recorded/));
+  assert.match(await page.locator('#games').innerText(),/Archived recorded pregame estimate/);
+  assert.match(await page.locator('#games').innerText(),/status unverified/);
+  await page.unroute('https://statsapi.mlb.com/**');
+  await page.route('https://statsapi.mlb.com/**',route=>route.abort());
+  await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
+  await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Schedule unavailable/));
+  assert.equal(await page.locator('#games .probability').count(),0);
+  await page.unroute('https://statsapi.mlb.com/**');
+  payload={totalGames:8,dates:[]};
+  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:payload}));
+  await page.locator('#refresh').click();
+  await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Schedule unavailable/));
+  assert.doesNotMatch(await page.locator('#games').innerText(),/No games on this date/);
+  console.log('R2 browser checks passed: evaluation/refit labels, neutral limitation, timer expiry, activation failure and incomplete-schedule rejection.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

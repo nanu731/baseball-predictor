@@ -74,7 +74,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.waitForFunction(()=>document.querySelector('#games').innerText.includes('Schedule unavailable'));
   assert.match(await page.locator('#status').innerText(),/could not be loaded/);
   await page.unroute('https://statsapi.mlb.com/**');
-  const fixture={dates:[{date:'2027-04-01',games:[{gamePk:1,season:'2027',officialDate:'2027-04-01',gameType:'R',gameDate:'2027-04-01T17:00:00Z',status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:119,name:'Los Angeles Dodgers'}},away:{team:{id:112,name:'Chicago Cubs'}}}}]}]};
+  const fixture={totalGames:1,dates:[{date:'2027-04-01',games:[{gamePk:1,season:'2027',officialDate:'2027-04-01',gameType:'R',gameDate:'2027-04-01T17:00:00Z',status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:119,name:'Los Angeles Dodgers'}},away:{team:{id:112,name:'Chicago Cubs'}}}}]}]};
   await page.route('https://statsapi.mlb.com/**',r=>r.fulfill({json:fixture}));
   await page.locator('#schedule-date').fill('2027-04-01');
   await page.locator('#schedule-date').dispatchEvent('change');
