@@ -4,6 +4,10 @@ An experimental MLB win-probability project targeting the 2027 season. Local
 Python training produces portable model artifacts for a dependency-free website.
 External spending budget: $0.
 
+Live site: [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.dev/).
+Hosted as static assets only; model/technical and final UX review gates are
+tracked separately and publication alone does not mean those gates have passed.
+
 ## What the models do
 
 - **Daily historical model:** five lagged team-strength, run-differential, form
