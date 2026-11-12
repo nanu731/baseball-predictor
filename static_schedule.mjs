@@ -30,7 +30,10 @@ export function normalizeSchedule(data,date) {
       };
       const home=team(g.teams?.home),away=team(g.teams?.away);
       if(home.id===away.id)throw new Error('Teams must differ');
-      const state=gameState(g.status);
+      let state=gameState(g.status);
+      if(['resumeDate','resumedFrom','resumedFromDate'].some(key=>g[key]))state='suspended';
+      if(g.status.startTimeTBD!==undefined&&typeof g.status.startTimeTBD!=='boolean')throw new Error('Invalid start-time indicator');
+      if(g.venue?.name!==undefined&&typeof g.venue.name!=='string')throw new Error('Invalid venue');
       if(typeof g.gameDate!=='string'||!/[T].*(?:Z|[+-]\d{2}:\d{2})$/.test(g.gameDate)||!Number.isFinite(Date.parse(g.gameDate))||Math.abs(Date.parse(g.gameDate)-Date.parse(date+'T12:00:00Z'))>36*60*60*1000)throw new Error('Invalid scheduled start');
       const game={id:g.gamePk,date,time:g.status.startTimeTBD?null:g.gameDate,status:g.status.detailedState,state,venue:g.venue?.name??null,home,away};
       if(games.has(game.id)&&JSON.stringify(games.get(game.id))!==JSON.stringify(game))throw new Error('Conflicting duplicate game');

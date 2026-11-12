@@ -1,0 +1,31 @@
+# Round-one implementation remediation
+
+The original five reviews and their 82.6/100 mean remain unchanged. These fixes do not change model coefficients, selections, frozen plans or the historical prediction/result files. They do not establish future predictive performance or satisfy a review gate by themselves.
+
+## Reproduced failures
+
+Before editing, `test_audit_schedule.mjs` failed on wrong dates, missing IDs, wrong game type, malformed days, unknown/same teams, conflicting duplicates and identical-duplicate handling. `test_audit_browser.cjs` reproduced old preseason cards under a delayed daily selection, date interaction replacing the loading message, no announced replay failure, incorrect selected-model methodology/download, and probabilities/counts for cancelled, postponed, started and final games. The earlier QA checked final request ordering but missed the intermediate stale display.
+
+## Completed changes
+
+- Clear replay cards immediately when switching or refreshing, mark the replay busy, disable its date input, and announce loading, success and failure. Request identity still prevents late responses replacing the selected track. Changing views reports the relevant section's status.
+- Validate upstream source day, official date, season, regular-season type, positive game ID, distinct recognized teams, scheduled timestamp and status before attaching any model value. Identical normalized duplicates collapse once; conflicting duplicates fail; distinct doubleheader IDs remain separate. Both the static browser adapter and local research server use the same normalization.
+- Use MLB's [first-party status metadata](https://statsapi.mlb.com/api/v1/gameStatus). Cancelled, postponed and suspended games receive no current probability or preview. Started/final games can display only an earlier recorded estimate, labeled archived. Resume markers also suppress new pregame estimates. Only future pregame events can receive a new-looking estimate.
+- Make methodology, replay explanations and downloads follow the selected track. The preseason view describes its three logistic regularization settings and previous-full-season inputs; the separate daily experiment retains its broader comparison.
+- Validate both model dimensions and complete matchup tables. The same public contract runs during export and in the browser; replay rows must match the selected evaluated coefficients, feature vector, unique identity, 2025 date, score and label. Invalid data becomes unavailable rather than convincing output.
+- Export Model Lab's actual post-evaluation diagnostics with replay-hash checks. Both tracks expose calibration counts, sparse bins, Wilson observed-rate intervals, 14-day calibration-gap intervals/valid-draw fractions, original proper-score intervals, 7/14-day paired sensitivity intervals and months where the baseline performed better. This is descriptive uncertainty, not recalibration or model selection.
+
+## Recorded forecasts versus previews
+
+Data's manual capture at **2026-11-12T18:42:58.921836+00:00** retained eight April 1, 2027 game observations and five known-start forecasts; three TBD starts generated no issued record. A later real refresh added no duplicate record. Source responses stay private; public exports use an allowlist. Status observations, forecasts and outcomes remain separate append-only ledgers. Data's simulated lifecycle checks cover reschedules, date changes, model changes, cancellations, settlement/corrections and preserving the original record.
+
+The UI joins a recorded estimate only when game identity, teams, current scheduled start/date and artifact agree. A changed start/model loses recorded status until recaptured. Other eligible future games retain **Unrecorded model preview — excluded from prospective scoring**. Those previews never create ledger entries or count as issued forecasts. The page explicitly states the five-game/one-date recorded coverage and that capture is manual, with no automated daily forecasting service.
+
+Recording time is not public publication time. `verify_publication.cjs` compares every publicly served static asset with the expected export and checks deployed security headers before appending `publication_receipts.jsonl`. A receipt records the real verification time, source commit, actual deployment ID, publisher version, model/ledger hashes and public asset hashes. Exact provider publication time remains null; verification is an upper bound on observed public availability. The UI distinguishes a matching verified receipt from pending public verification. Receipts are included on the next static publication; the matching unchanged archive remains attributable to its earlier verified publication.
+
+## Checks performed before redeployment
+
+- The new adversarial schedule and browser suites pass on the final candidate, including the original delayed/failed replay trigger, date interaction, model-specific download, actual recorded estimate, reschedule/model mismatch, status suppression, archived final estimate and malformed schedule.
+- Real MLB CORS, both historical tracks, team filters, mobile width, time zones/TBD, empty/error states and failed evidence clearing pass in the full isolated browser suite, with no uncaught page errors.
+- Existing app/schedule checks, public-contract mutation checks and 15 export/ledger Python checks pass. The ten original plan/selection/model/metrics/replay files match artifact commit `76963ace805921c2b7c4064237fde165ac5a0489` exactly.
+- Production deployment, receipt verification and restoration evidence will be appended after execution. No claim of a higher independent review score is made here.

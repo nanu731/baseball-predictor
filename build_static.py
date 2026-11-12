@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import hashlib
 
 ROOT = Path(__file__).resolve().parent
 ATTRIBUTION = ('The information used here was obtained free of charge from and is copyrighted by Retrosheet. '
@@ -51,6 +52,74 @@ def public_metrics(data):
     }
 
 
+def public_diagnostics(data):
+    if data['analysis_type'] != 'post_evaluation_descriptive' or data['evaluated_season'] != 2025:
+        raise ValueError('Expected descriptive 2025 diagnostics, not a revised model')
+    for name in ('holdout_predictions.json', 'preseason_holdout_predictions.json'):
+        if data['source_hashes'][name] != hashlib.sha256((ROOT / name).read_bytes()).hexdigest():
+            raise ValueError('Diagnostics do not match the preserved replay')
+    result = pick(data, ('analysis_type', 'evaluated_season'))
+    result['settings'] = pick(data['settings'], ('draws', 'seed', 'calendar_block_days', 'anchoring', 'interval',
+                                                'wilson_assumption', 'calibration_gap', 'sparse_bin_threshold'))
+    result['tracks'] = {}
+    for track in ('daily', 'preseason'):
+        source = data['tracks'][track]
+        result['tracks'][track] = {
+            'n': source['n'],
+            'blocks': {days: {'n_blocks': source['blocks'][days]['n_blocks'],
+                             'intervals_95': pick(source['blocks'][days]['intervals_95'],
+                                                  ('log_loss_difference_vs_baseline', 'brier_difference_vs_baseline'))}
+                       for days in ('7', '14')},
+            'calibration': [pick(row, ('lower', 'upper', 'n', 'mean_probability', 'observed_home_win_rate',
+                                      'wilson_95', 'block_gap_95', 'valid_bootstrap_fraction', 'sparse'))
+                            for row in source['calibration']],
+            'monthly': [pick(row, ('month', 'n', 'log_loss_difference_vs_baseline', 'brier_difference_vs_baseline'))
+                        for row in source['monthly']],
+        }
+    return result
+
+
+def public_forecasts():
+    from capture_forecasts import read_ledger
+    common = ('schema_version', 'kind', 'event_id', 'recorded_at', 'game_id', 'season', 'official_date',
+              'scheduled_start', 'status', 'status_code', 'coded_game_state', 'abstract_game_state',
+              'state', 'home_team_id', 'away_team_id', 'start_time_tbd', 'schedule_sha256', 'source_url')
+    result = {'schema_version': 1, 'capture_mode': 'manual_selected_date', 'ledger_sha256': {}}
+    for key, name, kind, extra in [
+        ('forecasts', 'forecast_ledger.jsonl', 'forecast', ('observation_id', 'issued_at', 'home_win_probability',
+          'forecast_type', 'artifact_sha256', 'artifact_git_commit', 'artifact_git_path', 'model_version',
+          'input_season', 'target_season', 'input_cutoff_at', 'source_fetched_at', 'input_snapshot_sha256')),
+        ('observations', 'game_observations.jsonl', 'schedule_observation', ()),
+        ('outcomes', 'outcome_ledger.jsonl', 'outcome', ('observation_id', 'observed_at', 'home_score', 'away_score', 'home_win')),
+    ]:
+        path = ROOT / name
+        if not path.is_file():
+            raise ValueError(f'Missing forecast archive: {name}')
+        result[key] = [pick(row, common + extra) for row in read_ledger(path, kind)]
+        result['ledger_sha256'][name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
+
+
+def public_receipts():
+    path = ROOT / 'publication_receipts.jsonl'
+    if not path.exists():
+        return []
+    allowed_paths = {'/' + name for name in ('index.html', 'styles.css', '404.html', 'app.mjs',
+                     'static_schedule.mjs', 'public_contract.mjs', 'api/model.json', 'api/forecasts.json',
+                     'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json')}
+    result = []
+    for line in path.read_text().splitlines():
+        row = json.loads(line)
+        if row.get('kind') != 'verified_publication' or row.get('public_url') != 'https://mlbpredictions.happybuddha1008.workers.dev':
+            raise ValueError('Unexpected publication receipt')
+        public = pick(row, ('schema_version', 'kind', 'public_url', 'source_commit', 'deployment_id', 'publisher',
+                           'publisher_version', 'verified_at', 'published_at', 'publication_time_basis', 'artifact_sha256'))
+        public['ledger_sha256'] = pick(row['ledger_sha256'], ('forecast_ledger.jsonl', 'game_observations.jsonl', 'outcome_ledger.jsonl'))
+        public['public_assets_sha256'] = {key: value for key, value in row['public_assets_sha256'].items() if key in allowed_paths}
+        result.append(public)
+    return result
+
+
 def build(output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -75,6 +144,7 @@ def build(output):
         app = app.replace(old, new)
     (output / 'app.mjs').write_text("import {fetchSchedule} from './static_schedule.mjs';\n" + app)
     html = (output / 'index.html').read_text().replace('href="/api/model"', 'href="/api/model.json"')
+    html = html.replace('href="/api/forecasts"', 'href="/api/forecasts.json"')
     html = html.replace('href="/api/replay?model=daily"', 'href="/api/replay-daily.json"')
     (output / 'index.html').write_text(html)
     api = output / 'api'
@@ -85,6 +155,10 @@ def build(output):
         'metrics': public_metrics(read('model_metrics.json')),
         'preseason_artifact': public_artifact(read('preseason_artifact.json')),
         'preseason_metrics': public_metrics(read('preseason_metrics.json')),
+        'diagnostics': public_diagnostics(read('robustness_metrics.json')),
+        'preseason_artifact_sha256': hashlib.sha256((ROOT / 'preseason_artifact.json').read_bytes()).hexdigest(),
+        'forecast_archive': public_forecasts(),
+        'publication_receipts': public_receipts(),
     }
     assert evidence['preseason_artifact']['input_season'] == 2026
     assert evidence['preseason_artifact']['target_season'] == 2027
@@ -92,6 +166,8 @@ def build(output):
     def write(name, data):
         (api / name).write_text(json.dumps(data, separators=(',', ':'), allow_nan=False))
     write('model.json', evidence)
+    write('forecasts.json', evidence['forecast_archive'])
+    write('publications.json', evidence['publication_receipts'])
     replay_keys = ('game_id', 'season', 'official_date', 'home_team_id', 'away_team_id', 'home_score',
                    'away_score', 'home_win', 'home_win_probability', 'baseline_home_probability',
                    'elo_difference', 'season_win_pct_difference', 'season_run_diff_difference',

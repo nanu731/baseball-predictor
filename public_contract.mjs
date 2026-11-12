@@ -29,7 +29,71 @@ export function validateEvidence(data){
     requireValue(Number.isSafeInteger(m?.holdout?.n)&&m.holdout.n>0&&probability(m.holdout.accuracy)&&probability(m.holdout.brier)&&finite(m.holdout.log_loss)&&m.holdout.log_loss>=0,'held-out scores');
     requireValue(JSON.stringify(m.evaluated_model.feature_names)===JSON.stringify(a.model.feature_names),'track feature agreement');
   }
+  if(data.diagnostics){
+    const d=data.diagnostics;
+    requireValue(d.analysis_type==='post_evaluation_descriptive'&&d.evaluated_season===2025,'diagnostic scope');
+    for(const [track,key] of [['daily','metrics'],['preseason','preseason_metrics']]){
+      const t=d.tracks?.[track],m=data[key];
+      requireValue(t?.n===m.holdout.n&&Array.isArray(t.calibration)&&t.calibration.reduce((n,row)=>n+row.n,0)===m.holdout.n,'calibration sample size');
+      requireValue(t.calibration.length===m.holdout.calibration_bins.length,'calibration bands');
+      for(const [index,row] of t.calibration.entries()){
+        const original=m.holdout.calibration_bins[index];
+        requireValue(Number.isSafeInteger(row.n)&&row.n>0&&probability(row.mean_probability)&&probability(row.observed_home_win_rate)&&row.n===original.n&&Math.abs(row.mean_probability-original.mean_probability)<1e-10&&Math.abs(row.observed_home_win_rate-original.observed_home_win_rate)<1e-10,'calibration agreement');
+        requireValue(Array.isArray(row.wilson_95)&&row.wilson_95.length===2&&row.wilson_95.every(probability)&&row.wilson_95[0]<=row.wilson_95[1],'calibration interval');
+        requireValue(row.block_gap_95===null||(Array.isArray(row.block_gap_95)&&row.block_gap_95.length===2&&row.block_gap_95.every(x=>finite(x)&&x>=-1&&x<=1)&&row.block_gap_95[0]<=row.block_gap_95[1]),'calibration block gap');
+        requireValue(probability(row.valid_bootstrap_fraction)&&row.sparse===(row.n<d.settings.sparse_bin_threshold),'calibration denominator');
+      }
+      for(const days of ['7','14']){
+        const b=t.blocks?.[days];requireValue(Number.isSafeInteger(b?.n_blocks)&&b.n_blocks>1,'calendar blocks');
+        for(const name of ['log_loss_difference_vs_baseline','brier_difference_vs_baseline']){
+          const ci=b.intervals_95?.[name];requireValue(Array.isArray(ci)&&ci.length===2&&ci.every(finite)&&ci[0]<=ci[1],'block score interval');
+        }
+      }
+    }
+  }
+  if(data.forecast_archive)validateForecastArchive(data.forecast_archive,data);
+  if(data.publication_receipts){
+    requireValue(Array.isArray(data.publication_receipts),'publication receipts');
+    for(const row of data.publication_receipts){
+      requireValue(row.kind==='verified_publication'&&row.public_url==='https://mlbpredictions.happybuddha1008.workers.dev'&&row.publication_time_basis==='verified_public_availability_upper_bound'&&row.published_at===null,'publication scope');
+      requireValue(finite(Date.parse(row.verified_at))&&Date.parse(row.verified_at)<=Date.now()+60000&&/^[a-f0-9-]{36}$/.test(row.deployment_id)&&/^[a-f0-9]{40,64}$/.test(row.source_commit),'publication identity/time');
+      requireValue(/^[a-f0-9]{64}$/.test(row.artifact_sha256)&&['forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl'].every(name=>/^[a-f0-9]{64}$/.test(row.ledger_sha256?.[name])),'published archive identity');
+    }
+  }
   return data;
+}
+
+export function validateForecastArchive(archive,evidence){
+  requireValue(archive?.schema_version===1&&archive.capture_mode==='manual_selected_date','forecast archive scope');
+  const hash=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+  const timestamp=value=>typeof value==='string'&&/[T].*(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&finite(Date.parse(value));
+  requireValue(hash(evidence.preseason_artifact_sha256)&&['forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl'].every(name=>hash(archive.ledger_sha256?.[name])),'archive file identity');
+  const observations=new Map();
+  for(const [key,kind] of [['observations','schedule_observation'],['forecasts','forecast'],['outcomes','outcome']]){
+    requireValue(Array.isArray(archive[key]),'archive rows');
+    const seen=new Set();
+    for(const row of archive[key]){
+      requireValue(row.schema_version===1&&row.kind===kind&&hash(row.event_id)&&!seen.has(row.event_id),'archive event identity');seen.add(row.event_id);
+      requireValue(Number.isSafeInteger(row.game_id)&&row.game_id>0&&row.season===2027&&validDate(row.official_date)&&row.official_date.startsWith('2027-'),'archive game identity');
+      requireValue(teams.has(row.home_team_id)&&teams.has(row.away_team_id)&&row.home_team_id!==row.away_team_id,'archive teams');
+      requireValue(timestamp(row.recorded_at)&&Date.parse(row.recorded_at)<=Date.now()+60000&&hash(row.schedule_sha256)&&['upcoming','cancelled','postponed','suspended','started','completed','unknown'].includes(row.state),'archive observation');
+      if(key==='observations'){observations.set(row.event_id,row);continue;}
+      const observation=observations.get(row.observation_id);
+      requireValue(observation&&['game_id','official_date','scheduled_start','home_team_id','away_team_id','state'].every(name=>observation[name]===row[name]),'archive observation link');
+      if(key==='forecasts'){
+        requireValue(row.forecast_type==='preseason_prior'&&row.input_season===2026&&row.target_season===2027&&row.state==='upcoming'&&!row.start_time_tbd&&timestamp(row.scheduled_start),'recorded forecast scope');
+        requireValue(timestamp(row.issued_at)&&row.issued_at===row.recorded_at&&Date.parse(row.issued_at)<Date.parse(row.scheduled_start)&&timestamp(row.source_fetched_at)&&Date.parse(row.source_fetched_at)<=Date.parse(row.issued_at),'forecast chronology');
+        requireValue(probability(row.home_win_probability)&&hash(row.artifact_sha256)&&/^[a-f0-9]{40,64}$/.test(row.artifact_git_commit),'forecast probability/model identity');
+        if(row.artifact_sha256===evidence.preseason_artifact_sha256){
+          const match=evidence.preseason_artifact.preseason_matchups.find(x=>x.home_team_id===row.home_team_id&&x.away_team_id===row.away_team_id);
+          requireValue(match&&Math.abs(match.home_win_probability-row.home_win_probability)<1e-12,'recorded forecast parity');
+        }
+      }else{
+        requireValue(row.state==='completed'&&Number.isSafeInteger(row.home_score)&&row.home_score>=0&&Number.isSafeInteger(row.away_score)&&row.away_score>=0&&row.home_win===(row.home_score===row.away_score?null:Number(row.home_score>row.away_score)),'recorded outcome');
+      }
+    }
+  }
+  return archive;
 }
 
 export function validateReplay(rows,track,evidence){

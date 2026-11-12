@@ -49,3 +49,15 @@ Additional checks from the browser confirmed HTTP 200 and correct content types 
 Verification limitation: a default Python `urllib` request to the public homepage received HTTP 403 in this environment. The isolated browser and its direct public requests succeeded; this result does not establish access for every automated HTTP client or network. Browser checks used an existing Chromium executable rather than downloading a new browser version.
 
 The public URL was handed to Brain and Independent Review & Audit for the five fresh reviews. Independent review gates are separate from these implementation checks and are **not claimed complete** here.
+
+## Round-one remediation and manual archive
+
+The initial verification above describes the first release. The independent reviews subsequently found additional triggers; their preserved findings and remediation are recorded in `AUDIT_FIXES_R1.md`. Do not read initial passing QA as an exhaustive correctness claim.
+
+The supported export now also includes `public_contract.mjs`, `/api/forecasts.json` and `/api/publications.json`. Model evidence includes filtered descriptive diagnostics and the same forecast archive. Raw MLB source responses remain private. The original historical models/results are unchanged.
+
+`capture_forecasts.py` manually records one selected date into append-only game, forecast and outcome ledgers. The first actual batch contains five recorded estimates among eight April 1 games; three TBD starts are unissued. Eligible future unrecorded games are explicitly model previews excluded from prospective scoring. Cancelled/postponed/suspended games have neither current estimates nor previews. A started/completed game can show only a labeled recorded pregame archive entry.
+
+After a successful supported static deployment, `verify_publication.cjs` verifies the public asset hashes and security headers against the exact export and appends a real verification receipt. It requires an existing Playwright/browser installation and the actual source commit, deployment ID and publisher version; it installs nothing. No provider publication timestamp is invented. A receipt's verification time bounds when public availability was observed. Subsequent exports publish sanitized receipts and show a matching archive's verified availability; local recording alone is not claimed public issuance.
+
+Recovery uses the receipt's source commit, not retraining: export that exact commit to an isolated temporary checkout, run its static builder, and compare all public file hashes to the receipt before using its supported static publisher. Keep the earlier ledger and receipt records intact. A rebuilt-candidate comparison will be recorded after it is actually exercised. Account identifiers and authentication details remain outside these records.

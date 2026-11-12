@@ -16,10 +16,13 @@ class StaticExportTest(unittest.TestCase):
             output = build_static.build(folder)
             names = {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()}
             self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs',
-                                    'api/model.json', 'api/replay-daily.json', 'api/replay-preseason.json',
+                                    'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/replay-daily.json', 'api/replay-preseason.json',
                                     '_headers', '404.html'})
             data = json.loads((output / 'api/model.json').read_text())
             self.assertNotIn('/Users/', json.dumps(data))
+            self.assertEqual(len(data['forecast_archive']['forecasts']), 5)
+            self.assertEqual(len(data['forecast_archive']['observations']), 8)
+            self.assertEqual(data['forecast_archive']['capture_mode'], 'manual_selected_date')
             self.assertNotIn('team_state', data['artifact'])
             self.assertNotIn('data_manifest', data['preseason_metrics'])
             self.assertEqual(data['preseason_artifact']['input_season'], 2026)

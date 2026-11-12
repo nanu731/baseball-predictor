@@ -34,6 +34,15 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   await page.locator('#evidence-track').selectOption('preseason');
   try{
    assert.match(await page.locator('.method-copy').innerText(),/three logistic regularization/);
+   assert.match(await page.locator('#model-results').innerText(),/Post-evaluation descriptive diagnostics/);
+   assert.match(await page.locator('#model-results').innerText(),/independent-binomial approximation/);
+   const data=await (await context.request.get(base+'/api/model.json')).json();
+   const firstBin=data.diagnostics.tracks.preseason.calibration[0];
+   const calibration=page.locator('#model-results table').nth(1);
+   const cells=await calibration.locator('tbody tr').first().locator('td').allTextContents();
+   assert.match(cells[0],new RegExp('^'+firstBin.n));
+   assert.equal(cells[1],(100*firstBin.mean_probability).toFixed(1)+'%');
+   assert.equal(cells[2],(100*firstBin.observed_home_win_rate).toFixed(1)+'%');
    assert.match(await page.getByRole('link',{name:'Download held-out replay'}).getAttribute('href'),/preseason/);
   }catch(error){failures.push('model-specific methodology/download: '+error.message);}
   games=[fixtureGame(1),fixtureGame(2,{abstractGameState:'Final',codedGameState:'C',detailedState:'Cancelled'}),fixtureGame(3,{abstractGameState:'Final',codedGameState:'D',detailedState:'Postponed'}),fixtureGame(4,{abstractGameState:'Live',codedGameState:'I',detailedState:'In Progress'}),fixtureGame(5,{abstractGameState:'Final',codedGameState:'F',detailedState:'Final'})];
@@ -45,6 +54,36 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
    try{assert.doesNotMatch(await card.locator('.probability').allTextContents().then(x=>x.join(' ')),/\d+\.\d%/);}catch{failures.push('ineligible probability: '+status);}
   }
   try{assert.match(await page.locator('#status').innerText(),/1 upcoming/);}catch{failures.push('upcoming count includes ineligible games');}
+  const evidence=await (await context.request.get(base+'/api/model.json')).json();
+  const record=evidence.forecast_archive.forecasts[0];
+  const {TEAM_IDS}=await import('./static_schedule.mjs');
+  const numeric=code=>Number(Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code));
+  const actual={...fixtureGame(record.game_id),gameDate:record.scheduled_start,teams:{home:{team:{id:numeric(record.home_team_id),name:'Recorded home team'}},away:{team:{id:numeric(record.away_team_id),name:'Recorded away team'}}}};
+  async function refreshGame(game){games=[game];await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');}
+  await refreshGame(actual);
+  assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/);
+  assert.ok((await page.locator('#games').innerText()).includes((100*record.home_win_probability).toFixed(1)+'%'));
+  const changedModel=structuredClone(evidence);changedModel.preseason_artifact_sha256='f'.repeat(64);
+  await page.route('**/api/model.json',route=>route.fulfill({json:changedModel}));
+  await refreshGame(actual);
+  assert.match(await page.locator('#games').innerText(),/Unrecorded model preview/);
+  assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
+  await page.unroute('**/api/model.json');
+  const rescheduledStart=new Date(record.scheduled_start);rescheduledStart.setUTCHours(rescheduledStart.getUTCHours()+1);
+  await refreshGame({...actual,gameDate:rescheduledStart.toISOString()});
+  assert.match(await page.locator('#games').innerText(),/Unrecorded model preview/);
+  assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
+  assert.match(await page.locator('#games').innerText(),/excluded from prospective scoring/);
+  for(const status of [{abstractGameState:'Final',codedGameState:'C',detailedState:'Cancelled: Rain'},{abstractGameState:'Final',codedGameState:'D',detailedState:'Postponed: Rain'},{abstractGameState:'Live',codedGameState:'T',detailedState:'Suspended: Rain'}]){
+   await refreshGame({...actual,status});
+   assert.doesNotMatch((await page.locator('#games .probability').allTextContents()).join(' '),/\d+\.\d%/);
+  }
+  await refreshGame({...actual,status:{abstractGameState:'Final',codedGameState:'F',detailedState:'Final'}});
+  assert.match(await page.locator('#games').innerText(),/Archived recorded pregame estimate/);
+  assert.match(await page.locator('#status').innerText(),/0 upcoming; 0 recorded/);
+  await refreshGame({...actual,gamePk:undefined,officialDate:'2026-04-01',season:'2026'});
+  assert.match(await page.locator('#games').innerText(),/Schedule unavailable/);
+  assert.equal(await page.locator('#games .probability').count(),0);
   console.log(JSON.stringify({base,previousReplayText:before.slice(0,90),failures},null,2));
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
