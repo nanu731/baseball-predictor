@@ -71,10 +71,14 @@ assert not any(name in sys.modules for name in ('numpy','pandas','sklearn','trai
     def test_clean_static_export_after_empty_validation_uses_system_python(self):
         content = subprocess.check_output(["git", "archive", self.commit], cwd=ROOT)
         with tarfile.open(fileobj=io.BytesIO(content)) as archive:
-            archive.extractall(self.snapshot)
+            # Construct the source-only fixture without extracting private operational inputs.
+            members = [member for member in archive.getmembers()
+                       if member.name.split("/", 1)[0] not in {"data", "cache"}]
+            archive.extractall(self.snapshot, members=members)
         # Exercise the candidate change before commit; every other input is from immutable HEAD.
         shutil.copyfile(ROOT / "capture_shadow.py", self.snapshot / "capture_shadow.py")
         self.assertFalse((self.snapshot / "data").exists())
+        self.assertFalse((self.snapshot / "cache").exists())
         result = self.validate("""from pathlib import Path
 from build_static import build
 output = build(Path('public-export'))
