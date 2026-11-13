@@ -65,3 +65,17 @@ The latest modeling review is [the R3 retained-reviewer follow-up](AUDIT_R3_FOLL
 - [APP_QA_CANDIDATE_2D51D7C](APP_QA_CANDIDATE_2D51D7C.md)
 - [APP_VERIFICATION](APP_VERIFICATION.md)
 - [AUDIT_REMEDIATION](AUDIT_REMEDIATION.md)
+
+## Code cleanup review
+
+[Cleanup summary and final scores: 99/100 mean](CODE_CLEANUP_SUMMARY.md).
+
+These three reviewers began with fresh contexts and fixed their own rubrics before
+inspection. Initial assessments and subsequent checks remain separate. This is a
+code-quality review, not a replacement for the model or UX acceptance gates.
+
+- [Structure: initial](CODE_CLEANUP_STRUCTURE_INITIAL.md) · [final](CODE_CLEANUP_STRUCTURE_FINAL.md)
+- [Maintainability: initial](CODE_CLEANUP_MAINTAINABILITY_INITIAL.md) · [final](CODE_CLEANUP_MAINTAINABILITY_FINAL.md)
+- [Efficiency: initial](CODE_CLEANUP_EFFICIENCY_INITIAL.md) · [final](CODE_CLEANUP_EFFICIENCY_FINAL.md)
+- [Report relocation identities](CODE_CLEANUP_MOVES.json)
+- [Actual repeated-refresh workload measurement](CODE_CLEANUP_BENCHMARK.json)

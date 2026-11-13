@@ -7,6 +7,9 @@ External spending budget: $0.
 **Start here:** [Codebase map](CODEBASE.md) · [Private operations runbook](OPERATIONS_RUNBOOK.md)
 · [Research/model results](MODEL_REPORT.md) · [Review history](history/reviews/README.md)
 
+The separate [code-cleanup review](history/reviews/CODE_CLEANUP_SUMMARY.md) earned
+**99/100** (100, 100, 97). This does not change the model acceptance status below.
+
 Live site: [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.dev/).
 Hosted as static assets only; model/technical and final UX review gates are
 tracked separately and publication alone does not mean those gates have passed.
