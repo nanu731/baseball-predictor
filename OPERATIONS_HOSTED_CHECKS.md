@@ -73,3 +73,22 @@ season-scale rehearsal and a superseding pre-2027 lock are prepared. This is a
 later configuration change; it does not alter the successful historical runs
 above. The original live release remains available. No revised release,
 re-enabled schedule or higher review score is established by this note.
+
+The [first remediation hosted check](https://github.com/nanu731/baseball-predictor/actions/runs/43353544112)
+failed its isolated season benchmark. The full 147-test Python suite passed in
+15.059 seconds and all five JavaScript scripts passed. Preparation took 61.36
+seconds, capture 2.47 seconds and evaluation 4.57 seconds. One export timed out
+after 412.98 seconds within the 420.03-second benchmark budget. Its synthetic
+pending intent was retained; the publication step did not run. Exact reported
+timings are preserved in `benchmark_r3_hosted_baseline.json`. Normal publication
+performs three independent builds, so this single-export test cannot establish
+that the full transaction fits the ten-minute job cap.
+
+A separate local synthetic test measured both Git snapshots and the correction
+reconciliation helper on 2,423 T1 records and 250 prior-date witnesses: 1.535
+seconds, 279,216,128 bytes peak RSS, 269 reported dates, correctly incomplete.
+See `benchmark_reconciliation_local.json`. Fixture clock/cache errors were
+corrected before this measurement; production evidence was unchanged. The
+acknowledgment is synthetic, and network/push timing is excluded. A normal
+publication invokes this helper twice. No hosted success is inferred from this
+local result.

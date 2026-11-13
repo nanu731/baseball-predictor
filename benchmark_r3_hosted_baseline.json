@@ -1,0 +1,84 @@
+{
+  "run_url": "https://github.com/nanu731/baseball-predictor/actions/runs/43353544112",
+  "conclusion": "failure",
+  "measured_scope": "Isolated capture, evaluation and one export; no publication or actual future outcomes",
+  "full_python_tests": 147,
+  "python_test_seconds": 15.059,
+  "benchmark": {
+    "synthetic_only": true,
+    "source_commit": "a6092fffa5024cd90b7e8d34271036e877b4330e",
+    "hardware": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+    "prepare_seconds": 61.359816979,
+    "benchmark_script_sha256": "b4313ad9789296a71723680aed9b7b038dbf2ae80467f91cdd392fedd7c65463",
+    "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+    "validators_mocked": false,
+    "injected": [
+      "clock",
+      "cached HTTP response"
+    ],
+    "budget_seconds": 420.0,
+    "stages": [
+      {
+        "stage": "capture",
+        "status": "passed",
+        "wall_seconds": 2.469896718000001,
+        "peak_process_rss_bytes": 316919808,
+        "detail": {
+          "schema_version": 1,
+          "capture_mode": "manual_selected_date",
+          "forecast_type": "experimental_shadow_t1",
+          "attempted_date": "2027-09-08",
+          "checked_at": "2027-09-08T16:00:00+00:00",
+          "model_version": "season-reset-t1-382d874f5eea",
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "processed_through_date": "2027-09-07",
+          "publication_verified": false,
+          "status": "recorded",
+          "reason": "shadow_records_created",
+          "added": 15,
+          "unavailable_games": [],
+          "ledger_sha256": "07dc92b2cc4bb8dc4f94fe819413b7b7badc5b58b70110c2c348c7affc352381",
+          "recorded_shadow_forecasts": 2423
+        },
+        "worker_compute_seconds": 1.394182900000004
+      },
+      {
+        "stage": "evaluate",
+        "status": "passed",
+        "wall_seconds": 4.574742026999985,
+        "peak_process_rss_bytes": 402190336,
+        "detail": {
+          "p0_forecast_records": 2423,
+          "t1_forecast_records": 2423,
+          "outcome_records": 2400,
+          "resolved_game_outcomes": 2400,
+          "expected_games": 2415,
+          "outcomes_outside_expected_manifest": []
+        },
+        "worker_compute_seconds": 3.518160174000002
+      },
+      {
+        "stage": "export",
+        "status": "timeout",
+        "wall_seconds": 412.98126996099995
+      }
+    ],
+    "primary_checkpoint_and_network_publish_measured": false,
+    "wall_seconds": 420.027546573,
+    "pending_intent_retained": true,
+    "bytes": {
+      "forecast_ledger.jsonl": 3149940,
+      "t1_forecast_ledger.jsonl": 34277653,
+      "game_observations.jsonl": 3161534,
+      "outcome_ledger.jsonl": 1941600
+    },
+    "base_games": 2400,
+    "projection_excludes": [
+      "tool installation",
+      "checkout/push",
+      "network fetch",
+      "publication",
+      "checkpoint bootstrap"
+    ]
+  }
+}

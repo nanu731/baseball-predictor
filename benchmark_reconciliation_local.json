@@ -1,0 +1,13 @@
+{
+  "synthetic_only": true,
+  "scope": "Local two-snapshot Git archive and correction reconciliation; no remote acknowledgment or forecast accuracy claim",
+  "elapsed_seconds": 1.5348265409993473,
+  "peak_rss_bytes": 279216128,
+  "retained_t1_records": 2423,
+  "prior_date_witnesses": 250,
+  "date_rows": 269,
+  "status": "incomplete",
+  "fixture": "/private/tmp/mlb-reconciliation-scale-20261113",
+  "fixture_clock_and_calendar_cache_corrected": true,
+  "limitation": "Synthetic local Git acknowledgments; no remote push or network timing. A normal publication invokes reconciliation twice."
+}
