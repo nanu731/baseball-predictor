@@ -1,0 +1,206 @@
+{
+  "synthetic_only": true,
+  "recorded_at": "2026-11-13T02:43:34.011222+00:00",
+  "scope": "Local benchmark evidence, no deployment or MLB accuracy claim",
+  "initial_diagnostic": {
+    "base_games": 2400,
+    "budget_seconds": 420.0,
+    "bytes": {
+      "forecast_ledger.jsonl": 3149940,
+      "game_observations.jsonl": 3161534,
+      "outcome_ledger.jsonl": 1941600,
+      "t1_forecast_ledger.jsonl": 34277650
+    },
+    "hardware": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+    "injected": [
+      "clock",
+      "cached HTTP response"
+    ],
+    "pending_intent_retained": true,
+    "prepare_seconds": 30.831499791005626,
+    "primary_checkpoint_and_network_publish_measured": false,
+    "projection_excludes": [
+      "tool installation",
+      "checkout/push",
+      "network fetch",
+      "publication",
+      "checkpoint bootstrap"
+    ],
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:11:29) [Clang 20.1.8 ]",
+    "source_commit": "5db52046859791f5fa0e65f9d9f2744803c08ac6",
+    "stages": [
+      {
+        "detail": {
+          "added": 15,
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "attempted_date": "2027-09-08",
+          "capture_mode": "manual_selected_date",
+          "checked_at": "2027-09-08T16:00:00+00:00",
+          "forecast_type": "experimental_shadow_t1",
+          "ledger_sha256": "9d943dd7d8352923cc76612f109fd6c170132b5571f0a6f5e84e986f23fbbaed",
+          "model_version": "season-reset-t1-382d874f5eea",
+          "processed_through_date": "2027-09-07",
+          "publication_verified": false,
+          "reason": "shadow_records_created",
+          "recorded_shadow_forecasts": 2423,
+          "schema_version": 1,
+          "status": "recorded",
+          "unavailable_games": []
+        },
+        "peak_process_rss_bytes": 324354048,
+        "stage": "capture",
+        "status": "passed",
+        "wall_seconds": 0.9369150409766007
+      },
+      {
+        "detail": {
+          "expected_games": 2415,
+          "outcome_records": 2400,
+          "outcomes_outside_expected_manifest": [],
+          "p0_forecast_records": 2423,
+          "resolved_game_outcomes": 2400,
+          "t1_forecast_records": 2423
+        },
+        "peak_process_rss_bytes": 362381312,
+        "stage": "evaluate",
+        "status": "passed",
+        "wall_seconds": 2.353783958009444
+      },
+      {
+        "detail": {
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "validated_forecasts": 2423
+        },
+        "peak_process_rss_bytes": 302776320,
+        "stage": "validate",
+        "status": "passed",
+        "wall_seconds": 322.4052889169834
+      },
+      {
+        "stage": "export",
+        "status": "timeout",
+        "wall_seconds": 91.25751733299694
+      }
+    ],
+    "synthetic_only": true,
+    "validators_mocked": false,
+    "wall_seconds": 420.01301416699425
+  },
+  "corrected_three_stage_smoke": {
+    "base_games": 15,
+    "benchmark_script_sha256": "b4313ad9789296a71723680aed9b7b038dbf2ae80467f91cdd392fedd7c65463",
+    "budget_seconds": 60.0,
+    "bytes": {
+      "forecast_ledger.jsonl": 40305,
+      "game_observations.jsonl": 30193,
+      "outcome_ledger.jsonl": 12135,
+      "t1_forecast_ledger.jsonl": 273471
+    },
+    "configured_attempts": 861,
+    "hardware": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+    "injected": [
+      "clock",
+      "cached HTTP response"
+    ],
+    "pending_intent_retained": true,
+    "prepare_seconds": 1.5806739169929642,
+    "primary_checkpoint_and_network_publish_measured": false,
+    "projected_compute_minutes": 48.28050921914255,
+    "projected_rounded_compute_job_minutes": 861,
+    "projection_excludes": [
+      "tool installation",
+      "checkout/push",
+      "network fetch",
+      "publication",
+      "checkpoint bootstrap"
+    ],
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:11:29) [Clang 20.1.8 ]",
+    "source_commit": "a58fd5a35d1d30a433d4e42b10a082ee9b9a25e9",
+    "stages": [
+      {
+        "detail": {
+          "added": 15,
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "attempted_date": "2027-04-02",
+          "capture_mode": "manual_selected_date",
+          "checked_at": "2027-04-02T16:00:00+00:00",
+          "forecast_type": "experimental_shadow_t1",
+          "ledger_sha256": "9f3ed49d5aa6109c49c9f5cce567e15b12a07675fa91e854cc2c2e0fca939696",
+          "model_version": "season-reset-t1-382d874f5eea",
+          "processed_through_date": "2027-04-01",
+          "publication_verified": false,
+          "reason": "shadow_records_created",
+          "recorded_shadow_forecasts": 31,
+          "schema_version": 1,
+          "status": "recorded",
+          "unavailable_games": []
+        },
+        "peak_process_rss_bytes": 174915584,
+        "stage": "capture",
+        "status": "passed",
+        "wall_seconds": 1.0527542079798877,
+        "worker_compute_seconds": 0.16551849999814294
+      },
+      {
+        "detail": {
+          "expected_games": 30,
+          "outcome_records": 15,
+          "outcomes_outside_expected_manifest": [],
+          "p0_forecast_records": 31,
+          "resolved_game_outcomes": 15,
+          "t1_forecast_records": 31
+        },
+        "peak_process_rss_bytes": 171114496,
+        "stage": "evaluate",
+        "status": "passed",
+        "wall_seconds": 0.8893919159891084,
+        "worker_compute_seconds": 0.036116709001362324
+      },
+      {
+        "detail": {
+          "archive_validation": "build_static.public_shadow",
+          "public_bytes": 2433970,
+          "validated_forecasts": 31
+        },
+        "peak_process_rss_bytes": 190824448,
+        "stage": "export",
+        "status": "passed",
+        "wall_seconds": 1.4223492919991259,
+        "worker_compute_seconds": 0.5133386669913307
+      }
+    ],
+    "synthetic_only": true,
+    "transaction_compute_seconds": 3.364495415968122,
+    "validators_mocked": false,
+    "wall_seconds": 3.384672042011516
+  },
+  "export_only_status": "passed",
+  "export_only_fixture": "/private/tmp/mlb-r3-export-2423",
+  "export_only": {
+    "benchmark_script_sha256": "b4313ad9789296a71723680aed9b7b038dbf2ae80467f91cdd392fedd7c65463",
+    "budget_seconds": 420,
+    "publication_attempted": false,
+    "source_commit": "5db52046859791f5fa0e65f9d9f2744803c08ac6",
+    "status": "passed",
+    "synthetic_only": true,
+    "validators_mocked": false,
+    "wall_seconds": 305.04533183400054,
+    "worker": {
+      "detail": {
+        "archive_validation": "build_static.public_shadow",
+        "public_bytes": 30610703,
+        "validated_forecasts": 2423
+      },
+      "peak_process_rss_bytes": 369967104,
+      "stage": "export",
+      "status": "passed",
+      "wall_seconds": 303.6538126670057
+    }
+  },
+  "limitations": [
+    "One local run per full-size stage, not a single measured three-stage transaction",
+    "Initial capture/evaluator worker times exclude subprocess startup",
+    "No network, deployment, primary checkpoint bootstrap or operator reconciliation Git archives measured",
+    "Hosted runner and total ten-minute job budget are separate checks"
+  ]
+}

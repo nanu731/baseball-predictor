@@ -104,6 +104,56 @@ class ShadowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "probability/identity"):
                 validate_shadow_archive(self.root)
 
+    def test_archive_reuses_identical_state_only_within_one_validation_call(self):
+        save_day(source("2027-01-01"), "2027-01-01", "2027-01-02T10:00:00Z", self.cache)
+        games = [fixture("2027-01-02", "Scheduled", "S", game_id=game_id) for game_id in (1001, 1002)]
+        self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z", source("2027-01-02", *games))
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)), \
+             patch("capture_shadow.verified_state", wraps=verified_state) as rebuild:
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 2)
+            self.assertEqual(rebuild.call_count, 1)
+            games[0]["gameDate"] = "2027-01-02T19:00:00Z"
+            self.command("issue", "2027-01-02", "2027-01-02T13:00:00Z", source("2027-01-02", *games))
+            rebuild.reset_mock()
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 3)
+            self.assertEqual(rebuild.call_count, 2)
+            original = (self.root / T1_LEDGER).read_bytes()
+            rows = read_ledger(self.root / T1_LEDGER, "forecast")
+            state = dict(self.initial, processed_through_date="2027-01-02")
+            changed = encoded(state)
+            (self.cache / (digest(changed) + ".state.json")).write_bytes(changed)
+            for overrides in ({"state_sha256": digest(changed)}, {"witness_ids": []}):
+                fields = {k: v for k, v in rows[1].items() if k not in {"event_id", "kind", "schema_version"}}
+                altered = [rows[0], event("forecast", {**fields, **overrides}), *rows[2:]]
+                (self.root / T1_LEDGER).write_bytes(b"".join(encoded(row) + b"\n" for row in altered))
+                with self.subTest(overrides=overrides):
+                    with self.assertRaises(ValueError):
+                        validate_shadow_archive(self.root)
+            (self.root / T1_LEDGER).write_bytes(original)
+            witness = read_ledger(self.cache / "day_witnesses.jsonl", "verified_day")[0]
+            (self.cache / (witness["batch"]["source_sha256"] + ".json")).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                validate_shadow_archive(self.root)
+
+    def test_archive_rejects_unknown_prefix_and_prefix_missing_a_used_witness(self):
+        for day in ("2027-01-01", "2027-01-02"):
+            save_day(source(day), day, "2027-01-03T10:00:00Z", self.cache)
+        self.command("issue", "2027-01-03", "2027-01-03T12:00:00Z",
+                     source("2027-01-03", fixture("2027-01-03", "Scheduled", "S")))
+        row = read_ledger(self.root / T1_LEDGER, "forecast")[0]
+        first = read_ledger(self.cache / "day_witnesses.jsonl", "verified_day")[0]
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)):
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 1)
+            for prefix_hash in ("0" * 64, digest(encoded(first) + b"\n")):
+                fields = {k: v for k, v in row.items() if k not in {"event_id", "kind", "schema_version"}}
+                fields["witness_ledger_sha256"] = prefix_hash
+                (self.root / T1_LEDGER).write_bytes(encoded(event("forecast", fields)) + b"\n")
+                with self.subTest(prefix_hash=prefix_hash):
+                    with self.assertRaisesRegex(ValueError, "witness ledger prefix"):
+                        validate_shadow_archive(self.root)
+
     def test_isolated_multi_date_rehearsal_with_retry_correction_and_publication_handoff(self):
         from evaluate_prospective import P0, T1, evaluate
         from expected_schedule import expected_schedule_manifest

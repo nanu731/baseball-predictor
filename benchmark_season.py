@@ -220,7 +220,7 @@ def worker(root, stage):
         import build_static
         build_static.ROOT = root
         try:
-            output = build_static.build(root / "benchmark_export")
+            output = build_static.build(root / ("benchmark_" + stage))
         except subprocess.CalledProcessError as error:
             print(error.stderr, file=sys.stderr)
             raise
@@ -244,7 +244,9 @@ def measure(root, seconds):
               "benchmark_script_sha256": info.get("benchmark_script_sha256"),
               "python": sys.version, "validators_mocked": False, "injected": ["clock", "cached HTTP response"],
               "budget_seconds": seconds, "stages": [], "primary_checkpoint_and_network_publish_measured": False}
-    for stage in ("capture", "evaluate", "export"):
+    required = ("capture", "evaluate", "export", "export_repeat_2", "export_repeat_3")
+    report["independent_export_processes"] = 3
+    for stage in required:
         remaining = seconds - (time.perf_counter()-started)
         log = root / ("benchmark_" + stage + ".log")
         phase = time.perf_counter()
@@ -274,8 +276,8 @@ def measure(root, seconds):
                        ("forecast_ledger.jsonl", "t1_forecast_ledger.jsonl", "game_observations.jsonl", "outcome_ledger.jsonl")}
     report["base_games"] = info["base_games"]
     stages = {row["stage"]: row for row in report["stages"]}
-    if all(stages.get(name, {}).get("status") == "passed" for name in ("capture", "evaluate", "export")):
-        transaction = sum(stages[name]["wall_seconds"] for name in ("capture", "evaluate", "export"))
+    if all(stages.get(name, {}).get("status") == "passed" for name in required):
+        transaction = sum(stages[name]["wall_seconds"] for name in required)
         attempts = (date(2027,3,24)-date(2027,1,2)).days + 4*((date(2027,10,4)-date(2027,3,24)).days+1)
         report.update(transaction_compute_seconds=transaction, configured_attempts=attempts,
                       projected_compute_minutes=transaction/60*attempts,
@@ -283,7 +285,7 @@ def measure(root, seconds):
     report["projection_excludes"] = ["tool installation", "checkout/push", "network fetch", "publication", "checkpoint bootstrap"]
     write(root / "benchmark_report.json", report)
     print(json.dumps(report, indent=2))
-    if len(stages) != 3 or any(row["status"] != "passed" for row in stages.values()):
+    if len(stages) != len(required) or any(row["status"] != "passed" for row in stages.values()):
         raise SystemExit(1)
 
 
@@ -293,7 +295,7 @@ if __name__ == "__main__":
     parser.add_argument("fixture", type=Path)
     parser.add_argument("--days", type=int, default=160)
     parser.add_argument("--seconds", type=float, default=540)
-    parser.add_argument("--stage", choices=["capture", "validate", "evaluate", "export"])
+    parser.add_argument("--stage", choices=["capture", "validate", "evaluate", "export", "export_repeat_2", "export_repeat_3"])
     args = parser.parse_args()
     root = args.fixture.resolve()
     if args.action == "prepare":
