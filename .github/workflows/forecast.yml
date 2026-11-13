@@ -74,8 +74,13 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Validate operator failure safeguards
-        if: steps.window.outputs.proceed == 'true'
+      - name: Validate the complete release candidate
+        if: steps.window.outputs.proceed == 'true' && github.event_name == 'workflow_dispatch' && inputs.mode != 'operate'
+        run: |
+          python -m unittest discover -p 'test_*.py' -q
+          node --test test_app.mjs test_static_schedule.mjs test_audit_schedule.mjs test_public_contract.mjs test_publication_verification.cjs
+      - name: Validate routine operator failure safeguards
+        if: steps.window.outputs.proceed == 'true' && (github.event_name != 'workflow_dispatch' || inputs.mode == 'operate')
         run: python -m unittest test_operate -q
       - name: Capture or publish only through the durable transaction
         if: steps.window.outputs.proceed == 'true'
