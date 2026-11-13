@@ -64,7 +64,7 @@ def install_hooks():
         def now(cls, tz=None):
             return moment.astimezone(tz or timezone.utc)
     names = {'operate', 'capture_forecasts', 'capture_shadow', 'train_reset', 'build_static',
-             'evaluate_prospective', 'prospective_endpoint', 'season_calendar'}
+             'evaluate_prospective', 'prospective_endpoint', 'season_calendar', 'daily_picks', 'capture_markets'}
     original_import = builtins.__import__
     def importing(*args, **kwargs):
         result = original_import(*args, **kwargs)
@@ -107,7 +107,7 @@ def install_hooks():
 
 
 def environment(root, support, moment):
-    env = {key: value for key, value in os.environ.items() if not key.startswith(('CLOUDFLARE_', 'GITHUB_', 'MLB_'))}
+    env = {key: value for key, value in os.environ.items() if not key.startswith(('CLOUDFLARE_', 'GITHUB_', 'MLB_')) and key != 'ODDS_API_KEY'}
     env.update(MLB_TRANSACTION_ROOT=str(root), MLB_TRANSACTION_SUPPORT=str(support), MLB_TRANSACTION_AT=moment,
                PYTHONPATH=str(support), NODE_OPTIONS='--require=' + str(support / 'node.cjs'),
                PYTHONDONTWRITEBYTECODE='1', OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1',
@@ -252,7 +252,7 @@ def worker(root, action):
         from season_calendar import capture_calendar
         from deploy_static import publish_assets
         write(support/'seeded-receipts.json',rebind_seed_receipts(root,operate.git('rev-parse','HEAD')))
-        source = fixture(root)['source_commit']
+        source = operate.git('rev-parse', 'HEAD')
         lock = event('prospective_lock', {'recorded_at':'2026-12-01T00:00:00Z', 'source_commit':source,
             'files_sha256':{name:digest((root/name).read_bytes()) for name in REQUIRED_LOCK_FILES},
             'policy':POLICY, 'regular_season_end':'2027-09-26'})
@@ -340,6 +340,11 @@ def prepare(root, days):
     support = root.parent/(root.name+'-transaction-support')
     if support.exists():raise ValueError('Use a new support directory')
     benchmark_season.prepare(root, days)
+    # Legacy lock fixtures retain their exact historical documents only inside the isolated test clone.
+    from prospective_endpoint import LEGACY_LOCK_DOCUMENTS
+    for name in LEGACY_LOCK_DOCUMENTS:
+        (root/name).write_bytes(subprocess.check_output(
+            ['git','show','93c21787697a7cf4a0ed968b4adebf7abe6f4d3d:'+name],cwd=root))
     # The base fixture excludes raw caches; do not inherit a real calendar ledger without its raw bytes.
     (root/'season_calendar_witnesses.jsonl').write_bytes(b'')
     support.mkdir()

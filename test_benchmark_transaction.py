@@ -24,7 +24,7 @@ class TransactionHarnessTests(unittest.TestCase):
         shutil.copyfile(benchmark.__file__,self.support/'sitecustomize.py')
 
     def test_credentials_are_replaced_and_unmarked_roots_are_rejected(self):
-        with patch.dict(os.environ,{'GITHUB_TOKEN':'DO_NOT_INHERIT','CLOUDFLARE_API_TOKEN':'DO_NOT_INHERIT',
+        with patch.dict(os.environ,{'ODDS_API_KEY':'DO_NOT_INHERIT','GITHUB_TOKEN':'DO_NOT_INHERIT','CLOUDFLARE_API_TOKEN':'DO_NOT_INHERIT',
                                    'MLB_HISTORY_REPOSITORY':'DO_NOT_INHERIT'}):
             env=benchmark.environment(self.root,self.support,'2027-09-08T16:00:00+00:00')
         self.assertNotIn('DO_NOT_INHERIT',json.dumps(env))

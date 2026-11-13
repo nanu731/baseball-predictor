@@ -1,6 +1,12 @@
 """Market probabilities, pushes and daily selection boundaries."""
 import unittest
-from daily_picks import build_day, comparison, settlement
+from datetime import datetime, timezone
+import io
+import json
+from pathlib import Path
+import tempfile
+from unittest.mock import patch
+from daily_picks import build_day, comparison, settlement, collect_daily_picks
 
 
 class DailyPicksTest(unittest.TestCase):
@@ -46,6 +52,24 @@ class DailyPicksTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'match'): build_day(record,p0,runs)
         record['issued_at']='2027-04-01T19:00:00Z'
         with self.assertRaisesRegex(ValueError,'before'): build_day(record,p0,runs)
+
+    def test_response_crossing_original_cutoff_preserves_saved_day(self):
+        from test_capture_forecasts import game, payload
+        moment=datetime(2027,4,1,11,59,tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'cache/picks/2027-04-01.json';path.parent.mkdir(parents=True)
+            original=b'{"first_start":"2027-04-01T12:00:00Z"}\n';path.write_bytes(original)
+            body=payload(game(start='2027-04-01T13:00:00Z'))
+            with patch('daily_picks.urllib.request.urlopen',return_value=io.BytesIO(body)), \
+                 patch('capture_markets.capture',return_value={'status':'unavailable','games':[]}), \
+                 patch('daily_picks.datetime') as clock:
+                clock.now.return_value=datetime(2027,4,1,12,1,tzinfo=timezone.utc)
+                self.assertEqual(collect_daily_picks(root,moment)['status'],'locked')
+            self.assertEqual(path.read_bytes(),original)
+
+    def test_unavailable_quotes_cannot_hide_usable_prices(self):
+        record,p0,runs=self.fixture();record['quotes']['status']='unavailable'
+        with self.assertRaisesRegex(ValueError,'Unavailable'): build_day(record,p0,runs)
 
 
 if __name__ == '__main__': unittest.main()
