@@ -61,6 +61,31 @@ class TransactionHarnessTests(unittest.TestCase):
             benchmark.write(path,{**config,'kv_namespaces':[]})
             with self.assertRaises(ValueError):benchmark.publisher(['deploy','--config',str(path)])
 
+    def test_seeded_historical_receipts_bind_real_fixture_commit_bodies(self):
+        import hashlib
+        content=b'{"synthetic_only":true,"forecasts":[]}'
+        identity=hashlib.sha256(content).hexdigest()
+        cache=self.root/'cache/synthetic_public';cache.mkdir(parents=True)
+        (cache/(identity+'.json')).write_bytes(content)
+        names=('forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl')
+        for name in names:(self.root/name).write_bytes(b'')
+        receipt={'public_assets_sha256':{'/api/t1-forecasts.json':identity},'source_commit':'a'*40,
+                 'forecast_membership':[],'ledger_sha256':{name:hashlib.sha256(b'').hexdigest() for name in names}}
+        (self.root/'publication_receipts.jsonl').write_text(json.dumps(receipt)+'\n')
+        def git(*args):
+            return subprocess.check_output(['git','-c','user.name=Synthetic Fixture','-c','user.email=fixture@example.invalid',
+                '-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',*args],cwd=self.root,text=True).strip()
+        git('init','-q');git('add','--all');git('commit','-qm','Seed synthetic transport body')
+        source=git('rev-parse','HEAD')
+        result=benchmark.rebind_seed_receipts(self.root,source)
+        self.assertTrue(result['body_hashes_checked'])
+        updated=json.loads((self.root/'publication_receipts.jsonl').read_text())
+        self.assertEqual(updated['source_commit'],source)
+        self.assertTrue(updated['synthetic_only'])
+        updated['public_assets_sha256']['/api/t1-forecasts.json']='b'*64
+        (self.root/'publication_receipts.jsonl').write_text(json.dumps(updated)+'\n')
+        with self.assertRaises(KeyError):benchmark.rebind_seed_receipts(self.root,source)
+
     def test_node_transport_runs_real_byte_header_validation_and_denies_other_urls(self):
         shutil.copyfile(Path(benchmark.__file__).with_name('benchmark_transaction_node.cjs'),self.support/'node.cjs')
         shutil.copyfile(Path(benchmark.__file__).with_name('publication_verification.cjs'),self.root/'publication_verification.cjs')

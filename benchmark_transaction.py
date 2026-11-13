@@ -15,6 +15,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.parse
 import urllib.request
@@ -192,6 +193,39 @@ def refresh_fault(root, operate):
     os.environ['MLB_TRANSACTION_FAIL_DAY'] = next(day for day in selected if day != yesterday)
 
 
+def rebind_seed_receipts(root, source):
+    """Constructed historical transport receipts bind retained bodies, not rebuilt historical sites."""
+    from capture_forecasts import digest, encoded
+    names=('forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl')
+    archived = subprocess.check_output(['git','archive',source,'cache/synthetic_public',*names],cwd=root)
+    with tarfile.open(fileobj=io.BytesIO(archived)) as archive:
+        bodies = {item.name:archive.extractfile(item).read() for item in archive if item.isfile()}
+    prefixes={}
+    for name in names:
+        checksum=hashlib.sha256();prefixes[name]={checksum.hexdigest()}
+        for line in bodies[name].splitlines(keepends=True):
+            checksum.update(line);prefixes[name].add(checksum.hexdigest())
+    rows = [json.loads(line) for line in (root/'publication_receipts.jsonl').read_text().splitlines()]
+    for row in rows:
+        represented=set()
+        for route,expected in row['public_assets_sha256'].items():
+            content = bodies['cache/synthetic_public/'+expected+'.json']
+            if digest(content)!=expected:
+                raise ValueError('Seeded historical receipt body differs from its immutable fixture commit')
+            represented.update((record['event_id'],record['forecast_type'],record['artifact_sha256'],record['issued_at'],route,expected)
+                               for record in json.loads(content)['forecasts'])
+        members={(entry['forecast_event_id'],entry['forecast_type'],entry['artifact_sha256'],entry['issued_at'],
+                  entry['public_path'],entry['public_sha256']) for entry in row['forecast_membership']}
+        if members!=represented or len(members)!=len(row['forecast_membership']):
+            raise ValueError('Seeded membership differs from retained public body')
+        if any(row['ledger_sha256'][name] not in prefixes[name] for name in names):
+            raise ValueError('Seeded receipt ledger hash is not a retained immutable prefix')
+        row.update(source_commit=source,synthetic_only=True)
+    (root/'publication_receipts.jsonl').write_bytes(b''.join(encoded(row)+b'\n' for row in rows))
+    return {'source_commit':source,'receipts':len(rows),'body_hashes_checked':True,'membership_and_ledger_prefix_hashes_checked':True,
+            'scope':'constructed historical transport bodies retained in Git; historical full-site builds not executed'}
+
+
 def worker(root, action):
     fixture(root);os.chdir(root);sys.path.insert(0, str(root))
     import operate
@@ -202,6 +236,7 @@ def worker(root, action):
         from prospective_endpoint import POLICY, REQUIRED_LOCK_FILES
         from season_calendar import capture_calendar
         from deploy_static import publish_assets
+        write(support/'seeded-receipts.json',rebind_seed_receipts(root,operate.git('rev-parse','HEAD')))
         source = fixture(root)['source_commit']
         lock = event('prospective_lock', {'recorded_at':'2026-12-01T00:00:00Z', 'source_commit':source,
             'files_sha256':{name:digest((root/name).read_bytes()) for name in REQUIRED_LOCK_FILES},
@@ -441,6 +476,7 @@ def measure(root, support, seconds):
         'cpu_count':os.cpu_count(),'fresh_clone_setup_seconds':clone_seconds,
         'harness_sha256':{name:hashlib.sha256((support/name).read_bytes()).hexdigest() for name in ('benchmark_transaction.py','node.cjs')},
         'fixture_manifest_sha256':hashlib.sha256((root/MARKER).read_bytes()).hexdigest(),
+        'seeded_receipt_provenance':json.loads((support/'seeded-receipts.json').read_bytes()),
         'python':sys.version,'fixture':{'base_games':info['base_games'],'witness_stress':info.get('witness_stress')},
         'successful_recovery_then_ordinary':first,'ordinary_estimated_wall_seconds':ordinary,'stage_counts':counts,
         'stages':stages,'final_success_state':state,'interruption':json.loads((support/'interruption.json').read_bytes()),
