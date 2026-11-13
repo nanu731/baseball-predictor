@@ -15,10 +15,10 @@ from train_model import (FEATURES, build_features, candidates, export_model, fea
 class ModelTests(unittest.TestCase):
     def games(self):
         return pd.DataFrame([
-            dict(game_id="1", season=2024, official_date="2024-04-01", home_team_id="A", away_team_id="B", home_score=3, away_score=1),
-            dict(game_id="2", season=2024, official_date="2024-04-01", home_team_id="A", away_team_id="B", home_score=2, away_score=4),
-            dict(game_id="3", season=2024, official_date="2024-04-02", home_team_id="A", away_team_id="B", home_score=5, away_score=1),
-            dict(game_id="4", season=2024, official_date="2024-04-03", home_team_id="B", away_team_id="A", home_score=1, away_score=2),
+            dict(game_id="1", season=2024, official_date="2024-04-01", home_team_id="LAN", away_team_id="CHN", home_score=3, away_score=1),
+            dict(game_id="2", season=2024, official_date="2024-04-01", home_team_id="LAN", away_team_id="CHN", home_score=2, away_score=4),
+            dict(game_id="3", season=2024, official_date="2024-04-02", home_team_id="LAN", away_team_id="CHN", home_score=5, away_score=1),
+            dict(game_id="4", season=2024, official_date="2024-04-03", home_team_id="CHN", away_team_id="LAN", home_score=1, away_score=2),
         ])
 
     def test_same_day_and_future_labels_cannot_change_features(self):
@@ -64,17 +64,28 @@ class ModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_features(games)
 
+    def test_unknown_franchise_fails_before_feature_state_is_created(self):
+        for column in ("home_team_id", "away_team_id"):
+            for value in ("ZZZ", "OAK", "0", "", "LAN "):
+                with self.subTest(column=column, value=value):
+                    games = self.games()
+                    games.loc[0, column] = value
+                    before = games.copy(deep=True)
+                    with self.assertRaisesRegex(ValueError, "known canonical franchises"):
+                        build_features(games)
+                    pd.testing.assert_frame_equal(games, before)
+
     def test_offseason_shrinkage_and_feature_symmetry(self):
         team = new_team()
         team.update(elo=1600, games=100, wins=60, run_diff=100, recent=[2], last_date="2025-09-28")
-        state = {"A": team, "B": new_team()}
+        state = {"LAN": team, "CHN": new_team()}
         offseason(state)
         self.assertAlmostEqual(team["elo"], 1566.6666666667)
         self.assertEqual(team["prior_win_pct"], 0.55)
         self.assertEqual(team["prior_run_diff"], 0.5)
         self.assertEqual(team["recent"], [])
-        x = features(state["A"], state["B"], "2026-03-01")
-        np.testing.assert_array_equal(x, -features(state["B"], state["A"], "2026-03-01"))
+        x = features(state["LAN"], state["CHN"], "2026-03-01")
+        np.testing.assert_array_equal(x, -features(state["CHN"], state["LAN"], "2026-03-01"))
         self.assertAlmostEqual(x[1], 0.05)
         offseason(state)
         self.assertAlmostEqual(team["prior_win_pct"], 0.525)

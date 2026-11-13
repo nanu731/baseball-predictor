@@ -5,18 +5,20 @@ from datetime import datetime, timedelta, timezone
 import numpy as np
 import pandas as pd
 
+from fetch_data import KNOWN_TEAM_IDS
+
 from train_reset import (FEATURES, advance_verified_date, apply_date, build_reset,
                          initialize_state, score_state, state_features)
 
 
 class ResetTests(unittest.TestCase):
     def totals(self):
-        return pd.DataFrame([dict(season=year, team_id=str(team), wins=81, losses=81, ties=0,
+        return pd.DataFrame([dict(season=year, team_id=team, wins=81, losses=81, ties=0,
                                   games_played=162, runs_scored=700, runs_allowed=700)
-                             for year in [2023, 2024, 2026] for team in range(30)])
+                             for year in [2023, 2024, 2026] for team in sorted(KNOWN_TEAM_IDS)])
 
     def games(self):
-        return [dict(game_id=str(i), season=2024, official_date=day, home_team_id="0", away_team_id="1",
+        return [dict(game_id=str(i), season=2024, official_date=day, home_team_id="LAN", away_team_id="CHN",
                      home_score=h, away_score=a, home_win=int(h > a))
                 for i, (day, h, a) in enumerate([("2024-01-01", 3, 1), ("2024-01-01", 4, 1),
                                                 ("2024-01-02", 1, 2), ("2024-01-03", 4, 2)])]
@@ -31,7 +33,7 @@ class ResetTests(unittest.TestCase):
         state = initialize_state(2027, self.totals())
         self.assertIsNone(state["processed_through_date"])
         self.assertTrue(all(t["games"] == t["run_diff"] == 0 for t in state["teams"].values()))
-        np.testing.assert_array_equal(state_features(state, "0", "1"), [0, 0, 0])
+        np.testing.assert_array_equal(state_features(state, "LAN", "CHN"), [0, 0, 0])
         with self.assertRaises(ValueError):
             initialize_state(2026, self.totals())
 
@@ -57,7 +59,7 @@ class ResetTests(unittest.TestCase):
         original = copy.deepcopy(state)
         updated = apply_date(state, "2024-01-01", self.games()[:2])
         self.assertEqual(state, original)
-        self.assertEqual(updated["teams"]["0"]["run_diff"], 5)
+        self.assertEqual(updated["teams"]["LAN"]["run_diff"], 5)
         for on_date, games in [("2024-01-01", []), ("2024-01-03", []),
                                 ("2024-01-02", [dict(self.games()[0], official_date="2024-01-02")])]:
             with self.assertRaises(ValueError):
@@ -79,10 +81,10 @@ class ResetTests(unittest.TestCase):
         self.assertEqual(updated["teams"], direct["teams"])
         model = dict(type="logistic", feature_names=FEATURES, coefficients=[1, 1, 1], intercept=0, probability_clip=[.01, .99])
         with self.assertRaises(ValueError):
-            score_state(state, model, "0", "1", "2024-01-02")
-        self.assertAlmostEqual(score_state(updated, model, "0", "1", "2024-01-02"), 1 / (1 + np.exp(-10 / 32)))
+            score_state(state, model, "LAN", "CHN", "2024-01-02")
+        self.assertAlmostEqual(score_state(updated, model, "LAN", "CHN", "2024-01-02"), 1 / (1 + np.exp(-10 / 32)))
         with self.assertRaises(ValueError):
-            score_state(updated, model, "missing", "1", "2024-01-02")
+            score_state(updated, model, "missing", "CHN", "2024-01-02")
 
     def test_explicit_exclusions_are_never_later_released(self):
         state = initialize_state(2024, self.totals())
@@ -99,7 +101,7 @@ class ResetTests(unittest.TestCase):
         state = apply_date(state, "2024-01-01", [], [dict(game_id="rescheduled", reason="postponed")])
         game = dict(self.games()[0], game_id="rescheduled", official_date="2024-01-02")
         state = apply_date(state, "2024-01-02", [game])
-        self.assertEqual(state["teams"]["0"]["games"], 1)
+        self.assertEqual(state["teams"]["LAN"]["games"], 1)
         self.assertEqual(state["excluded_games"][0]["official_date"], "2024-01-01")
         with self.assertRaises(ValueError):
             apply_date(state, "2024-01-03", [dict(game, official_date="2024-01-03")])
