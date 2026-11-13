@@ -448,4 +448,6 @@ $('refresh').addEventListener('click',async()=>{
   await loadEvidence();await loadSchedule();if(!$('replay').hidden)await loadArchive();for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);$('refresh').disabled=false;
 });
 for(const id of ['team','archive-team'])$(id).replaceChildren(new Option('All teams','all'),...Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b])).map(code=>new Option(names[code],code)));
-renderReserved();await loadEvidence();await loadSchedule();
+renderReserved();await loadEvidence();
+for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);
+await loadSchedule();
