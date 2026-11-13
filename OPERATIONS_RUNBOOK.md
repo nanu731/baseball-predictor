@@ -1,0 +1,108 @@
+# Private forecast operation
+
+Status at implementation: **not activated and not yet tested on a hosted runner**.
+The website is still the separately recorded static release. The Python operator
+and workflow exist; their local tests do not establish a running service.
+T1 remains experimental and unpromoted, with no actual issued records.
+
+## Ownership and retained state
+
+The Brain maintains the reviewed source. The single operational writer uses
+`codex/operations` in the existing private repository. Bootstrap that branch
+from the reviewed source without removing or rewriting `main` or its history.
+The branch additionally retains the required private inputs:
+
+- `data/preseason_team_totals.csv` and `data/preseason_manifest.json`;
+- the already observed 2026 standings snapshot and its metadata;
+- actual forecast source snapshots in `cache/forecasts`;
+- actual T1 date witnesses, source snapshots and states in `cache/t1`;
+- the calendar-evidence snapshot, append-only forecast/outcome/operation ledgers,
+  real receipts, and derived evaluation/status reports.
+
+Do not copy credentials, environment files, browser profiles, lock files or
+unrelated downloaded datasets. The operator stages only a fixed list of state
+files and content-addressed witness/snapshot filenames. Private raw inputs never
+enter the static export. Do not make this repository or its state branch public.
+
+Pause the scheduled writer and wait for its in-progress run before a manual
+release/state edit. Reconcile conflicts explicitly; never reset, force-push or
+replace an existing ledger. The operator checks the private repository identity,
+its branch, clean state and remote head before doing work. A conflicting push
+stops the transaction before the next external action.
+
+## Workflow controls
+
+The workflow is registered on the default branch, checks out the operations
+branch with full Git history, and uses ordinary Ubuntu hosted runners. It has
+only repository-content write permission; it does not run on pull requests.
+Approved numerical dependencies are pinned in `requirements.txt`; Wrangler is
+fixed at `4.158.0`. Publication verification uses built-in Node HTTP facilities.
+No cache or expiring workflow artifact is the authoritative data store.
+
+Required repository variables:
+
+- `MLB_ZERO_SPEND_VERIFIED=true` only after inspecting the actual blocking $0
+  Actions budget. This is an operator attestation, not a billing API response.
+- `MLB_AUTOMATION_ENABLED=true` only after successful hosted checks and recovery
+  evidence. An absent/false value keeps scheduled jobs disabled.
+
+Required encrypted repository secrets for publication:
+
+- `MLB_CLOUDFLARE_ACCOUNT_ID`;
+- `MLB_CLOUDFLARE_API_TOKEN`, using the smallest available access to the existing
+  `mlbpredictions` Worker. No broader existing personal token should be copied.
+
+Manual dispatch offers `check` (validate/dry-run only), `publish` (publish the
+actual retained archive), and `operate` (collect within the target window).
+The check does not require hosting credentials. A manual publish is useful for
+the real pre-season trial without creating synthetic future forecasts.
+
+Scheduled execution is bounded to January 2–September 28, 2027. The daily
+12:17 UTC baseline collects earlier-date witnesses, including zero-game dates.
+From March 24, additional 00:17/06:17/18:17 attempts can update eligible records.
+The window check happens before tool installation; delayed daily runs retain
+their baseline identity rather than being discarded for arriving after 12 UTC.
+The Python operator independently refuses automatic collection/publication
+outside the window. An official calendar extension requires separately sourced
+review before changing these dates; scores never determine an extension.
+
+Each attempt catches up at most seven missing/incomplete source dates. A gap
+remains a gap until genuine source evidence is observed. Yesterday is rechecked
+when the bounded catch-up batch has room. Older corrections can be collected
+explicitly through the existing collector under the same writer policy; this
+cadence is not a guarantee of discovering every later official correction.
+
+## Durable publication sequence
+
+1. Recover any unfinished publication intent before collecting more evidence.
+2. Collect actual observations/forecasts and run the read-only evaluator.
+3. Commit and push those records to the private branch. Let this source be A.
+4. Rebuild A, hash every export file, then commit/push its publication intent.
+5. Publish that exact static export, with no Worker script or bindings.
+6. Verify the active provider version, exact public bytes and required headers.
+7. Append the real verification receipt, reevaluate coverage, and commit/push
+   the completion. Only then declare the transaction complete.
+
+The latest state commit contains receipts for an earlier published source.
+**The live source is the completed intent's source A, not automatically the
+latest branch commit.** This avoids self-containing receipt/hash circularity.
+
+A restart reconstructs the original pending source/export. It can verify the
+already serving release or retry that exact export. Later verification records
+the later time; it never backdates availability. A failed final push means the
+next fresh runner must reconcile the durable pending intent again. Private
+history is auditable, not deletion-proof against an account administrator.
+
+## Verification and limits
+
+Eleven local checks cover date bounds, catch-up gaps, journal tampering, private
+file staging, missing cost gates, failed durable commits, real two-writer Git
+conflicts, restart recovery and retained late verification time. They are
+synthetic and do not add production forecasts. The workflow YAML parses.
+
+Still required before activation: final integrated source/policy lock, private
+branch bootstrap, scoped hosting credentials, measured fresh-runner check and
+publication, hosted restart/recovery checks, and confirmation that the blocking
+$0 cap remains in place. Scheduled runs can be delayed, dropped or quota-blocked.
+Those failures must appear as missing coverage, without paid fallback. This
+workflow does not guarantee uptime, accuracy or either 95-point review gate.

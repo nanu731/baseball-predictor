@@ -1,0 +1,87 @@
+name: MLB forecast operation
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Validate only, publish existing actual evidence, or collect within the 2027 window
+        required: true
+        default: check
+        type: choice
+        options: [check, publish, operate]
+  schedule:
+    - cron: '17 12 * * *'
+    - cron: '17 0,6,18 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mlb-private-forecast-writer
+  cancel-in-progress: false
+
+jobs:
+  operate:
+    if: >-
+      github.event.repository.private == true &&
+      vars.MLB_ZERO_SPEND_VERIFIED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || vars.MLB_AUTOMATION_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      MLB_ZERO_SPEND_VERIFIED: ${{ vars.MLB_ZERO_SPEND_VERIFIED }}
+      WRANGLER_SEND_METRICS: 'false'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - name: Check the operating window before installing tools
+        id: window
+        env:
+          SCHEDULED_RUN: ${{ github.event_name == 'schedule' }}
+          SCHEDULE_EXPRESSION: ${{ github.event.schedule }}
+        run: |
+          proceed=true
+          if [ "$SCHEDULED_RUN" = 'true' ]; then
+            current_date=$(date -u +%F)
+            if [[ "$current_date" < '2027-01-02' || "$current_date" > '2027-09-28' ]]; then
+              proceed=false
+            elif [[ "$current_date" < '2027-03-24' && "$SCHEDULE_EXPRESSION" != '17 12 * * *' ]]; then
+              proceed=false
+            fi
+          fi
+          echo "proceed=$proceed" >> "$GITHUB_OUTPUT"
+      - name: Check out durable private state with its full history
+        if: steps.window.outputs.proceed == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: codex/operations
+          fetch-depth: 0
+      - name: Use the approved Python runtime
+        if: steps.window.outputs.proceed == 'true'
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Install approved pinned tools
+        if: steps.window.outputs.proceed == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check -r requirements.txt
+          npm install --prefix "$RUNNER_TEMP/mlb-deploy" --no-audit --no-fund wrangler@4.158.0
+      - name: Configure the operational commit identity
+        if: steps.window.outputs.proceed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Validate operator failure safeguards
+        if: steps.window.outputs.proceed == 'true'
+        run: python -m unittest test_operate -q
+      - name: Capture or publish only through the durable transaction
+        if: steps.window.outputs.proceed == 'true'
+        env:
+          REQUESTED_MODE: ${{ inputs.mode || 'operate' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.MLB_CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.MLB_CLOUDFLARE_API_TOKEN }}
+        run: |
+          python operate.py "$REQUESTED_MODE" --wrangler "$RUNNER_TEMP/mlb-deploy/node_modules/.bin/wrangler"
