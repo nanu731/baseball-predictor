@@ -92,3 +92,18 @@ corrected before this measurement; production evidence was unchanged. The
 acknowledgment is synthetic, and network/push timing is excluded. A normal
 publication invokes this helper twice. No hosted success is inferred from this
 local result.
+
+The [optimized hosted check](https://github.com/nanu731/baseball-predictor/actions/runs/43355381293)
+passed all 149 Python tests, all five JavaScript scripts and three independent
+season-size exports. Fixture preparation took 59.19 seconds; capture/evaluation
+and all three exports took 190.30 seconds. Export times were 60.52, 60.46 and
+60.92 seconds, each validating 2,423 records and passing the unchanged public
+contract. Peak measured process RSS was 402,735,104 bytes. Exact results are in
+`benchmark_r3_hosted_optimized.json`. The fixture was never published.
+
+This measures the repeated export work, not a season-size live transaction:
+source retrieval, network publication, Git archive/push, the operator's extra
+reconciliation work and primary-checkpoint bootstrap are separately excluded
+from that benchmark. Local reconciliation evidence and actual publication
+trials are separate measurements; their timings are not combined into a claimed
+hosted full-season observation. The original failed baseline remains preserved.

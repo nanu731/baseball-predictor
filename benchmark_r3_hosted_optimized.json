@@ -1,0 +1,122 @@
+{
+  "run_url": "https://github.com/nanu731/baseball-predictor/actions/runs/43355381293",
+  "conclusion": "success",
+  "measured_scope": "Isolated capture, evaluation and three independent exports; no fixture publication or actual future outcomes",
+  "full_python_tests": 149,
+  "benchmark": {
+    "synthetic_only": true,
+    "source_commit": "03d603687e02e4c8f88acc9bccc82d5611c33b09",
+    "hardware": "Linux-7.0.0-1017-azure-x86_64-with-glibc2.39",
+    "prepare_seconds": 59.187472571,
+    "benchmark_script_sha256": "39f6e173aa5e58a7be26428be3a29eae768b4821a258ca1b2cffe8dc7773986f",
+    "python": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+    "validators_mocked": false,
+    "injected": [
+      "clock",
+      "cached HTTP response"
+    ],
+    "budget_seconds": 420.0,
+    "stages": [
+      {
+        "stage": "capture",
+        "status": "passed",
+        "wall_seconds": 2.770534867000009,
+        "peak_process_rss_bytes": 316690432,
+        "detail": {
+          "schema_version": 1,
+          "capture_mode": "manual_selected_date",
+          "forecast_type": "experimental_shadow_t1",
+          "attempted_date": "2027-09-08",
+          "checked_at": "2027-09-08T16:00:00+00:00",
+          "model_version": "season-reset-t1-382d874f5eea",
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "processed_through_date": "2027-09-07",
+          "publication_verified": false,
+          "status": "recorded",
+          "reason": "shadow_records_created",
+          "added": 15,
+          "unavailable_games": [],
+          "ledger_sha256": "07dc92b2cc4bb8dc4f94fe819413b7b7badc5b58b70110c2c348c7affc352381",
+          "recorded_shadow_forecasts": 2423
+        },
+        "worker_compute_seconds": 1.6113114670000073
+      },
+      {
+        "stage": "evaluate",
+        "status": "passed",
+        "wall_seconds": 5.626927671000004,
+        "peak_process_rss_bytes": 402735104,
+        "detail": {
+          "p0_forecast_records": 2423,
+          "t1_forecast_records": 2423,
+          "outcome_records": 2400,
+          "resolved_game_outcomes": 2400,
+          "expected_games": 2415,
+          "outcomes_outside_expected_manifest": []
+        },
+        "worker_compute_seconds": 4.491192237000007
+      },
+      {
+        "stage": "export",
+        "status": "passed",
+        "wall_seconds": 60.516381534999994,
+        "peak_process_rss_bytes": 338825216,
+        "detail": {
+          "public_bytes": 30610708,
+          "validated_forecasts": 2423,
+          "archive_validation": "build_static.public_shadow"
+        },
+        "worker_compute_seconds": 59.35472396200001
+      },
+      {
+        "stage": "export_repeat_2",
+        "status": "passed",
+        "wall_seconds": 60.46491398300003,
+        "peak_process_rss_bytes": 338669568,
+        "detail": {
+          "public_bytes": 30610708,
+          "validated_forecasts": 2423,
+          "archive_validation": "build_static.public_shadow"
+        },
+        "worker_compute_seconds": 59.300604489999984
+      },
+      {
+        "stage": "export_repeat_3",
+        "status": "passed",
+        "wall_seconds": 60.923629860999995,
+        "peak_process_rss_bytes": 339136512,
+        "detail": {
+          "public_bytes": 30610708,
+          "validated_forecasts": 2423,
+          "archive_validation": "build_static.public_shadow"
+        },
+        "worker_compute_seconds": 59.77255112900002
+      }
+    ],
+    "primary_checkpoint_and_network_publish_measured": false,
+    "scope": "capture, evaluator, three independent exports; excludes Git extraction and operator reconciliation",
+    "independent_export_processes": 3,
+    "wall_seconds": 190.303817261,
+    "pending_intent_retained": true,
+    "bytes": {
+      "forecast_ledger.jsonl": 3149940,
+      "t1_forecast_ledger.jsonl": 34277653,
+      "game_observations.jsonl": 3161534,
+      "outcome_ledger.jsonl": 1941600
+    },
+    "base_games": 2400,
+    "transaction_compute_seconds": 190.30238791700003,
+    "configured_attempts": 861,
+    "projected_compute_minutes": 2730.8392666089508,
+    "projected_rounded_compute_job_minutes": 3444,
+    "projection_excludes": [
+      "tool installation",
+      "checkout/push",
+      "Git source extraction",
+      "operator reconciliation",
+      "network fetch",
+      "publication",
+      "checkpoint bootstrap"
+    ]
+  }
+}
