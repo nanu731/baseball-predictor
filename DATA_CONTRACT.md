@@ -490,3 +490,13 @@ This is a real 2026 observation of the published 2027 calendar, not a fabricated
 cover revisions/extensions, cutoff durability, malformed/ambiguous metadata,
 raw tampering, future cutoffs and read-only verification. Original game/model
 data and all forecast/outcome records are unchanged.
+
+## Canonical team registry
+
+`fetch_data.KNOWN_TEAM_IDS` is the shared immutable set of the 30 canonical
+franchise keys derived from `MLB_TEAM_IDS`. `canonical_team_id(value)` applies
+only the approved `OAK` → `ATH` alias and raises `ValueError` for every unknown
+code, including three-letter placeholders such as `ZZZ`. The collector checks
+both canonical membership and distinct franchises before accepting a game;
+source game IDs stay unchanged. Training may require direct membership in the
+same set without mutating frozen frames or silently fitting a new model.

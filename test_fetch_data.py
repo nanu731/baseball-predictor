@@ -64,6 +64,12 @@ class DataTests(unittest.TestCase):
         self.assertEqual(rows[0]["home_team_id"], "ATH")
         self.assertEqual(rows[0]["game_id"], "OAK202504010")
 
+    def test_unknown_team_codes_fail_after_only_the_approved_alias(self):
+        for preseason in (False, True):
+            for bad in (record(home="ZZZ"), record(away="ZZZ"), record(home="OAK", away="ATH")):
+                with self.subTest(preseason=preseason, teams=(bad[3], bad[6])), self.assertRaises(ValueError):
+                    parse_season(archive([bad]), 2025, "now", preseason=preseason)
+
     def test_invalid_source_data_fails_closed(self):
         for values in [record(day="20240230"), record(away_score="-1"),
                        record(away_score=""), record(home="LAN"), record()[:-1]]:
