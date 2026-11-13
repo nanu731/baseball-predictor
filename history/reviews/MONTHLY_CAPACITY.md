@@ -63,9 +63,25 @@ A separate read-only laptop probe at `2026-11-13T04:41:00.782Z` verified all 18 
 
 The account's $0 blocking control prevents an authorized paid fallback; it does **not** guarantee available minutes, timely starts, successful publication or season coverage. No paid runner, enlarged allowance, artifact storage or new cache was enabled. Quota-blocked, failed or missed attempts must remain missing coverage. Full-season runtime, provider latency, actual future scheduling and the fixed endpoint cost require their own evidence; passing this arithmetic does not close them.
 
+## Optimized measured computation and network sensitivity
+
+The optimized [hosted run 43368693077](TRANSACTION_HOSTED_RESULTS.md#optimized-candidate--completed-hosted-repeat) passed at source `75b7459`: **197.328 seconds ordinary estimate; 369.267 seconds recovery plus ordinary**. It retained all integrity assertions and the same external request inventory. The complete rehearsal job lasted **535 seconds**, including fixture construction/interruption and checks: **nine rounded Linux minutes / $0.054 included compute**. This is not a production-job duration. The corrected baseline, cancelled attempt, optimized repeat and previously measured manual check together account for `11 + 4 + 9 + 1 = 25` observed rounded minutes / $0.150 included compute; this is a scoped subtotal, not the account's whole bill or every project run.
+
+Reuse the separately stated 52-second setup/routine-safeguard allowance. For a combined recovery transaction, other assumed external work is 12 seconds for source responses, four for metadata responses, eight for pushes, one for the preflight fetch and 30 for two upload/provider operations: **55 seconds**. Initial checkout is already in setup. The following public-response assumptions include full bodies, so no second transfer allowance is added:
+
+| Mean seconds per complete public response | Combined public-response allowance | Total combined seconds | Margin below 600 seconds |
+| --- | ---: | ---: | ---: |
+| 0.10 | 53.50 | 529.767 | 70.233 |
+| 0.15 | 80.25 | 556.517 | 43.483 |
+| 0.20 | 107.00 | 583.267 | 16.733 |
+| 0.25 | 133.75 | 610.017 | **−10.017 (shortfall)** |
+| 0.50 | 267.50 | 743.767 | **−143.767 (shortfall)** |
+
+Ordinary work uses 180 public responses, 12 source responses, two metadata responses, six pushes, one preflight fetch and one assumed 15-second upload/provider operation. At 0.10 seconds per public response it totals **303.328 seconds**; at 0.25 it totals **330.328 seconds**. Both round to six minutes including all stated allowances. The combined 0.10–0.20 scenarios round to nine or ten minutes; the monthly table conservatively uses ten. The retained release reviewer accepts this as a **bounded best-effort envelope**, not observed full-season internet latency or guaranteed coverage. Actual provider/upload/checkout time, routine safeguards or transport can exceed any of these assumptions, including when a request never reaches its individual timeout. Treat an overrun as failed/missing coverage with retained recovery intent. No runtime limit or validation was weakened.
+
 ## Monthly planning scenarios including extra attempts
 
-The following **planning allocations**, pending the optimized complete transaction's measured envelope, charge six rounded minutes for each ordinary collection opportunity, ten for each recovery-plus-ordinary opportunity, ten for each of October's four checkpoint opportunities, and one for each guard-only job. The degraded scenario replaces up to 20 ordinary opportunities per month with recovery opportunities; it does not add recovery twice. An actual job can exceed these assumed billed costs or fail to finish. The checkpoint's full computation is not measured by this rehearsal; allocating ten minutes does not establish that it completes.
+The following **planning allocations**, informed by the qualified optimized scenarios above, charge six rounded minutes for each ordinary collection opportunity, ten for each recovery-plus-ordinary opportunity, ten for each of October's four checkpoint opportunities, and one for each guard-only job. The degraded scenario replaces up to 20 ordinary opportunities per month with recovery opportunities; it does not add recovery twice. An actual job can exceed these assumed billed costs or fail to finish. The checkpoint's full computation is not measured by this rehearsal; allocating ten minutes does not establish that it completes.
 
 Every month additionally reserves **83 Linux minutes**: four manual checks at two minutes, two manual releases at ten, four separate failed/retry attempts at ten, and one isolated benchmark at fifteen. These are explicit scenario quantities, not new scheduled work or guaranteed limits; a retry that is already one of the scheduled recovery jobs must not also be counted in the extra-attempt pool. Retain failed-attempt cost even when no forecast is published. Existing measured small-site check cost is one rounded minute; two here is an allowance. No hosted artifact upload/storage was added for these reports.
 

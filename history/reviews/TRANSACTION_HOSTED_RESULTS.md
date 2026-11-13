@@ -43,3 +43,24 @@ Six independent immutable rebuilds, three evaluations and three reconciliations 
 There were 12 Git archives totaling 1,407,375,360 uncompressed bytes. The final export had 180 public assets totaling 34,071,215 bytes. Substituted external work comprised 535 public responses / 95,292,797 bytes, 12 source responses / 68,089 bytes, three provider metadata calls and one repository metadata call; actual remote pushes and publisher uploads were substituted too. **This pass establishes hosted computation and transaction correctness for this fixture, not real full-season network completion within 600 seconds.** The 124.402 seconds remaining before that limit must also cover setup, routine safeguards and all external work; scenarios belong in [monthly capacity](MONTHLY_CAPACITY.md).
 
 Decoded provider log: `/private/tmp/mlb-hosted-43366371122.log`, SHA-256 `5d9846699e8376d4e6738cd0065be0fdbfa4570f43c0a3170839a1151572a427`. Extracted complete report: `/private/tmp/mlb-hosted-43366371122-report.json`, SHA-256 `dc2164b54d0b1956da1bf60c89a0707fad994c4cef729d43daaa97493a76e1a0`. The complete report also remains in the private provider log. No synthetic evidence was published and no new grade is awarded by this report.
+
+## Optimized candidate — completed hosted repeat
+
+[Run 43368693077](https://github.com/nanu731/baseball-predictor/actions/runs/43368693077), job `131699107022`, **passed** at exact source `75b7459c5f310d3008071a340af54c90f2b31016`. This includes the loader fix and witness-reuse implementation `2147956`, plus the unpublished `ff633439...` lock candidate. Both harness hashes are unchanged from the preceding completed run. Independent semantic acceptance is recorded in [the retained ML review](AUDIT_R3_ML_WITNESS_REUSE_ACCEPTANCE.md).
+
+| Measured scope | Seconds |
+| --- | ---: |
+| Recovery followed by ordinary transaction | 369.267 |
+| Recovery `finish_publication` span | 171.939 |
+| Ordinary estimate (combined less recovery span) | 197.328 |
+| Fresh local clone setup, outside transaction | 0.214 |
+| Complete preparation step | 131.001 |
+| Complete measurement step including harness checks | 371.730 |
+
+The actual hosted computation is 106.331 seconds lower than the preceding 475.598-second sample (22.4%). These are two single runs on the same configured runner class, not identical physical hardware: the earlier kernel identifies Azure and this one AWS. Both report two CPUs and Python 3.13.18. The separate same-fixture [local profile](WITNESS_VALIDATION_PROFILE.md) supplies the more direct evidence about the removed repeated reads; neither comparison is a statistical latency guarantee.
+
+All six rebuilds, three evaluations, three reconciliations, 168 seed audits, 535 substituted public responses / 95,292,797 bytes and 12 source responses ran. Final counts and integrity assertions match the earlier run: 2,438 P0 and T1 rows each, 5,533 witnesses, 2,416 outcomes, 171 receipts, preserved prefixes, no duplicate forecast IDs, no pending intent, current derived inputs and clean matching local/remote heads. No validator was mocked. Final public asset count/bytes remain 180 / 34,071,215. Twelve Git archives totaled 1,408,307,200 uncompressed bytes. Peak sampled process-tree RSS was 1,063,329,792 bytes.
+
+Provider timestamps: preparation `04:56:40.3397705Z`; measurement `04:58:51.3405749Z`; evidence retention `05:05:03.0705259Z`. External services remain substituted. The unchanged 600-second production limit leaves 230.733 seconds before setup, safeguards and external work; passing and failing network scenarios are reported separately in [monthly capacity](MONTHLY_CAPACITY.md). This run neither publishes the candidate nor supplies actual 2027 evidence.
+
+Decoded log `/private/tmp/mlb-hosted-43368693077.log`, SHA-256 `853bd844fd6de851d7d0bf755c863457586f3360112384224a69f41dab93a772`; extracted report `/private/tmp/mlb-hosted-43368693077-report.json`, SHA-256 `5b0e12700ce1fc1ba2aec41a6fd6efd1f1dfd2c4689915b1147dbbf62b83c8a0`. Full evidence remains in the private provider run. Root's final candidate verification separately passed 164 Python tests in 34.706 seconds and all five Node test files; these are regression checks, not additional independent performance samples.
