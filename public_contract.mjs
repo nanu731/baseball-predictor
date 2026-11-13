@@ -171,6 +171,7 @@ export function validatePicksDay(data){
       requireValue(!quoteIds.has(quoteId),'duplicate bookmaker selection');quoteIds.add(quoteId);
       requireValue(['h2h','spreads','totals'].includes(item.market)&&['home','away','over','under'].includes(item.side)&&finite(item.decimal_price)&&item.decimal_price>1,'market quote');
       requireValue(item.market==='h2h'?item.line===null:finite(item.line)&&Number.isInteger(item.line*2),'straight market line');
+      requireValue(item.market==='totals'?item.line>0&&finite(item.line_delta)&&Math.abs(item.line_delta-(row.expected_home_runs+row.expected_away_runs-item.line))<1e-9:item.line_delta===null,'model total difference');
       requireValue(['model_win_probability','push_probability','model_loss_probability','market_probability'].every(key=>probability(item[key]))&&Math.abs(item.model_win_probability+item.push_probability+item.model_loss_probability-1)<1e-9,'market probabilities');
       requireValue(item.model_conditional_probability===null||probability(item.model_conditional_probability),'conditional win chance');
       requireValue(item.edge===null||(finite(item.edge)&&Math.abs(item.edge)<=1),'market difference');
