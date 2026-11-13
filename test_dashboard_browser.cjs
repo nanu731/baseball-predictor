@@ -95,6 +95,18 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
    assert.match(await testPage.locator('#market-comparison').innerText(),/not a market consensus/);
    assert.match(await testPage.locator('#market-comparison').innerText(),/Run line · research/);
    assert.equal(requests.some(url=>url.endsWith('/api/run-distribution.json')),false);
+   let started,release;
+   const begun=new Promise(resolve=>{started=resolve;}),gate=new Promise(resolve=>{release=resolve;});
+   const delayedModel=async route=>{started();await gate;await route.fulfill({contentType:'application/json',body:model});};
+   await testPage.route('**/api/model.json',delayedModel);
+   await testPage.locator('#refresh').click();await begun;
+   try{
+    for(const id of ['daily-picks','market-comparison'])assert.equal(await testPage.locator('#'+id).getAttribute('aria-busy'),'true');
+    assert.equal(await testPage.locator('.pick-name,.comparison-table').count(),0);
+    assert.equal(await testPage.locator('#picks-source').innerText(),'');assert.equal(await testPage.locator('#market-source').innerText(),'');
+   }finally{release();}
+   await testPage.waitForFunction(()=>!document.querySelector('#refresh').disabled);await testPage.locator('.comparison-table').waitFor();
+   await testPage.unroute('**/api/model.json',delayedModel);
    await testPage.route('**/api/picks-days/*.json',route=>route.fulfill({contentType:'application/json',body:day+' '}));
    await testPage.locator('#market-date').dispatchEvent('change');await testPage.waitForFunction(()=>document.querySelector('#market-comparison').innerText.includes('Saved snapshot unavailable'));
    assert.equal(await testPage.locator('.comparison-table').count(),0);

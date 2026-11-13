@@ -416,6 +416,7 @@ $('refresh').addEventListener('click',async()=>{
   $('refresh').disabled=true;evidence=null;schedule=null;recordedArchive=null;marketsIndex=null;archiveRows=[];archiveReady=false;++archiveRequest;++marketRequest;
   empty($('games'),'Refreshing data…','Loading model evidence and schedule.');$('games').setAttribute('aria-busy','true');empty($('model-results'),'Refreshing model evidence…','Waiting for the current evidence file.');replay=null;++replayRequest;replayLoading=false;$('replay-date').disabled=true;
   $('archive-chart').replaceChildren();empty($('replay-games'),'Refreshing replay…','Previous model values are cleared during refresh.');empty($('archive-records'),'Refreshing archive…','Checking recorded evidence.');
+  for(const [id,source] of [['daily-picks','picks-source'],['market-comparison','market-source']]){empty($(id),'Refreshing saved snapshots…','Checking model and market identities.');$(id).setAttribute('aria-busy','true');$(source).textContent='';}
   await loadEvidence();await loadSchedule();if(!$('replay').hidden)await loadArchive();for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);$('refresh').disabled=false;
 });
 for(const id of ['team','archive-team'])$(id).replaceChildren(new Option('All teams','all'),...Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b])).map(code=>new Option(names[code],code)));
