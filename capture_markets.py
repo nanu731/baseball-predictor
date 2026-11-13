@@ -1,4 +1,4 @@
-"""Private DraftKings full-game quotes; capture(root, moment, games) returns dated prices, never picks."""
+"""Private bookmaker full-game quotes; capture(root, moment, games) returns dated prices, never picks."""
 import argparse
 from datetime import datetime, timedelta, timezone
 import fcntl
@@ -15,6 +15,10 @@ from fetch_data import KNOWN_TEAM_IDS, atomic_write
 
 URL = "https://api.the-odds-api.com/v4/sports/baseball_mlb/odds?regions=us&markets=h2h,spreads,totals&oddsFormat=american&dateFormat=iso"
 RULES_URL = "https://sportsbook.draftkings.com/help/sport-rules/baseball"
+BOOKMAKERS = {
+    "draftkings": ("DraftKings", RULES_URL),
+    "fanduel": ("FanDuel", "https://policies.fanduel.com/SB/NY/2026-10-15T13-55-08.html"),
+}
 MAX_AGE = timedelta(hours=1)
 MAX_BYTES = 2_000_000
 TEAM_NAMES = dict(zip((
@@ -48,7 +52,7 @@ def market_prices(market, home, away, captured, evaluated):
     if updated > captured or evaluated - updated > MAX_AGE:
         raise ValueError("Missing, future or stale market time")
     rows = market["outcomes"]
-    if not isinstance(rows, list) or len(rows) != 2 or any(row.get("description") for row in rows):
+    if not isinstance(rows, list) or len(rows) != 2 or any(not isinstance(row, dict) or row.get("description") for row in rows):
         raise ValueError("Expected two straight full-game selections")
     sides = {row["name"]: row for row in rows}
     key = market["key"]
@@ -72,8 +76,10 @@ def market_prices(market, home, away, captured, evaluated):
     return result
 
 
-def quotes(raw, games, captured_at, evaluated_at):
+def quotes(raw, games, captured_at, evaluated_at, *, schema_version=2):
     """Match exact team/start identities; never guess which doubleheader game a quote describes."""
+    if type(schema_version) is not int or schema_version not in (1, 2):
+        raise ValueError("Unsupported market schema")
     captured, evaluated = timestamp(captured_at), timestamp(evaluated_at)
     if captured > evaluated or evaluated - captured > MAX_AGE:
         raise ValueError("Future or stale snapshot")
@@ -104,26 +110,44 @@ def quotes(raw, games, captured_at, evaluated_at):
             unavailable.append({"game_id": game["game_id"], "reason": reason})
             continue
         source = matched[0]
-        books = [book for book in source["bookmakers"] if book["key"] == "draftkings" and book["title"] == "DraftKings"]
-        if len(books) != 1:
-            unavailable.append({"game_id": game["game_id"], "reason": "draftkings_unavailable_or_ambiguous"})
-            continue
-        markets, missing = {}, {}
-        for name in ("h2h", "spreads", "totals"):
-            candidates = [market for market in books[0]["markets"] if market["key"] == name]
-            try:
-                if len(candidates) != 1:
-                    raise ValueError("Missing or duplicate market")
-                markets[name] = market_prices(candidates[0], source["home_team"], source["away_team"], captured, evaluated)
-            except (KeyError, TypeError, ValueError, OverflowError):
-                missing[name] = "missing_invalid_or_stale"
-        if not markets:
-            unavailable.append({"game_id": game["game_id"], "reason": "no_valid_markets"})
-            continue
-        accepted.append({**{key: game[key] for key in ("game_id", "official_date", "scheduled_start", "home_team_id", "away_team_id")},
-            "provider_event_id": source["id"], "bookmaker": "DraftKings", "bookmaker_key": "draftkings",
-            "last_update": min(market["last_update"] for market in markets.values()), "markets": markets,
-            "unavailable_markets": missing})
+        source_books = source["bookmakers"]
+        if schema_version == 2:
+            if not isinstance(source_books, list):
+                raise ValueError("Invalid bookmaker list")
+            source_books = [book for book in source_books if isinstance(book, dict) and "key" in book]
+        targets = {"draftkings": BOOKMAKERS["draftkings"]} if schema_version == 1 else BOOKMAKERS
+        for book_key, (title, rules_url) in targets.items():
+            absent = {"game_id": game["game_id"]}
+            if schema_version == 2:
+                absent.update(bookmaker_key=book_key, bookmaker=title)
+            books = [book for book in source_books if book["key"] == book_key
+                     and (schema_version != 1 or book["title"] == title)]
+            if len(books) != 1 or books[0].get("title") != title:
+                reason = "draftkings_unavailable_or_ambiguous" if schema_version == 1 else "bookmaker_unavailable_or_ambiguous"
+                unavailable.append({**absent, "reason": reason})
+                continue
+            markets, missing = {}, {}
+            source_markets = books[0].get("markets") if schema_version == 2 else books[0]["markets"]
+            if schema_version == 2:
+                source_markets = [market for market in source_markets if isinstance(market, dict) and "key" in market] if isinstance(source_markets, list) else []
+            for name in ("h2h", "spreads", "totals"):
+                candidates = [market for market in source_markets if market["key"] == name]
+                try:
+                    if len(candidates) != 1:
+                        raise ValueError("Missing or duplicate market")
+                    markets[name] = market_prices(candidates[0], source["home_team"], source["away_team"], captured, evaluated)
+                except (KeyError, TypeError, ValueError, OverflowError):
+                    missing[name] = "missing_invalid_or_stale"
+            if not markets:
+                unavailable.append({**absent, "reason": "no_valid_markets"})
+                continue
+            selected = {**{key: game[key] for key in ("game_id", "official_date", "scheduled_start", "home_team_id", "away_team_id")},
+                "provider_event_id": source["id"], "bookmaker": title, "bookmaker_key": book_key,
+                "last_update": min(market["last_update"] for market in markets.values()), "markets": markets,
+                "unavailable_markets": missing}
+            if schema_version == 2:
+                selected["bookmaker_rules_url"] = rules_url
+            accepted.append(selected)
     return accepted, unavailable
 
 
@@ -151,11 +175,18 @@ def append(path, row):
         os.fsync(output.fileno())
 
 
-def empty_result(at):
-    return {"schema_version": 1, "status": "unavailable", "reason": "no_eligible_games", "source": "the_odds_api",
-        "captured_at": None, "evaluated_at": at.isoformat(), "bookmaker": "DraftKings", "snapshot_sha256": None,
+def empty_result(at, *, schema_version=2):
+    if type(schema_version) is not int or schema_version not in (1, 2):
+        raise ValueError("Unsupported market schema")
+    result = {"schema_version": schema_version, "status": "unavailable", "reason": "no_eligible_games", "source": "the_odds_api",
+        "captured_at": None, "evaluated_at": at.isoformat(), "snapshot_sha256": None,
         "games": [], "unavailable_games": [], "market_scope": "full_game_including_extra_innings",
-        "bookmaker_rules_url": RULES_URL, "irregular_game_settlement": "requires_separate_rules_review"}
+        "irregular_game_settlement": "requires_separate_rules_review"}
+    if schema_version == 1:
+        result.update(bookmaker="DraftKings", bookmaker_rules_url=RULES_URL)
+    else:
+        result["bookmakers"] = [book[0] for book in BOOKMAKERS.values()]
+    return result
 
 
 def eligible_games(games, at):
@@ -287,12 +318,14 @@ def verify_capture(root, result, games, issued_at):
         raise ValueError("Invalid saved market result")
     issued = timestamp(issued_at if isinstance(issued_at, str) else issued_at.isoformat())
     evaluated = timestamp(result["evaluated_at"])
-    expected = empty_result(evaluated)
+    version = result["schema_version"]
+    expected = empty_result(evaluated, schema_version=version)
     has_snapshot = result["snapshot_sha256"] is not None
     keys = set(expected) | ({"quota", "cached"} if has_snapshot else set())
     if set(result) != keys or evaluated > issued:
         raise ValueError("Invalid saved market fields or evaluation time")
-    constants = ("schema_version", "source", "bookmaker", "market_scope", "bookmaker_rules_url", "irregular_game_settlement", "evaluated_at")
+    constants = ("schema_version", "source", "market_scope", "irregular_game_settlement", "evaluated_at")
+    constants += ("bookmaker", "bookmaker_rules_url") if version == 1 else ("bookmakers",)
     if encoded({key: result[key] for key in constants}) != encoded({key: expected[key] for key in constants}):
         raise ValueError("Invalid saved market source or rules")
     if not has_snapshot:
@@ -326,7 +359,7 @@ def verify_capture(root, result, games, issued_at):
         expected.update(captured_at=snapshot["captured_at"], snapshot_sha256=snapshot["raw_sha256"],
                         quota=snapshot["quota"], cached=result["cached"])
         try:
-            accepted, missing = quotes(raw, eligible, snapshot["captured_at"], result["evaluated_at"])
+            accepted, missing = quotes(raw, eligible, snapshot["captured_at"], result["evaluated_at"], schema_version=version)
         except (KeyError, TypeError, ValueError, OverflowError):
             expected["reason"] = "snapshot_invalid_or_stale"
         else:
