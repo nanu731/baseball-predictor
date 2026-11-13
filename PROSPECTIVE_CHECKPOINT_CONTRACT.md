@@ -1,7 +1,13 @@
 # Prospective checkpoint integration contract
 
 Approved policy is `prospective_endpoint_policy.json`, implementing
-`PROSPECTIVE_COUNCIL_DECISION.md`. No real lock or checkpoint exists yet.
+`PROSPECTIVE_COUNCIL_DECISION.md`. The original real protocol lock was publicly
+verified at `2026-11-13T01:24:39.545Z`, with SHA-256
+`59fadc23f6941efb3c8f2c7a9b8011f609e283694972756ab9ff0fd29d84259a`.
+Its retained receipt binds release `8fd6e22ee511ccc098391390c739c24acbf6c6ab`;
+see `OPERATIONS_HOSTED_CHECKS.md`. No actual primary checkpoint exists yet.
+Later runtime changes require a new complete lock and timely receipt; the
+original publication does not attest changed working-tree bytes.
 
 ## Operator
 

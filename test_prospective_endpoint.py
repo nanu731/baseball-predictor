@@ -217,6 +217,8 @@ class EndpointTests(unittest.TestCase):
         self.assertFalse(result["independent_review_eligible"])
         self.assertFalse(result["promotion"])
         self.assertEqual((result["bootstrap_draws"], result["bootstrap_seed"]), (10000, 20261112))
+        self.assertEqual(result["calendar_blocks"], 5)
+        self.assertEqual(result["valid_bootstrap_fraction"], 1.0)
         for g in games[:11]:
             g["paired_p0"] = None
         result = gate_scores(games, "joint_pair", ["synthetic_future_input_violation"])
