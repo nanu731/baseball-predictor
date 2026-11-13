@@ -6,6 +6,8 @@ These are retained assessments of named historical commits. Original scores, fin
 
 The latest modeling review is [the R3 retained-reviewer follow-up](AUDIT_R3_FOLLOWUP.md): **86.8/100**, with the original **84.0/100** fresh-round assessment retained. A separate code-cleanup review does not supersede that model gate or authorize the final UX gate.
 
+The next remediation is tracked in the [individual deduction and acceptance matrix](AUDIT_R3_NEXT_STEPS.md), [council scope decision](REMEDIATION_COUNCIL.md), and [monthly capacity analysis](MONTHLY_CAPACITY.md). These documents do not award new grades.
+
 ## Original review round 1
 
 - [AUDIT_FIXES_R1](AUDIT_FIXES_R1.md)
