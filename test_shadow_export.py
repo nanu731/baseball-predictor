@@ -117,5 +117,47 @@ assert not any(name in sys.modules for name in ('numpy','pandas','sklearn','trai
         self.assertEqual(result.returncode, 0, result.stderr)
 
 
+class ImmutableShadowExportTests(unittest.TestCase):
+    def test_nonempty_extracted_export_uses_external_history_without_git_directory(self):
+        from benchmark_season import environment, prepare
+        with tempfile.TemporaryDirectory() as directory:
+            history, snapshot = Path(directory) / "history", Path(directory) / "snapshot"
+            prepare(history, 1)
+            shutil.copyfile(ROOT / "capture_forecasts.py", history / "capture_forecasts.py")
+            env = environment(history)
+            env.pop("GIT_DIR", None)
+            env.pop("GIT_WORK_TREE", None)
+            subprocess.run([sys.executable, "benchmark_season.py", "worker", str(history), "--stage", "evaluate"],
+                           cwd=history, env=env, check=True, capture_output=True, text=True)
+            subprocess.run(["git", "add", "-f", "."], cwd=history, check=True, capture_output=True)
+            subprocess.run(["git", "-c", "user.name=Synthetic Test", "-c", "user.email=synthetic@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qm", "Record isolated nonempty export fixture"],
+                           cwd=history, check=True, capture_output=True)
+            source = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=history, text=True).strip()
+            expected = subprocess.check_output(["git", "log", "-1", "--format=%H", source,
+                                               "--", "preseason_artifact.json"], cwd=history, text=True).strip()
+            snapshot.mkdir()
+            content = subprocess.check_output(["git", "archive", source], cwd=history)
+            with tarfile.open(fileobj=io.BytesIO(content)) as archive:
+                archive.extractall(snapshot)
+            self.assertFalse((snapshot / ".git").exists())
+            script = f"""from pathlib import Path
+import json
+from benchmark_season import clocks
+with clocks(Path({str(history)!r})):
+    from capture_forecasts import load_artifact
+    from build_static import build
+    assert load_artifact()[1]['artifact_git_commit'] == {expected!r}
+    output = build(Path('public-export'))
+    shadow = json.loads((output / 'api/t1-forecasts.json').read_text())
+    assert len(shadow['forecasts']) == 16
+    assert all(row['paired_p0']['artifact_git_commit'] == {expected!r} for row in shadow['forecasts'])
+"""
+            result = subprocess.run([sys.executable, "-c", script], cwd=snapshot,
+                env={**env, "MLB_HISTORY_REPOSITORY": str(history), "MLB_SOURCE_COMMIT": source},
+                capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
