@@ -34,7 +34,7 @@ ledger. Preparation took **30.20s**, separately. Capture/evaluation/three export
 processes took **124.46s total**, including subprocess startup; the exports took
 39.89s, 39.81s and 39.04s. Each validated all 2,423 forecasts. Peak reported stage
 process RSS was 468,074,496 bytes, and the synthetic pending intent was retained.
-Exact results: [CODE_CLEANUP_BENCHMARK.json](../history/reviews/CODE_CLEANUP_BENCHMARK.json).
+Exact results: [Season validation measurements](measurements/season-validation.json).
 
 This passed the local 420-second measurement budget. It does not prove hosted
 runtime, total monthly free capacity, full operator reconciliation, network

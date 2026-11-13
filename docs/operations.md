@@ -89,6 +89,23 @@ evidence cannot be hidden by an older successful snapshot. Missing/late acknowle
 cannot certify reconciliation; final status also requires post-end calendar
 attestation. This operational report creates no new numerical promotion gate.
 
+## Market-data configuration
+
+The recorded account uses The Odds API Starter FREE plan, with 500 credits per
+month and no paid fallback. Store authentication only in the encrypted
+`ODDS_API_KEY` repository secret. Set `MLB_ODDS_FREE_PLAN_VERIFIED=true` only
+after checking the actual free-plan account; the variable is an attestation,
+not a provider billing response. No secret value belongs in documentation,
+source, public assets or logs.
+
+Four daily refresh opportunities are best effort. Retain actual source timestamps
+and availability before the first games; a missing, inactive or exhausted feed
+remains unavailable rather than a fabricated current line. Configuration and
+successful authentication do not establish release or forecasting quality.
+The current R0/R1 score-model calibration checks failed, so comparisons remain
+research-only and value picks are suppressed. The frozen primary win model and
+its evaluation policy remain unchanged.
+
 ## Durable publication sequence
 
 1. Recover any unfinished publication intent before collecting more evidence.
