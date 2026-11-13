@@ -5,8 +5,9 @@ from pathlib import Path
 import shutil
 import subprocess
 import hashlib
+import re
 from datetime import datetime, timezone
-from validate_public_inputs import validate_inputs
+from validate_public_inputs import validate_inputs, number
 
 ROOT = Path(__file__).resolve().parent
 ATTRIBUTION = ('The information used here was obtained free of charge from and is copyrighted by Retrosheet. '
@@ -305,6 +306,10 @@ def public_run_distribution():
     pairs = set()
     if data['schema_version'] != 1 or data['input_season'] != 2026 or data['target_season'] != 2027:
         raise ValueError('Unexpected run model scope')
+    if (data['model_type'] not in ('unequal_score_poisson','unequal_score_negative_binomial')
+            or not re.fullmatch(r'r[01]-(?:poisson|nb)-[a-f0-9]{12}-[a-f0-9]{12}', data['model_version'])
+            or data['trained_seasons'] != list(range(2016,2026))):
+        raise ValueError('Unexpected run model identity')
     for row in data['matchups']:
         pair = row['home_team_id'], row['away_team_id']
         if pair in pairs or pair[0] == pair[1] or any(team not in teams for team in pair):
@@ -314,8 +319,21 @@ def public_run_distribution():
             settlement(row[name], 0)
         if not 0 <= row['tail_mass_bound'] <= 1e-12:
             raise ValueError('Unbounded score tail')
+        if (any(not number(row[key]) or row[key] < 0 for key in ('expected_home_runs','expected_away_runs'))
+                or not number(row['home_win_probability']) or not 0 <= row['home_win_probability'] <= 1):
+            raise ValueError('Invalid score expectation')
     if len(pairs) != 870:
         raise ValueError('Incomplete run model')
+    validation = data['validation']
+    allowed_checks = {'joint_log_score_improvement','margin_rps_noninferiority','total_rps_noninferiority','market_calibration'} | {
+        f'{year}_{market}_{check}' for year in (2023,2024) for market in ('margin','total') for check in ('dispersion','interval_coverage')}
+    if (type(validation['offline_validation_passed']) is not bool or validation['value_picks_eligible'] is not False
+            or validation['status'] != ('offline_checks_passed' if validation['offline_validation_passed'] else 'offline_validation_failed')
+            or set(validation['checks']) != allowed_checks or any(type(value) is not bool for value in validation['checks'].values())
+            or validation['offline_validation_passed'] != all(validation['checks'].values())
+            or validation['failed_checks'] != [key for key,value in validation['checks'].items() if not value]
+            or not number(validation['maximum_populated_bin_gap']) or not 0 <= validation['maximum_populated_bin_gap'] <= 1):
+        raise ValueError('Invalid run model validation status')
     result = pick(data, ('schema_version', 'model_version', 'model_type', 'input_season', 'target_season', 'trained_seasons'))
     result['validation'] = pick(data['validation'], ('status', 'offline_validation_passed', 'value_picks_eligible',
                                                     'failed_checks', 'maximum_populated_bin_gap'))

@@ -21,6 +21,18 @@ ORIGINAL_MANUAL_IDS = {
 
 
 class StaticExportTest(unittest.TestCase):
+    def test_run_model_export_omits_nested_private_fields(self):
+        data=json.loads((build_static.ROOT/'run_distribution_artifact.json').read_bytes())
+        data['matchups'][0]['private_secret']='TEST_ONLY_PRIVATE_SENTINEL'
+        data['matchups'][0]['margin']['raw_path']='TEST_ONLY_PRIVATE_SENTINEL'
+        data['validation']['private_path']='TEST_ONLY_PRIVATE_SENTINEL'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'run_distribution_artifact.json';path.write_text(json.dumps(data))
+            with patch.object(build_static,'ROOT',root):
+                self.assertNotIn('TEST_ONLY_PRIVATE_SENTINEL',json.dumps(build_static.public_run_distribution()))
+                data['matchups'][0]['expected_home_runs']='TEST_ONLY_PRIVATE_SENTINEL';path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,'expectation'): build_static.public_run_distribution()
+
     def test_public_operation_status_requires_matching_actual_attempt_evidence(self):
         from operate import append_event, encoded
         moment=datetime(2027,4,2,tzinfo=timezone.utc)
