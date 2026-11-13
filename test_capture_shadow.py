@@ -10,6 +10,7 @@ import pandas as pd
 from capture_forecasts import digest, encoded, event, read_ledger
 from capture_forecasts import record_snapshot
 from capture_shadow import (T1_LEDGER, complete_day_batch, run, save_day, validate_shadow_archive, verified_state)
+from capture_shadow import _state_from_validated_witnesses
 from fetch_data import MLB_TEAM_IDS
 from test_capture_forecasts import artifact as p0_fixture, game as game_fixture
 from train_reset import FEATURES, initialize_state
@@ -110,7 +111,7 @@ class ShadowTests(unittest.TestCase):
         self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z", source("2027-01-02", *games))
         with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
              patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)), \
-             patch("capture_shadow.verified_state", wraps=verified_state) as rebuild:
+             patch("capture_shadow._state_from_validated_witnesses", wraps=_state_from_validated_witnesses) as rebuild:
             self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 2)
             self.assertEqual(rebuild.call_count, 1)
             games[0]["gameDate"] = "2027-01-02T19:00:00Z"
@@ -135,6 +136,49 @@ class ShadowTests(unittest.TestCase):
             (self.cache / (witness["batch"]["source_sha256"] + ".json")).write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
                 validate_shadow_archive(self.root)
+
+    def test_archive_reads_witnesses_once_and_public_calls_reject_later_ledger_tampering(self):
+        save_day(source("2027-01-01"), "2027-01-01", "2027-01-02T10:00:00Z", self.cache)
+        game = fixture("2027-01-02", "Scheduled", "S")
+        self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z", source("2027-01-02", game))
+        game["gameDate"] = "2027-01-02T19:00:00Z"
+        self.command("issue", "2027-01-02", "2027-01-02T13:00:00Z", source("2027-01-02", game))
+        path = self.cache / "day_witnesses.jsonl"
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)), \
+             patch("capture_shadow.read_ledger", wraps=read_ledger) as reads:
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 2)
+            self.assertEqual(sum(call.args[0] == path for call in reads.call_args_list), 1)
+            state, _ = verified_state(self.initial, "2027-01-02", "2027-01-02T14:00:00Z", self.cache)
+            self.assertEqual(state["processed_through_date"], "2027-01-01")
+            self.assertEqual(sum(call.args[0] == path for call in reads.call_args_list), 2)
+            original = path.read_bytes()
+            path.write_bytes(original + original)
+            with self.assertRaisesRegex(ValueError, "Ledger identity check failed"):
+                validate_shadow_archive(self.root)
+            with self.assertRaisesRegex(ValueError, "Ledger identity check failed"):
+                verified_state(self.initial, "2027-01-02", "2027-01-02T14:00:00Z", self.cache)
+            self.assertEqual(sum(call.args[0] == path for call in reads.call_args_list), 4)
+
+    def test_archive_rejects_witness_append_or_tampering_during_validation(self):
+        save_day(source("2027-01-01"), "2027-01-01", "2027-01-02T10:00:00Z", self.cache)
+        self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z",
+                     source("2027-01-02", fixture("2027-01-02", "Scheduled", "S")))
+        path = self.cache / "day_witnesses.jsonl"
+        original = path.read_bytes()
+        batch_hash = read_ledger(path, "verified_day")[0]["batch_sha256"].encode()
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)):
+            for changed in (original + original, original.replace(batch_hash, b"0" * 64, 1)):
+                def change_after_reconstruction(*args, **kwargs):
+                    result = _state_from_validated_witnesses(*args, **kwargs)
+                    path.write_bytes(changed)
+                    return result
+                with self.subTest(changed=changed != original), \
+                     patch("capture_shadow._state_from_validated_witnesses", side_effect=change_after_reconstruction):
+                    with self.assertRaisesRegex(ValueError, "Witness ledger changed"):
+                        validate_shadow_archive(self.root)
+                path.write_bytes(original)
 
     def test_archive_rejects_unknown_prefix_and_prefix_missing_a_used_witness(self):
         for day in ("2027-01-01", "2027-01-02"):
