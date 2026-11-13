@@ -162,3 +162,31 @@ lock requires its own exact-byte public verification receipt satisfying
 their original bytes and cannot authorize this repair or acquire new timestamps.
 Appending this bound document does not make the old lock validate changed files;
 the repaired export needs the completed superseding lock/publication sequence.
+
+## 2026-11-13 UTC: reuse one validated witness snapshot per archive check
+
+The corrected hosted full-transaction rehearsal passed in 475.598 seconds before
+external services, leaving tight headroom inside the unchanged 600-second
+production job. A bounded local profile of one 2,438-forecast archive validation
+measured 41.070 seconds total: rereading and canonically validating the same
+witness ledger 171 times consumed 17.896 seconds. See
+[the retained hosted evidence](history/reviews/TRANSACTION_HOSTED_RESULTS.md).
+
+Authorize the smallest measured optimization: the archive validator may reuse
+its already validated witness rows within that single invocation when rebuilding
+its distinct historical states. The public state reconstruction entry point must
+still read and validate the ledger afresh. Use no process-wide or cross-call
+cache; retain every selected source-byte/hash, timing, complete-day coverage,
+state, probability and paired-model identity check. A later invocation must
+reject changed ledger or source bytes. This changes computation only, never
+model coefficients, historical predictions, eligibility or statistical rules.
+
+The earlier proposed `095d2ae696a932c248b93131b1aa151ef3bb817f8da93befcc20682b10d6a107`
+lock was never publicly verified. Preserve that candidate in Git history; do not
+invent a receipt or make it an authorized ancestor. The revised candidate must
+still supersede the actual published `713d260e13952ded34f7cc07a23f18dd3abf76bb76090f7a5731c07d455ce8e8`
+lock, with the original integrity anchor and all actual receipts preserved.
+Bind the repaired runtime and this decision to a new immutable source, then
+obtain its own actual public receipt before treating it as published. The new
+benchmark and independent review must retain the earlier result and demonstrate
+the optimization's behavior and runtime; this decision itself claims neither.
