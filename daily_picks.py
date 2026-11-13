@@ -7,7 +7,16 @@ from pathlib import Path
 import urllib.request
 from zoneinfo import ZoneInfo
 
-from capture_forecasts import encoded, schedule_games, timestamp
+from capture_forecasts import digest, encoded, schedule_games, timestamp
+
+PUBLIC_REASONS = {'api_key_not_configured', 'free_plan_not_verified', 'local_quota_limit', 'provider_quota_limit',
+                  'no_eligible_games', 'slot_already_attempted_without_snapshot', 'fetch_or_response_invalid',
+                  'snapshot_invalid_or_stale', 'quotes_available', 'no_valid_quotes', 'unresolved_schedule',
+                  'missed_daily_cutoff', 'capture_failed', 'schedule_unavailable'}
+
+
+def public_reason(reason):
+    return reason if reason is None or reason in PUBLIC_REASONS else 'source_unavailable'
 
 
 def sha(path):
@@ -45,11 +54,16 @@ def build_day(record, preseason, runs):
     issued = timestamp(record['issued_at'])
     games = record['schedule']
     first = min(timestamp(g['scheduled_start']) for g in games if g['state'] not in ('cancelled','postponed'))
+    first = min(first,timestamp(record.get('first_start',first.isoformat())))
     if issued >= first:
         raise ValueError('Daily picks must be issued before the first game')
     p0 = {(r['home_team_id'],r['away_team_id']):r['home_win_probability'] for r in preseason['preseason_matchups']}
     run_pairs = {(r['home_team_id'],r['away_team_id']):r for r in runs['matchups']}
+    if record['quotes']['status'] not in ('available','unavailable') or (record['quotes']['status']=='unavailable' and record['quotes']['games']):
+        raise ValueError('Unavailable quote capture cannot contain prices')
     quotes = {row['game_id']:row for row in record['quotes']['games']}
+    if len(quotes) != len(record['quotes']['games']):
+        raise ValueError('Duplicate quote game')
     result = []
     for game in games:
         if game['state'] != 'upcoming' or not game['scheduled_start']:
@@ -104,12 +118,13 @@ def build_day(record, preseason, runs):
     return dict(schema_version=1,official_date=record['official_date'],issued_at=record['issued_at'],
                 first_start=first.isoformat(),model_version=preseason['model_version'],run_model_version=runs['model_version'],
                 run_model_passed=runs['validation']['offline_validation_passed'],quote_status=record['quotes']['status'],
-                quote_reason=record['quotes'].get('reason'),games=result,picks=picks,
+                quote_reason=public_reason(record['quotes'].get('reason')),games=result,picks=picks,
                 selection_rule='Maximum P0 win chance; positive-price run-line edge; greatest absolute total-run delta with positive-price edge.',
                 limitations='Preseason research estimates. No pitcher, lineup or weather adjustment. No demonstrated betting return.')
 
 
 def load_days(root):
+    from capture_markets import verify_capture
     root = Path(root)
     preseason = json.loads((root/'preseason_artifact.json').read_bytes())
     runs = json.loads((root/'run_distribution_artifact.json').read_bytes())
@@ -118,6 +133,9 @@ def load_days(root):
         record = json.loads(path.read_bytes())
         if record['official_date'] != path.stem or not path.stem.startswith('2027-'):
             raise ValueError('Invalid daily snapshot date')
+        if digest(encoded(record['raw_schedule'])) != record['schedule_sha256'] or schedule_games(record['raw_schedule'],path.stem) != record['schedule']:
+            raise ValueError('Daily snapshot differs from its observed schedule')
+        verify_capture(root,record['quotes'],record['schedule'],record['issued_at'])
         for name,expected in record['artifact_sha256'].items():
             if name not in ('preseason_artifact.json','run_distribution_artifact.json') or sha(root/name)!=expected:
                 raise ValueError('Daily snapshot model identity changed')
@@ -143,7 +161,8 @@ def collect_daily_picks(root, moment):
         request = urllib.request.Request('https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&date='+day,
                                          headers={'User-Agent':'MLBPredictor/1.0','Accept':'application/json'})
         with urllib.request.urlopen(request,timeout=20) as response:
-            games = schedule_games(json.load(response),day)
+            raw_schedule = json.load(response)
+            games = schedule_games(raw_schedule,day)
         active = [game for game in games if game['state'] not in ('cancelled','postponed')]
         path = root/'cache/picks'/f'{day}.json'
         if not active:
@@ -153,23 +172,29 @@ def collect_daily_picks(root, moment):
         elif moment >= min(timestamp(game['scheduled_start']) for game in active):
             status.update(status='locked' if path.exists() else 'unavailable',reason=None if path.exists() else 'missed_daily_cutoff')
         else:
+            cutoff = min(timestamp(game['scheduled_start']) for game in active)
             if path.exists():
                 previous = json.loads(path.read_bytes())
+                cutoff = min(cutoff,timestamp(previous['first_start']))
                 if moment >= timestamp(previous['first_start']):
                     status.update(status='locked',reason=None)
                     save(root/'markets_status.json',status)
                     return status
             quotes = capture(root,moment,games)
             issued = datetime.now(timezone.utc)
+            if issued >= cutoff:
+                status.update(status='locked' if path.exists() else 'unavailable',reason='missed_daily_cutoff')
+                save(root/'markets_status.json',status)
+                return status
             record = dict(schema_version=1,official_date=day,issued_at=issued.isoformat(),
-                          first_start=min(timestamp(game['scheduled_start']) for game in active).isoformat(),
+                          first_start=cutoff.isoformat(), raw_schedule=raw_schedule,schedule_sha256=digest(encoded(raw_schedule)),
                           schedule=games,quotes=quotes,artifact_sha256={name:sha(root/name) for name in
                           ('preseason_artifact.json','run_distribution_artifact.json')})
             build_day(record,json.loads((root/'preseason_artifact.json').read_bytes()),
                       json.loads((root/'run_distribution_artifact.json').read_bytes()))
             save(path,record)
             status.update(status='saved',reason=quotes.get('reason'))
-    except (OSError,ValueError,KeyError) as error:
+    except (OSError,ValueError,KeyError):
         status.update(status='unavailable',reason='capture_failed')
     save(root/'markets_status.json',status)
     return status

@@ -249,11 +249,12 @@ def forecast_days(archive, memberships, receipts):
     return result
 
 
-def recorded_archive(report, archive, shadow):
+def recorded_archive(report, archive, shadow, memberships):
     """Expose the evaluator's eligible selection; never grade a replacement preview."""
     forecasts = {row['event_id']: row for row in archive['forecasts'] +
                  [row['paired_p0'] for row in shadow['forecasts']]}
     outcomes = {row['event_id']: row for row in archive['outcomes']}
+    published = {row['forecast_event_id']: row for row in memberships if row['forecast_type'] == 'preseason_prior'}
     games = []
     for game in report['games']:
         selected = game['selected'].get('preseason_prior')
@@ -261,17 +262,29 @@ def recorded_archive(report, archive, shadow):
         outcome = outcomes.get(game['outcome_event_id'])
         if selected and forecast is None:
             raise ValueError('Archive selection is missing its original forecast')
+        if selected:
+            member = published.get(forecast['event_id'])
+            if (selected['home_win_probability'] != forecast['home_win_probability'] or not member
+                    or member['verified_at'] != selected['verified_at']
+                    or member['artifact_sha256'] != forecast['artifact_sha256']
+                    or str(forecast['game_id']) != str(game['game_id'])
+                    or any(forecast[key] != game[key] for key in
+                           ('official_date', 'scheduled_start', 'home_team_id', 'away_team_id'))):
+                raise ValueError('Archive selection differs from its published forecast')
+        if outcome and (str(outcome['game_id']) != str(game['game_id']) or any(outcome[key] != game[key] for key in
+                       ('official_date', 'scheduled_start', 'home_team_id', 'away_team_id'))):
+            raise ValueError('Archive outcome differs from the selected game')
         reason = game['exclusion_reason']
         status = 'excluded' if reason else 'unavailable' if not selected else 'pending'
         if selected and not reason and outcome is not None:
-            probability = selected['home_win_probability']
+            probability = forecast['home_win_probability']
             if probability == .5:
                 status, reason = 'excluded', 'no_favored_team'
             else:
                 status = 'correct' if (probability > .5) == bool(outcome['home_win']) else 'incorrect'
         row = pick(game, ('official_date', 'scheduled_start', 'home_team_id', 'away_team_id', 'state', 'outcome_event_id'))
         row.update(game_id=int(game['game_id']), forecast_type='preseason_prior',
-                   home_win_probability=selected['home_win_probability'] if selected else None,
+                   home_win_probability=forecast['home_win_probability'] if forecast else None,
                    forecast_event_id=selected['event_id'] if selected else None,
                    verified_at=selected['verified_at'] if selected else None,
                    issued_at=forecast['issued_at'] if forecast else None,
@@ -303,27 +316,45 @@ def public_run_distribution():
             raise ValueError('Unbounded score tail')
     if len(pairs) != 870:
         raise ValueError('Incomplete run model')
-    return pick(data, ('schema_version', 'model_version', 'model_type', 'input_season', 'target_season',
-                       'trained_seasons', 'validation', 'limitations', 'matchups'))
+    result = pick(data, ('schema_version', 'model_version', 'model_type', 'input_season', 'target_season', 'trained_seasons'))
+    result['validation'] = pick(data['validation'], ('status', 'offline_validation_passed', 'value_picks_eligible',
+                                                    'failed_checks', 'maximum_populated_bin_gap'))
+    result['matchups'] = []
+    for row in data['matchups']:
+        public = pick(row, ('home_team_id', 'away_team_id', 'expected_home_runs', 'expected_away_runs',
+                           'home_win_probability', 'tail_mass_bound'))
+        public.update({key: pick(row[key], ('min', 'probabilities')) for key in ('margin', 'total')})
+        result['matchups'].append(public)
+    return result
 
 
 def export_markets(api, write, runs):
-    from daily_picks import load_days
+    from daily_picks import load_days, public_reason
+    from capture_forecasts import read_ledger, timestamp
     days = load_days(ROOT)
     status_path = ROOT / 'markets_status.json'
     status = json.loads(status_path.read_bytes()) if status_path.is_file() else {}
-    result = {'schema_version': 1, 'status': status.get('status', 'not_started'),
-              'reason': status.get('reason', 'No daily capture has run yet.'), 'checked_at': status.get('checked_at'),
+    state = status.get('status', 'not_started')
+    if state not in ('not_started','unavailable','no_games','locked','saved'):
+        raise ValueError('Invalid public market status')
+    result = {'schema_version': 1, 'status': state,
+              'reason': public_reason(status.get('reason')), 'checked_at': status.get('checked_at'),
               'bookmaker': 'DraftKings', 'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
     if days:
         (api / 'picks-days').mkdir()
+    receipts = read_ledger(ROOT / 'publication_receipts.jsonl', 'verified_publication')
     for day, snapshot in days.items():
         name = f'picks-days/{day}.json'
         write(name, snapshot)
         result['days'][day] = {'sha256': hashlib.sha256((api / name).read_bytes()).hexdigest(),
                               'issued_at': snapshot['issued_at'], 'first_start': snapshot['first_start']}
+        verified = [row['verified_at'] for row in receipts if
+                    row.get('public_url') == 'https://mlbpredictions.happybuddha1008.workers.dev' and
+                    row.get('public_assets_sha256', {}).get('/api/' + name) == result['days'][day]['sha256'] and
+                    timestamp(snapshot['issued_at']) <= timestamp(row['verified_at']) < timestamp(snapshot['first_start'])]
+        result['days'][day]['verified_at'] = min(verified, key=timestamp) if verified else None
     write('markets.json', result)
     return hashlib.sha256((api / 'markets.json').read_bytes()).hexdigest()
 
@@ -403,7 +434,7 @@ def build(output):
     evidence['run_distribution_sha256'] = hashlib.sha256((api / 'run-distribution.json').read_bytes()).hexdigest()
     evidence['markets_sha256'] = export_markets(api, write, runs)
     write('recorded-archive.json', recorded_archive(read('prospective_evaluation.json'), evidence['forecast_archive'],
-                                                  evidence['t1_forecast_archive']))
+                                                  evidence['t1_forecast_archive'], evidence['publication_membership']))
     evidence['recorded_archive_sha256'] = hashlib.sha256((api / 'recorded-archive.json').read_bytes()).hexdigest()
     write('forecasts.json', evidence['forecast_archive'])
     write('publications.json', evidence['publication_receipts'])
