@@ -98,5 +98,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.MLB_CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.MLB_CLOUDFLARE_API_TOKEN }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          MLB_ODDS_FREE_PLAN_VERIFIED: ${{ vars.MLB_ODDS_FREE_PLAN_VERIFIED }}
         run: |
           python operate.py "$REQUESTED_MODE" --wrangler "$RUNNER_TEMP/mlb-deploy/node_modules/.bin/wrangler"

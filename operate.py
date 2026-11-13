@@ -81,6 +81,11 @@ def state_paths(root=ROOT):
                 paths.append(str(path.relative_to(root)))
     paths.extend(str(path.relative_to(root)) for path in sorted((root / "cache/picks").glob("????-??-??.json"))
                  if re.fullmatch(r"2027-\d{2}-\d{2}\.json", path.name))
+    market_cache = root / "cache/markets"
+    paths.extend(str(path.relative_to(root)) for path in (
+        market_cache / "attempts.jsonl", market_cache / "snapshots.jsonl") if path.is_file())
+    paths.extend(str(path.relative_to(root)) for path in sorted(market_cache.glob("*.json"))
+                 if re.fullmatch(r"[a-f0-9]{64}\.json", path.name))
     return paths
 
 

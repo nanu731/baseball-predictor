@@ -196,13 +196,15 @@ class OperatorTests(unittest.TestCase):
                      "cache/t1/day_witnesses.jsonl", "cache/forecasts/" + "b" * 64 + ".json",
                      "season_calendar_witnesses.jsonl", "cache/season_calendar/" + "c" * 64 + ".json",
                      "markets_status.json", "cache/picks/2027-06-12.json",
+                     "cache/markets/attempts.jsonl", "cache/markets/snapshots.jsonl",
+                     "cache/markets/" + "d" * 64 + ".json", "cache/markets/capture.lock",
                      "cache/prospective/primary_checkpoint.json",
                      "cache/t1/credentials.json", "cache/t1/capture.lock", ".env", "app.mjs"]
             for name in paths:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("synthetic")
-            self.assertEqual(set(operate.state_paths(root)), set(paths[:9]))
+            self.assertEqual(set(operate.state_paths(root)), set(paths[:11] + [paths[12]]))
 
     def test_checkpoint_day_never_collects_new_source_evidence(self):
         with patch.object(operate, "now", return_value=datetime(2027, 10, 4, tzinfo=timezone.utc)), \
