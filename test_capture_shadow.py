@@ -104,6 +104,25 @@ class ShadowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "probability/identity"):
                 validate_shadow_archive(self.root)
 
+    def test_archive_reuses_identical_state_only_within_one_validation_call(self):
+        save_day(source("2027-01-01"), "2027-01-01", "2027-01-02T10:00:00Z", self.cache)
+        games = [fixture("2027-01-02", "Scheduled", "S", game_id=game_id) for game_id in (1001, 1002)]
+        self.command("issue", "2027-01-02", "2027-01-02T12:00:00Z", source("2027-01-02", *games))
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)), \
+             patch("capture_shadow.verified_state", wraps=verified_state) as rebuild:
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 2)
+            self.assertEqual(rebuild.call_count, 1)
+            games[0]["gameDate"] = "2027-01-02T19:00:00Z"
+            self.command("issue", "2027-01-02", "2027-01-02T13:00:00Z", source("2027-01-02", *games))
+            rebuild.reset_mock()
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 3)
+            self.assertEqual(rebuild.call_count, 2)
+            witness = read_ledger(self.cache / "day_witnesses.jsonl", "verified_day")[0]
+            (self.cache / (witness["batch"]["source_sha256"] + ".json")).write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                validate_shadow_archive(self.root)
+
     def test_archive_rejects_unknown_prefix_and_prefix_missing_a_used_witness(self):
         for day in ("2027-01-01", "2027-01-02"):
             save_day(source(day), day, "2027-01-03T10:00:00Z", self.cache)

@@ -251,6 +251,7 @@ def validate_shadow_archive(root=ROOT):
         prefix_hash.update(encoded(witness) + b"\n")
         prefix_lengths[prefix_hash.hexdigest()] = position
         witness_positions[witness["event_id"]] = position
+    states = {}
     for row in rows:
         if any(row[key] != value for key, value in identity.items()) or row["model_version"] != artifact["model_version"]:
             raise ValueError("Shadow forecast artifact identity mismatch")
@@ -274,7 +275,11 @@ def validate_shadow_archive(root=ROOT):
                 or row["source_fetched_at"] != artifact["source_fetched_at"]
                 or row["early_lead_minutes"] != (intended - issued).total_seconds() / 60):
             raise ValueError("Shadow forecast deadline or issuance identity mismatch")
-        state, used = verified_state(initial, row["official_date"], row["issued_at"], cache, witness_ids=row["witness_ids"])
+        state_key = row["official_date"], row["issued_at"], tuple(row["witness_ids"])
+        if state_key not in states:
+            states[state_key] = verified_state(initial, row["official_date"], row["issued_at"], cache,
+                                               witness_ids=row["witness_ids"])
+        state, used = states[state_key]
         saved = (cache / (row["state_sha256"] + ".state.json")).read_bytes()
         if (digest(saved) != row["state_sha256"] or encoded(json.loads(saved)) != encoded(state)
                 or row["processed_through_date"] != state["processed_through_date"] or row["witness_ids"] != used):
