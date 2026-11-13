@@ -196,8 +196,9 @@ def refresh_fault(root, operate):
 def rebind_seed_receipts(root, source):
     """Constructed historical transport receipts bind retained bodies, not rebuilt historical sites."""
     from capture_forecasts import digest, encoded
+    from evaluate_prospective import validate_event
     names=('forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl')
-    archived = subprocess.check_output(['git','archive',source,'cache/synthetic_public',*names],cwd=root)
+    archived = subprocess.check_output(['git','archive',source,'cache/synthetic_public','t1_forecast_ledger.jsonl',*names],cwd=root)
     with tarfile.open(fileobj=io.BytesIO(archived)) as archive:
         bodies = {item.name:archive.extractfile(item).read() for item in archive if item.isfile()}
     prefixes={}
@@ -205,6 +206,15 @@ def rebind_seed_receipts(root, source):
         checksum=hashlib.sha256();prefixes[name]={checksum.hexdigest()}
         for line in bodies[name].splitlines(keepends=True):
             checksum.update(line);prefixes[name].add(checksum.hexdigest())
+    private={}
+    for name in ('forecast_ledger.jsonl','t1_forecast_ledger.jsonl'):
+        for line in bodies[name].splitlines():
+            row=json.loads(line)
+            for record in (row,*([row['paired_p0']] if 'paired_p0' in row else [])):
+                validate_event(record,'forecast')
+                if record['event_id'] in private and private[record['event_id']]!=record:
+                    raise ValueError('Conflicting committed forecast identity')
+                private[record['event_id']]=record
     rows = [json.loads(line) for line in (root/'publication_receipts.jsonl').read_text().splitlines()]
     for row in rows:
         represented=set()
@@ -212,6 +222,10 @@ def rebind_seed_receipts(root, source):
             content = bodies['cache/synthetic_public/'+expected+'.json']
             if digest(content)!=expected:
                 raise ValueError('Seeded historical receipt body differs from its immutable fixture commit')
+            for record in json.loads(content)['forecasts']:
+                validate_event(record,'forecast')
+                if private.get(record['event_id'])!=record:
+                    raise ValueError('Seeded public record differs from committed private forecast')
             represented.update((record['event_id'],record['forecast_type'],record['artifact_sha256'],record['issued_at'],route,expected)
                                for record in json.loads(content)['forecasts'])
         members={(entry['forecast_event_id'],entry['forecast_type'],entry['artifact_sha256'],entry['issued_at'],
@@ -223,6 +237,7 @@ def rebind_seed_receipts(root, source):
         row.update(source_commit=source,synthetic_only=True)
     (root/'publication_receipts.jsonl').write_bytes(b''.join(encoded(row)+b'\n' for row in rows))
     return {'source_commit':source,'receipts':len(rows),'body_hashes_checked':True,'membership_and_ledger_prefix_hashes_checked':True,
+            'canonical_events_and_complete_private_records_checked':True,
             'scope':'constructed historical transport bodies retained in Git; historical full-site builds not executed'}
 
 

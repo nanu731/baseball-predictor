@@ -68,7 +68,7 @@ class TransactionHarnessTests(unittest.TestCase):
         cache=self.root/'cache/synthetic_public';cache.mkdir(parents=True)
         (cache/(identity+'.json')).write_bytes(content)
         names=('forecast_ledger.jsonl','game_observations.jsonl','outcome_ledger.jsonl')
-        for name in names:(self.root/name).write_bytes(b'')
+        for name in (*names,'t1_forecast_ledger.jsonl'):(self.root/name).write_bytes(b'')
         receipt={'public_assets_sha256':{'/api/t1-forecasts.json':identity},'source_commit':'a'*40,
                  'forecast_membership':[],'ledger_sha256':{name:hashlib.sha256(b'').hexdigest() for name in names}}
         (self.root/'publication_receipts.jsonl').write_text(json.dumps(receipt)+'\n')
@@ -103,6 +103,43 @@ await assert.rejects(fetch('https://example.invalid'),/Unrecognized HTTP/);
 })().catch(e=>{console.error(e);process.exitCode=1;});"""
         subprocess.run(['node','-e',script,str(assets),str(self.support/'provider.json')],
                        cwd=self.root,env=self.env,check=True,capture_output=True,text=True)
+
+    def test_rehashed_seed_bodies_cannot_change_committed_probabilities_or_paired_records(self):
+        from capture_forecasts import digest,encoded,event
+        p0=event('forecast',{'forecast_type':'preseason_prior','artifact_sha256':'a'*64,
+                 'issued_at':'2027-04-01T16:00:00Z','home_win_probability':.6})
+        t1=event('forecast',{'forecast_type':'experimental_shadow_t1','artifact_sha256':'b'*64,
+                 'issued_at':p0['issued_at'],'home_win_probability':.7,'paired_p0':p0})
+        ledgers={'forecast_ledger.jsonl':encoded(p0)+b'\n','t1_forecast_ledger.jsonl':encoded(t1)+b'\n',
+                 'game_observations.jsonl':b'','outcome_ledger.jsonl':b''}
+        for name,content in ledgers.items():(self.root/name).write_bytes(content)
+        cache=self.root/'cache/synthetic_public';cache.mkdir(parents=True)
+        def store(records):
+            content=encoded({'synthetic_only':True,'forecasts':records});identity=digest(content)
+            (cache/(identity+'.json')).write_bytes(content)
+            receipt={'public_assets_sha256':{'/api/t1-forecasts.json':identity},
+                'ledger_sha256':{name:digest(content) for name,content in ledgers.items() if name!='t1_forecast_ledger.jsonl'},
+                'forecast_membership':[{'forecast_event_id':row['event_id'],'forecast_type':row['forecast_type'],
+                    'artifact_sha256':row['artifact_sha256'],'issued_at':row['issued_at'],
+                    'public_path':'/api/t1-forecasts.json','public_sha256':identity} for row in records]}
+            (self.root/'publication_receipts.jsonl').write_bytes(encoded(receipt)+b'\n')
+        def git(*args):
+            return subprocess.check_output(['git','-c','user.name=Synthetic Fixture','-c','user.email=fixture@example.invalid',
+                '-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',*args],cwd=self.root,text=True).strip()
+        git('init','-q');store([t1,p0]);git('add','--all');git('commit','-qm','Seed canonical paired records')
+        self.assertTrue(benchmark.rebind_seed_receipts(self.root,git('rev-parse','HEAD'))['canonical_events_and_complete_private_records_checked'])
+        for mutation in ('unchanged_event_id','rehashed_event','altered_nested_pair'):
+            records=json.loads(json.dumps([t1,p0]))
+            if mutation=='altered_nested_pair':
+                records[0]['paired_p0']['home_win_probability']=.9
+                records[0]['event_id']=digest(encoded({k:v for k,v in records[0].items() if k!='event_id'}))
+            else:
+                records[1]['home_win_probability']=.9
+                if mutation=='rehashed_event':
+                    records[1]['event_id']=digest(encoded({k:v for k,v in records[1].items() if k!='event_id'}))
+            store(records);git('add','--all');git('commit','-qm','Retain deliberately altered synthetic body')
+            with self.subTest(mutation=mutation),self.assertRaisesRegex(ValueError,'Invalid event identity|committed private forecast'):
+                benchmark.rebind_seed_receipts(self.root,git('rev-parse','HEAD'))
 
 
 if __name__=='__main__':
