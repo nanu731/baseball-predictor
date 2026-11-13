@@ -1,5 +1,9 @@
 """Synthetic boundary/chronology checks for the separate R0 model."""
 import copy
+import hashlib
+import os
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -8,6 +12,8 @@ import pandas as pd
 from scipy.stats import poisson
 
 from fetch_data import KNOWN_TEAM_IDS
+from frozen_documents import DOCUMENT_SHA256
+import run_distribution as r0
 from run_distribution import (NAMES, TAIL, build_design, fit_model, market_probabilities,
                               marginal_scores, normalization, objective, pair_design,
                               prior_inputs, rates_from_model, score_distribution,
@@ -27,6 +33,22 @@ def games():
 
 
 class DistributionTests(unittest.TestCase):
+    def test_hash_reads_missing_frozen_plans_and_rejects_modified_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch('run_distribution.ROOT', root), \
+                 patch.dict(os.environ, {'MLB_HISTORY_REPOSITORY': str(Path(__file__).resolve().parent)}):
+                for name, expected in DOCUMENT_SHA256.items():
+                    self.assertEqual(r0.sha(root / name), expected)
+                    self.assertFalse((root / name).exists())
+                normal = root / 'ordinary.json'
+                normal.write_bytes(b'ordinary bytes')
+                self.assertEqual(r0.sha(normal), hashlib.sha256(b'ordinary bytes').hexdigest())
+                changed = root / 'MODEL_PLAN.md'
+                changed.write_bytes(b'changed frozen plan')
+                with self.assertRaisesRegex(ValueError, 'Frozen document changed'):
+                    r0.sha(changed)
+
     def test_analytic_gradient_matches_finite_difference(self):
         rng = np.random.default_rng(7)
         design = rng.normal(0, .15, (40, 2, 4))

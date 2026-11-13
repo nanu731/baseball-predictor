@@ -13,6 +13,7 @@ from scipy.special import gammaln, i0e, i1e
 from scipy.stats import poisson
 
 from fetch_data import KNOWN_TEAM_IDS
+from frozen_documents import read_frozen_bytes
 from train_model import load_data, validate_data
 from train_preseason import load_totals, validate_totals
 
@@ -28,7 +29,7 @@ SCORES = ['joint_nll', 'margin_nll', 'total_nll', 'margin_rps', 'total_rps']
 
 
 def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(read_frozen_bytes(path, root=ROOT)).hexdigest()
 
 
 def write(name, value):
