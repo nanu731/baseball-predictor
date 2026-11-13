@@ -5,7 +5,8 @@ Python produces portable model artifacts; a static website displays matchups,
 historical predictions, data freshness and evaluation evidence.
 
 The dashboard includes team logos, probability and performance charts, a searchable
-forecast archive, daily selections and sportsbook comparisons. DraftKings and FanDuel
+forecast archive, daily selections, sportsbook comparisons and a plain-language Guide
+to the model, inputs and evaluation. DraftKings and FanDuel
 use the free odds feed. Each comparison shows the model probability, offered price,
 break-even probability and estimated net return per $100, including pushes.
 Missing prices remain unavailable. Score-distribution studies currently fail market calibration,

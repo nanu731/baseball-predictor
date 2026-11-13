@@ -422,10 +422,11 @@ async function loadMarketView(view){
   finally{if(request===marketRequest)root.setAttribute('aria-busy','false');}
 }
 function show(view){
-  for(const id of ['schedule','picks','replay','markets','method']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-pressed',String(id===view));}
+  for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-pressed',String(id===view));}
   if(view==='replay')loadArchive();
   else if(view==='schedule')$('status').textContent=$('games').getAttribute('aria-busy')==='true'?'Loading schedule…':scheduleSummary();
   else if(['picks','markets'].includes(view)){loadMarketView(view);setStatus(view,view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.');}
+  else if(view==='guide')setStatus('guide','How the model works, what it uses and how to read the forecasts.');
   else setStatus('method',`${$('evidence-track').selectedOptions[0].text} · held-out 2025 results.`);
 }
 document.addEventListener('visibilitychange',activateSchedule);
