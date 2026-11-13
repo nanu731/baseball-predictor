@@ -330,7 +330,7 @@ def public_run_distribution():
 
 def export_markets(api, write, runs):
     from daily_picks import load_days, public_reason
-    from capture_forecasts import read_ledger, timestamp
+    from capture_forecasts import timestamp
     days = load_days(ROOT)
     status_path = ROOT / 'markets_status.json'
     status = json.loads(status_path.read_bytes()) if status_path.is_file() else {}
@@ -344,7 +344,7 @@ def export_markets(api, write, runs):
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
     if days:
         (api / 'picks-days').mkdir()
-    receipts = read_ledger(ROOT / 'publication_receipts.jsonl', 'verified_publication')
+    receipts = [json.loads(line) for line in (ROOT / 'publication_receipts.jsonl').read_bytes().splitlines()]
     for day, snapshot in days.items():
         name = f'picks-days/{day}.json'
         write(name, snapshot)
