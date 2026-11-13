@@ -62,3 +62,28 @@ The completed local season fixture at source `d946475` supplies the request inve
 A separate read-only laptop probe at `2026-11-13T04:41:00.782Z` verified all 18 currently live assets plus the root page against actual receipt source `0a328338f565166ab34c21e3aab5183605750002`, including required security/cache headers: **19 requests, 2,192,595 bytes, 1.896 seconds**. The detailed probe is retained locally at `/private/tmp/mlb-network-probe.json`. This supports only current small-site reachability and identity. It is neither hosted timing nor proof that the much larger archive's transfer will behave similarly; no capacity acceptance uses this probe as an upper bound.
 
 The account's $0 blocking control prevents an authorized paid fallback; it does **not** guarantee available minutes, timely starts, successful publication or season coverage. No paid runner, enlarged allowance, artifact storage or new cache was enabled. Quota-blocked, failed or missed attempts must remain missing coverage. Full-season runtime, provider latency, actual future scheduling and the fixed endpoint cost require their own evidence; passing this arithmetic does not close them.
+
+## Monthly planning scenarios including extra attempts
+
+The following **planning allocations**, pending the optimized complete transaction's measured envelope, charge six rounded minutes for each ordinary collection opportunity, ten for each recovery-plus-ordinary opportunity, ten for each of October's four checkpoint opportunities, and one for each guard-only job. The degraded scenario replaces up to 20 ordinary opportunities per month with recovery opportunities; it does not add recovery twice. An actual job can exceed these assumed billed costs or fail to finish. The checkpoint's full computation is not measured by this rehearsal; allocating ten minutes does not establish that it completes.
+
+Every month additionally reserves **83 Linux minutes**: four manual checks at two minutes, two manual releases at ten, four separate failed/retry attempts at ten, and one isolated benchmark at fifteen. These are explicit scenario quantities, not new scheduled work or guaranteed limits; a retry that is already one of the scheduled recovery jobs must not also be counted in the extra-attempt pool. Retain failed-attempt cost even when no forecast is published. Existing measured small-site check cost is one rounded minute; two here is an allowance. No hosted artifact upload/storage was added for these reports.
+
+| Month | Normal minutes | Normal included compute | Degraded minutes | Degraded included compute | Remainder before other shared usage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| January | 357 | $2.142 | 437 | $2.622 | $9.378 |
+| February | 335 | $2.010 | 415 | $2.490 | $9.510 |
+| March | 482 | $2.892 | 562 | $3.372 | $8.628 |
+| April | 803 | $4.818 | 883 | $5.298 | $6.702 |
+| May | 827 | $4.962 | 907 | $5.442 | $6.558 |
+| June | 803 | $4.818 | 883 | $5.298 | $6.702 |
+| July | 827 | $4.962 | 907 | $5.442 | $6.558 |
+| August | 827 | $4.962 | 907 | $5.442 | $6.558 |
+| September | 803 | $4.818 | 883 | $5.298 | $6.702 |
+| October | 303 | $1.818 | 351 | $2.106 | $9.894 |
+| November | 203 | $1.218 | 203 | $1.218 | $10.782 |
+| December | 207 | $1.242 | 207 | $1.242 | $10.758 |
+
+The last column is **not reserved capacity**. If other account-shared eligible usage consumes `S` dollars of the included allowance, actual remaining capacity under that scenario is the displayed remainder minus `S`, and negative means a shortfall. Unknown future shared use is not zero. For the busiest degraded month, other use above $6.558 would exhaust the $12 included allowance in this scenario. Jobs blocked by the zero-dollar cap remain missing coverage; no paid fallback is authorized. Current independently observed November compute balance ($11.41 at 04:15–04:16 UTC) is a separate dated observation, not a forecast of any 2027 month.
+
+For schedule/timeout overhead sensitivity, charging all 124 monthly scheduled opportunities eleven minutes, plus the same 83 extra-attempt minutes, consumes 1,447 minutes / **$8.682**, leaving **$3.318** before competing usage. Eleven minutes is an assumed billing-overhead scenario, not a proven provider billing ceiling. More manual work, retries or checkpoints must be added explicitly; neither this table nor the blocking control proves timely season coverage.
