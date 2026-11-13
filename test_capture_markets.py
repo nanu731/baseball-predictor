@@ -207,6 +207,102 @@ class MarketTests(unittest.TestCase):
         self.assertEqual(self.capture()["reason"], "provider_quota_limit")
         self.fetch.assert_called_once()
 
+    def test_verify_is_read_only_and_old_quotes_survive_later_legitimate_appends(self):
+        result = self.capture()
+        issued = Clock.current + timedelta(minutes=1)
+        before = {path: path.read_bytes() for path in self.cache.iterdir()}
+        with patch.dict(os.environ, {"ODDS_API_KEY": "", "MLB_ODDS_FREE_PLAN_VERIFIED": "false"}):
+            self.assertIs(markets.verify_capture(self.root, result, self.games, issued), result)
+        self.assertEqual(before, {path: path.read_bytes() for path in self.cache.iterdir()})
+        Clock.current += timedelta(hours=6)
+        self.capture()
+        self.assertIs(markets.verify_capture(self.root, result, self.games, issued), result)
+        self.assertEqual(self.fetch.call_count, 2)
+
+    def test_verify_rejects_changed_prices_id_times_book_quota_or_private_fields(self):
+        original = self.capture()
+        for field in ("price", "identity", "timestamp", "book", "quota", "captured", "private", "missing"):
+            altered = copy.deepcopy(original)
+            if field == "price":
+                altered["games"][0]["markets"]["h2h"]["home_decimal"] += .01
+            elif field == "identity":
+                altered["games"][0]["provider_event_id"] = "another-provider-event"
+            elif field == "timestamp":
+                altered["games"][0]["markets"]["h2h"]["last_update"] = "2027-04-01T11:59:00+00:00"
+            elif field == "book":
+                altered["bookmaker"] = "Vegas consensus"
+            elif field == "quota":
+                altered["quota"]["x-requests-used"] += 1
+            elif field == "captured":
+                altered["captured_at"] = "2027-04-01T12:00:01+00:00"
+            elif field == "private":
+                altered["private_content"] = self.secret
+            else:
+                altered["unavailable_games"] = [{"game_id": 1001, "reason": "no_matching_odds"}]
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                markets.verify_capture(self.root, altered, self.games, Clock.current + timedelta(minutes=1))
+        self.fetch.assert_called_once()
+
+    def test_verify_rejects_raw_or_ledger_tampering_and_unbound_schedule(self):
+        result = self.capture()
+        issued = Clock.current + timedelta(minutes=1)
+        changed = [{**self.games[0], "game_id": 1002}]
+        with self.assertRaises(ValueError):
+            markets.verify_capture(self.root, result, changed, issued)
+        raw = self.cache / (result["snapshot_sha256"] + ".json")
+        original = raw.read_bytes()
+        raw.write_bytes(b"[]")
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            markets.verify_capture(self.root, result, self.games, issued)
+        raw.write_bytes(original)
+        with (self.cache / "attempts.jsonl").open("ab") as output:
+            output.write(b'{"partial":')
+        with self.assertRaisesRegex(ValueError, "Incomplete ledger"):
+            markets.verify_capture(self.root, result, self.games, issued)
+        self.fetch.assert_called_once()
+
+    def test_cached_league_snapshot_can_match_another_verified_schedule(self):
+        second = {**self.games[0], "game_id": 1002, "scheduled_start": "2027-04-01T22:00:00+00:00"}
+        self.fetch.side_effect = None
+        self.fetch.return_value = (encoded([odds(), odds("synthetic-second", second["scheduled_start"])]),
+            {"x-requests-remaining": "497", "x-requests-used": "3", "x-requests-last": "3"})
+        self.capture()
+        Clock.current += timedelta(minutes=30)
+        result = markets.capture(self.root, Clock.current, [second])
+        self.assertTrue(result["cached"])
+        self.assertIs(markets.verify_capture(self.root, result, [second], Clock.current), result)
+        altered = {**result, "cached": False}
+        with self.assertRaises(ValueError):
+            markets.verify_capture(self.root, altered, [second], Clock.current)
+        self.fetch.assert_called_once()
+
+    def test_verify_unavailable_states_never_accept_arbitrary_games_or_text(self):
+        with patch.dict(os.environ, {"ODDS_API_KEY": ""}):
+            result = self.capture()
+        self.assertIs(markets.verify_capture(self.root, result, self.games, Clock.current), result)
+        for malformed in (None, [], {}, {"evaluated_at": None}):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                markets.verify_capture(self.root, malformed, self.games, Clock.current)
+        for override in ({"reason": self.secret}, {"games": [{"private": self.secret}]}, {"captured_at": Clock.current.isoformat()}):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                markets.verify_capture(self.root, {**result, **override}, self.games, Clock.current)
+        self.fetch.assert_not_called()
+        self.fetch.side_effect = None
+        self.fetch.return_value = (b"[]", {"x-requests-remaining": "500", "x-requests-used": "0", "x-requests-last": "0"})
+        result = self.capture()
+        self.assertIs(markets.verify_capture(self.root, result, self.games, Clock.current), result)
+        Clock.current += timedelta(hours=1, minutes=1)
+        result = self.capture()
+        self.assertEqual(result["reason"], "snapshot_invalid_or_stale")
+        self.assertIs(markets.verify_capture(self.root, result, self.games, Clock.current), result)
+
+    def test_verify_rejects_post_start_or_stale_issuance(self):
+        self.games[0]["scheduled_start"] = "2027-04-01T12:30:00+00:00"
+        result = self.capture()
+        for issued in (Clock.current - timedelta(seconds=1), Clock.current + timedelta(minutes=30), Clock.current + timedelta(hours=2)):
+            with self.subTest(issued=issued), self.assertRaises(ValueError):
+                markets.verify_capture(self.root, result, self.games, issued)
+
 
 class TransportTests(unittest.TestCase):
     def test_auth_header_never_url_and_redirects_and_echoes_are_rejected(self):

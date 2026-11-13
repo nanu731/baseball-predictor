@@ -151,14 +151,15 @@ def append(path, row):
         os.fsync(output.fileno())
 
 
-def capture(root, moment, games):
-    """Use one private cache per project. At most four UTC slots/day and 372 reserved credits/month."""
-    at = timestamp(moment if isinstance(moment, str) else moment.isoformat())
-    result = {"schema_version": 1, "status": "unavailable", "reason": "no_eligible_games", "source": "the_odds_api",
+def empty_result(at):
+    return {"schema_version": 1, "status": "unavailable", "reason": "no_eligible_games", "source": "the_odds_api",
         "captured_at": None, "evaluated_at": at.isoformat(), "bookmaker": "DraftKings", "snapshot_sha256": None,
         "games": [], "unavailable_games": [], "market_scope": "full_game_including_extra_innings",
         "bookmaker_rules_url": RULES_URL, "irregular_game_settlement": "requires_separate_rules_review"}
-    eligible, identities = [], set()
+
+
+def eligible_games(games, at):
+    eligible, unavailable, identities = [], [], set()
     for game in games:
         identity = game["game_id"]
         day = game["official_date"]
@@ -170,9 +171,46 @@ def capture(root, moment, games):
         identities.add(identity)
         if (game["state"] != "upcoming" or not game["scheduled_start"] or game.get("start_time_tbd")
                 or timestamp(game["scheduled_start"]) <= at):
-            result["unavailable_games"].append({"game_id": identity, "reason": "game_not_pregame_or_start_unknown"})
+            unavailable.append({"game_id": identity, "reason": "game_not_pregame_or_start_unknown"})
         else:
             eligible.append(game)
+    return eligible, unavailable
+
+
+def read_archive(cache):
+    attempts = read_ledger(cache / "attempts.jsonl", "market_attempt")
+    snapshots = read_ledger(cache / "snapshots.jsonl", "market_snapshot")
+    slots = set()
+    for attempt in attempts:
+        requested = timestamp(attempt["requested_at"])
+        if (attempt["slot"] in slots or attempt["reserved_credits"] != 3
+                or attempt["slot"] != requested.date().isoformat() + ":" + str(requested.hour // 6)
+                or attempt["source_url"] != URL or not isinstance(attempt["schedule_games_sha256"], str)
+                or not re.fullmatch(r"[a-f0-9]{64}", attempt["schedule_games_sha256"])):
+            raise ValueError("Invalid market quota archive")
+        slots.add(attempt["slot"])
+    by_id = {row["event_id"]: row for row in attempts}
+    recorded = set()
+    for snapshot in snapshots:
+        attempt = by_id.get(snapshot["attempt_id"])
+        captured = timestamp(snapshot["captured_at"])
+        quota = snapshot["quota"]
+        if (attempt is None or snapshot["attempt_id"] in recorded or snapshot["source_url"] != URL
+                or not isinstance(snapshot["raw_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", snapshot["raw_sha256"])
+                or captured < timestamp(attempt["requested_at"])
+                or captured - timestamp(attempt["requested_at"]) > timedelta(minutes=5)
+                or set(quota) != {"x-requests-remaining", "x-requests-used", "x-requests-last"}
+                or any(type(value) is not int or value < 0 for value in quota.values()) or quota["x-requests-last"] > 3):
+            raise ValueError("Invalid market snapshot archive")
+        recorded.add(snapshot["attempt_id"])
+    return attempts, snapshots
+
+
+def capture(root, moment, games):
+    """Use one private cache per project. At most four UTC slots/day and 372 reserved credits/month."""
+    at = timestamp(moment if isinstance(moment, str) else moment.isoformat())
+    result = empty_result(at)
+    eligible, result["unavailable_games"] = eligible_games(games, at)
     if not eligible:
         return result
     cache = Path(root) / "cache/markets"
@@ -180,31 +218,10 @@ def capture(root, moment, games):
     cache.chmod(0o700)
     with (cache / "capture.lock").open("a") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        attempts = read_ledger(cache / "attempts.jsonl", "market_attempt")
-        snapshots = read_ledger(cache / "snapshots.jsonl", "market_snapshot")
+        attempts, snapshots = read_archive(cache)
         slot = at.date().isoformat() + ":" + str(at.hour // 6)
-        slots = set()
-        for attempt in attempts:
-            requested = timestamp(attempt["requested_at"])
-            if (attempt["slot"] in slots or attempt["reserved_credits"] != 3 or requested > at
-                    or attempt["slot"] != requested.date().isoformat() + ":" + str(requested.hour // 6)
-                    or attempt["source_url"] != URL):
-                raise ValueError("Invalid market quota archive")
-            slots.add(attempt["slot"])
-        by_id = {row["event_id"]: row for row in attempts}
-        recorded = set()
-        for snapshot in snapshots:
-            attempt = by_id.get(snapshot["attempt_id"])
-            captured = timestamp(snapshot["captured_at"])
-            quota = snapshot["quota"]
-            if (attempt is None or snapshot["attempt_id"] in recorded or snapshot["source_url"] != URL
-                    or not isinstance(snapshot["raw_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", snapshot["raw_sha256"])
-                    or captured < timestamp(attempt["requested_at"]) or captured > at
-                    or captured - timestamp(attempt["requested_at"]) > timedelta(minutes=5)
-                    or set(quota) != {"x-requests-remaining", "x-requests-used", "x-requests-last"}
-                    or any(type(value) is not int or value < 0 for value in quota.values()) or quota["x-requests-last"] > 3):
-                raise ValueError("Invalid market snapshot archive")
-            recorded.add(snapshot["attempt_id"])
+        if any(timestamp(row["requested_at"]) > at for row in attempts) or any(timestamp(row["captured_at"]) > at for row in snapshots):
+            raise ValueError("Market archive is ahead of the capture clock")
         previous = next((row for row in attempts if row["slot"] == slot), None)
         snapshot = next((row for row in snapshots if previous and row["attempt_id"] == previous["event_id"]), None)
         if previous and not snapshot:
@@ -262,6 +279,66 @@ def capture(root, moment, games):
         result["unavailable_games"].extend(missing)
         result.update(status="available" if accepted else "unavailable", reason="quotes_available" if accepted else "no_valid_quotes")
         return result
+
+
+def verify_capture(root, result, games, issued_at):
+    """Reconstruct saved quotes from private evidence without fetching, reserving credits or writing."""
+    if not isinstance(result, dict) or not isinstance(result.get("evaluated_at"), str):
+        raise ValueError("Invalid saved market result")
+    issued = timestamp(issued_at if isinstance(issued_at, str) else issued_at.isoformat())
+    evaluated = timestamp(result["evaluated_at"])
+    expected = empty_result(evaluated)
+    has_snapshot = result["snapshot_sha256"] is not None
+    keys = set(expected) | ({"quota", "cached"} if has_snapshot else set())
+    if set(result) != keys or evaluated > issued:
+        raise ValueError("Invalid saved market fields or evaluation time")
+    constants = ("schema_version", "source", "bookmaker", "market_scope", "bookmaker_rules_url", "irregular_game_settlement", "evaluated_at")
+    if encoded({key: result[key] for key in constants}) != encoded({key: expected[key] for key in constants}):
+        raise ValueError("Invalid saved market source or rules")
+    if not has_snapshot:
+        eligible, expected["unavailable_games"] = eligible_games(games, evaluated)
+        reasons = {"no_eligible_games", "api_key_not_configured", "free_plan_not_verified", "slot_already_attempted_without_snapshot",
+                   "local_quota_limit", "provider_quota_limit", "fetch_or_response_invalid"}
+        reason = result["reason"]
+        if (not isinstance(reason, str) or (reason not in reasons and not re.fullmatch(r"provider_http_[3-5][0-9]{2}", reason))
+                or (not eligible and reason != "no_eligible_games") or (eligible and reason == "no_eligible_games")):
+            raise ValueError("Unknown or inconsistent market unavailable reason")
+        expected["reason"] = reason
+    else:
+        if not isinstance(result["snapshot_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", result["snapshot_sha256"]):
+            raise ValueError("Invalid saved market digest")
+        cache = Path(root) / "cache/markets"
+        attempts, snapshots = read_archive(cache)
+        matched = [row for row in snapshots if row["raw_sha256"] == result["snapshot_sha256"] and row["captured_at"] == result["captured_at"]]
+        if len(matched) != 1 or type(result["cached"]) is not bool:
+            raise ValueError("Saved market snapshot is not uniquely archived")
+        snapshot = matched[0]
+        captured = timestamp(snapshot["captured_at"])
+        attempt = next(row for row in attempts if row["event_id"] == snapshot["attempt_id"])
+        if (captured > evaluated or captured > issued or encoded(result["quota"]) != encoded(snapshot["quota"])
+                or (not result["cached"] and (captured != evaluated or attempt["schedule_games_sha256"] != digest(encoded(games))))):
+            raise ValueError("Saved market observation or schedule differs from evidence")
+        raw = (cache / (snapshot["raw_sha256"] + ".json")).read_bytes()
+        if digest(raw) != snapshot["raw_sha256"]:
+            raise ValueError("Saved market raw checksum mismatch")
+        eligibility_at = evaluated if result["cached"] else timestamp(attempt["requested_at"])
+        eligible, expected["unavailable_games"] = eligible_games(games, eligibility_at)
+        expected.update(captured_at=snapshot["captured_at"], snapshot_sha256=snapshot["raw_sha256"],
+                        quota=snapshot["quota"], cached=result["cached"])
+        try:
+            accepted, missing = quotes(raw, eligible, snapshot["captured_at"], result["evaluated_at"])
+        except (KeyError, TypeError, ValueError, OverflowError):
+            expected["reason"] = "snapshot_invalid_or_stale"
+        else:
+            expected["games"] = accepted
+            expected["unavailable_games"].extend(missing)
+            expected.update(status="available" if accepted else "unavailable", reason="quotes_available" if accepted else "no_valid_quotes")
+            for game in accepted:
+                if timestamp(game["scheduled_start"]) <= issued or any(issued - timestamp(market["last_update"]) > MAX_AGE for market in game["markets"].values()):
+                    raise ValueError("Saved market was stale or game had started at issuance")
+    if encoded(result) != encoded(expected):
+        raise ValueError("Saved market quotes or unavailable state differ from evidence")
+    return result
 
 
 if __name__ == "__main__":
