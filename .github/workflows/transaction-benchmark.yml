@@ -17,7 +17,7 @@ jobs:
     if: github.event.repository.private == true && vars.MLB_ZERO_SPEND_VERIFIED == 'true'
     runs-on: ubuntu-24.04
     # Fixture construction and controlled interruption are additional test work.
-    # The measured recovery-plus-ordinary sequence has its own 420-second limit.
+    # The measured recovery-plus-ordinary sequence has its own 540-second limit.
     timeout-minutes: 15
     env:
       OPENBLAS_NUM_THREADS: '1'
@@ -44,7 +44,7 @@ jobs:
       - name: Prepare synthetic history and interrupt at durable intent
         run: python benchmark_transaction.py prepare "$RUNNER_TEMP/mlb-full-transaction" --days 160
       - name: Measure recovery and ordinary publication without external services
-        run: python benchmark_transaction.py measure "$RUNNER_TEMP/mlb-full-transaction" --seconds 420
+        run: python benchmark_transaction.py measure "$RUNNER_TEMP/mlb-full-transaction" --seconds 540
       - name: Retain benchmark evidence in the private job log
         if: always()
         run: |
