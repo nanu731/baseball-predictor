@@ -3,6 +3,7 @@
 import argparse
 import copy
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -245,6 +246,11 @@ def validate_shadow_archive(root=ROOT):
     p0, p0_identity = load_artifact(root)
     probabilities = artifact_probabilities(p0)
     witnesses = read_ledger(cache / "day_witnesses.jsonl", "verified_day")
+    prefix_hash, prefix_lengths, witness_positions = hashlib.sha256(), {}, {}
+    for position, witness in enumerate(witnesses, 1):
+        prefix_hash.update(encoded(witness) + b"\n")
+        prefix_lengths[prefix_hash.hexdigest()] = position
+        witness_positions[witness["event_id"]] = position
     for row in rows:
         if any(row[key] != value for key, value in identity.items()) or row["model_version"] != artifact["model_version"]:
             raise ValueError("Shadow forecast artifact identity mismatch")
@@ -273,14 +279,8 @@ def validate_shadow_archive(root=ROOT):
         if (digest(saved) != row["state_sha256"] or encoded(json.loads(saved)) != encoded(state)
                 or row["processed_through_date"] != state["processed_through_date"] or row["witness_ids"] != used):
             raise ValueError("Shadow forecast state or coverage witness mismatch")
-        prefix, prefix_ids, matched = b"", set(), False
-        for witness in witnesses:
-            prefix += encoded(witness) + b"\n"
-            prefix_ids.add(witness["event_id"])
-            if digest(prefix) == row["witness_ledger_sha256"]:
-                matched = set(used).issubset(prefix_ids)
-                break
-        if not matched:
+        prefix_length = prefix_lengths.get(row["witness_ledger_sha256"])
+        if prefix_length is None or any(witness_positions[event_id] > prefix_length for event_id in used):
             raise ValueError("Original shadow witness ledger prefix is unavailable")
         expected = score_state(state, artifact["model"], row["home_team_id"], row["away_team_id"], row["official_date"])
         paired = dict(row["paired_p0"])

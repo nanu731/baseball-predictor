@@ -104,6 +104,24 @@ class ShadowTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "probability/identity"):
                 validate_shadow_archive(self.root)
 
+    def test_archive_rejects_unknown_prefix_and_prefix_missing_a_used_witness(self):
+        for day in ("2027-01-01", "2027-01-02"):
+            save_day(source(day), day, "2027-01-03T10:00:00Z", self.cache)
+        self.command("issue", "2027-01-03", "2027-01-03T12:00:00Z",
+                     source("2027-01-03", fixture("2027-01-03", "Scheduled", "S")))
+        row = read_ledger(self.root / T1_LEDGER, "forecast")[0]
+        first = read_ledger(self.cache / "day_witnesses.jsonl", "verified_day")[0]
+        with patch("capture_shadow.load_shadow", return_value=(self.model, self.initial, self.identity)), \
+             patch("capture_shadow.load_artifact", return_value=(self.p0, self.p0_identity)):
+            self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 1)
+            for prefix_hash in ("0" * 64, digest(encoded(first) + b"\n")):
+                fields = {k: v for k, v in row.items() if k not in {"event_id", "kind", "schema_version"}}
+                fields["witness_ledger_sha256"] = prefix_hash
+                (self.root / T1_LEDGER).write_bytes(encoded(event("forecast", fields)) + b"\n")
+                with self.subTest(prefix_hash=prefix_hash):
+                    with self.assertRaisesRegex(ValueError, "witness ledger prefix"):
+                        validate_shadow_archive(self.root)
+
     def test_isolated_multi_date_rehearsal_with_retry_correction_and_publication_handoff(self):
         from evaluate_prospective import P0, T1, evaluate
         from expected_schedule import expected_schedule_manifest
