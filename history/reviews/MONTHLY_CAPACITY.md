@@ -1,0 +1,64 @@
+# Monthly free-capacity envelope
+
+Observed 2026-11-13 UTC. Source configuration: `bee0133`, `.github/workflows/forecast.yml`. This is an accounting scenario, not evidence of future successful coverage. No billing setting was changed.
+
+## Account evidence and current rules
+
+The Brain inspected the authenticated GitHub billing UI at approximately 03:55–03:57 UTC. It displayed **GitHub Free, $0.00/month**, November gross metered usage **$0.65**, and included-usage discounts **$0.65**. The Actions budget row displayed **$0.00 spent / $0.00 budget, Usage blocked**. These are operator-observed account facts; independent reviewers did not necessarily inspect that screen. The total usage display is not a reservation of remaining capacity for this project, and can lag new runs.
+
+At approximately **04:14 UTC**, the fully loaded Actions panel specifically displayed **Compute: $0.59 used / $12.00 included**, **Actions storage: 0 GB used / 0.5 GB included**, and **$0 billable usage**. Displayed compute headroom was therefore **$11.41**, before any reporting lag or subsequent work. This uses the compute field, not the distinct $0.65 gross total. The retained release reviewer could not open IAB in their context; these observations remain attributed to the Brain unless separately inspected by audit.
+
+**Independent corroboration:** the Audit coordinator subsequently inspected the account directly at 04:15–04:16 UTC and observed the same budget, plan, compute and storage figures. See [the independent billing record](AUDIT_R3_BILLING_VERIFICATION.md). This is the coordinator's direct observation; the release reviewer must not represent it as their own browser execution.
+
+Current [GitHub included-usage documentation](https://docs.github.com/en/billing/reference/product-usage-included) specifies **$12/month included compute** for GitHub Free, shared with other eligible account compute, plus 500 MB Actions storage. Current [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) gives Linux two-core x64 **$0.006/minute**, rounding each job up to a whole minute. The monetary allowance is included usage, not authorization to spend cash. Other repositories, manual runs, failed jobs and retries compete for it. Recheck provider rules before 2027 operation; this report cannot freeze future pricing.
+
+## Schedule accounting
+
+There are four scheduled job opportunities per UTC day. The guard runs before checkout/install: January 2–March 23 allows only the 12:17 job; March 24–October 4 allows all four. Outside that window, the scheduled job still executes its guard if automation remains enabled. Of October's 16 allowed jobs, **12 are collection opportunities and four are checkpoint-only**. Delayed/dropped scheduling can reduce actual executions and coverage; the table does not assume all opportunities succeed.
+
+| 2027 month | Scheduled opportunities | Allowed past window guard | Guard-only opportunities |
+| --- | ---: | ---: | ---: |
+| January | 124 | 30 | 94 |
+| February | 112 | 28 | 84 |
+| March | 124 | 55 | 69 |
+| April | 120 | 120 | 0 |
+| May | 124 | 124 | 0 |
+| June | 120 | 120 | 0 |
+| July | 124 | 124 | 0 |
+| August | 124 | 124 | 0 |
+| September | 120 | 120 | 0 |
+| October | 124 | 16 | 108 |
+| November | 120 | 0 | 120 |
+| December | 124 | 0 | 124 |
+
+Enumerated with Python's standard-library calendar and date arithmetic; checked that opportunities sum to 1,460 and never exceed 124/month. No extra scheduling or dependency was added.
+
+For the busiest month, conservatively charge every opportunity the same duration, including guard-only jobs:
+
+| Assumed billed minutes/job | Monthly billed minutes | Included compute consumed | Remainder of $12 before other usage |
+| --- | ---: | ---: | ---: |
+| 4 | 496 | $2.976 | $9.024 |
+| 10 | 1,240 | $7.440 | $4.560 |
+| 11 | 1,364 | $8.184 | $3.816 |
+
+Formula: `124 × billed_minutes × 0.006`. Ten minutes is the configured job timeout, not a measured duration. Eleven minutes is an overhead/rounding sensitivity scenario, **not a proven hard billing bound**. Each extra ten-minute manual or retry job consumes $0.060 of included capacity. At the eleven-minute scenario, the remaining $3.816 corresponds to 636 Linux minutes for all competing usage, assuming no other charges against the allowance. Current observed usage cannot predict those future competitors.
+
+## External work and limits
+
+### Measured baseline and separately stated overhead
+
+The corrected [full hosted transaction](TRANSACTION_HOSTED_RESULTS.md) at `a4bd6ed` passed: **240.617 seconds ordinary estimate; 475.598 seconds recovery plus ordinary**. Recovery is already included in the latter; do not add it again. The job itself lasted 647 seconds because it also constructed the fixture and interrupted an earlier transaction. This separate rehearsal consumes **11 rounded Linux minutes / $0.066 included compute** under current pricing, not eight minutes. The earlier cancelled rehearsal consumes four minutes / $0.024. Neither duration is a production-job measurement.
+
+Operations extracted whole-second provider timings for [check run 43366184415](https://github.com/nanu731/baseball-predictor/actions/runs/43366184415), job `131691034772`: job setup 1 second, checkout 2, pinned installation 27, full Python/Node release validation 19, check-mode dry run 5, teardown 2; total **56 seconds** (`04:32:32Z`–`04:33:28Z`). Its displayed 59 seconds includes queue time. The routine safeguard test was skipped in that manual check, so its cost is not measured there. For a production scenario, use the nonoverlapping **32 seconds setup/checkout/install/teardown**, plus an explicit **20-second allowance** for routine safeguards, rather than adding the whole 56-second manual check. Both overhead and allowance can vary; 52 seconds is a scenario, not an enforced bound.
+
+With the baseline combined computation, that leaves only **72.402 seconds** of a 600-second job for external work. One explicit sensitivity scenario charges each full public response 0.1 second, each source/metadata response and private push one second, and each of two publisher uploads/provider operations 15 seconds. It adds `535×0.1 + 12 + 4 + 8 + 2×15 = 107.5 seconds`; total **635.098 seconds**, a **35.098-second shortfall**. The corresponding ordinary-only scenario is `240.617 + 52 + 180×0.1 + 12 + 2 + 6 + 15 = 345.617 seconds`, rounded to six billed minutes. These assumptions include response bodies; do not add byte transfer time again to them. They are not measured hosted latencies. The demonstrated recovery headroom concern motivated the bounded witness-validation optimization, whose result must be reported separately before revising this scenario.
+
+The non-network benchmark must include actual collectors/validators, immutable Git extraction, full evaluation and reconciliation, all three ordinary publication builds, receipt persistence and postreceipt evaluation. Recovery followed by ordinary publication adds work and is reported separately. Fixture setup is not a production transaction and must be timed separately.
+
+External work remains: runner setup and pinned dependency installation, GitHub preflight and real private pushes, up to one calendar plus seven historical-date plus four P0/T1 schedule fetches, publisher upload/provider processing, provider metadata and sequential public asset verification. Source reads have 30-second socket timeouts; public verification uses 20-second per-request aborts. These are not an end-to-end completion bound. Verification makes one request per public asset plus the root page, so its request count grows with exported date pages. Package installation, Git transport and publisher overhead must also fit inside the actual job limit.
+
+The completed local season fixture at source `d946475` supplies the request inventory pending confirmation on the corrected hosted run. Its ordinary envelope made 180 public requests (34,076,504 response bytes), 12 source requests, one provider metadata request, one repository metadata request and six private pushes. Recovery added 355 public requests (61,216,278 response bytes), two provider metadata requests and two private pushes. The combined **535 public responses / 95,292,782 bytes** include a late failed verification followed by republishing and fresh verification; treating failure as one request would materially undercount work. These are substituted-network counts, not observed internet throughput. A two-second mean per public response alone adds 1,070 seconds to the combined transaction and cannot fit a 600-second job.
+
+A separate read-only laptop probe at `2026-11-13T04:41:00.782Z` verified all 18 currently live assets plus the root page against actual receipt source `0a328338f565166ab34c21e3aab5183605750002`, including required security/cache headers: **19 requests, 2,192,595 bytes, 1.896 seconds**. The detailed probe is retained locally at `/private/tmp/mlb-network-probe.json`. This supports only current small-site reachability and identity. It is neither hosted timing nor proof that the much larger archive's transfer will behave similarly; no capacity acceptance uses this probe as an upper bound.
+
+The account's $0 blocking control prevents an authorized paid fallback; it does **not** guarantee available minutes, timely starts, successful publication or season coverage. No paid runner, enlarged allowance, artifact storage or new cache was enabled. Quota-blocked, failed or missed attempts must remain missing coverage. Full-season runtime, provider latency, actual future scheduling and the fixed endpoint cost require their own evidence; passing this arithmetic does not close them.
