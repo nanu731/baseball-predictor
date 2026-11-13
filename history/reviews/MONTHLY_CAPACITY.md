@@ -8,6 +8,8 @@ The Brain inspected the authenticated GitHub billing UI at approximately 03:55â€
 
 At approximately **04:14 UTC**, the fully loaded Actions panel specifically displayed **Compute: $0.59 used / $12.00 included**, **Actions storage: 0 GB used / 0.5 GB included**, and **$0 billable usage**. Displayed compute headroom was therefore **$11.41**, before any reporting lag or subsequent work. This uses the compute field, not the distinct $0.65 gross total. The retained release reviewer could not open IAB in their context; these observations remain attributed to the Brain unless separately inspected by audit.
 
+**Independent corroboration:** the Audit coordinator subsequently inspected the account directly at 04:15â€“04:16 UTC and observed the same budget, plan, compute and storage figures. See [the independent billing record](AUDIT_R3_BILLING_VERIFICATION.md). This is the coordinator's direct observation; the release reviewer must not represent it as their own browser execution.
+
 Current [GitHub included-usage documentation](https://docs.github.com/en/billing/reference/product-usage-included) specifies **$12/month included compute** for GitHub Free, shared with other eligible account compute, plus 500 MB Actions storage. Current [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) gives Linux two-core x64 **$0.006/minute**, rounding each job up to a whole minute. The monetary allowance is included usage, not authorization to spend cash. Other repositories, manual runs, failed jobs and retries compete for it. Recheck provider rules before 2027 operation; this report cannot freeze future pricing.
 
 ## Schedule accounting
