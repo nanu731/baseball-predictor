@@ -61,9 +61,14 @@ def build_day(record, preseason, runs):
     run_pairs = {(r['home_team_id'],r['away_team_id']):r for r in runs['matchups']}
     if record['quotes']['status'] not in ('available','unavailable') or (record['quotes']['status']=='unavailable' and record['quotes']['games']):
         raise ValueError('Unavailable quote capture cannot contain prices')
-    quotes = {row['game_id']:row for row in record['quotes']['games']}
-    if len(quotes) != len(record['quotes']['games']):
-        raise ValueError('Duplicate quote game')
+    books = {'draftkings':'DraftKings','fanduel':'FanDuel'}
+    quotes = {}
+    for quote in record['quotes']['games']:
+        key = quote.get('bookmaker_key','draftkings')
+        identity = quote['game_id'],key
+        if books.get(key) != quote['bookmaker'] or identity in quotes:
+            raise ValueError('Unknown or duplicate bookmaker quote')
+        quotes[identity] = quote
     result = []
     for game in games:
         if game['state'] != 'upcoming' or not game['scheduled_start']:
@@ -74,11 +79,12 @@ def build_day(record, preseason, runs):
         row = {key:game[key] for key in ('game_id','official_date','scheduled_start','home_team_id','away_team_id')}
         row.update(home_win_probability=probability,expected_home_runs=run['expected_home_runs'],
                    expected_away_runs=run['expected_away_runs'],comparisons=[],bookmaker=None,quote_updated_at=None)
-        quote = quotes.get(game['game_id'])
-        if quote:
+        for key in books:
+            quote = quotes.get((game['game_id'],key))
+            if not quote:
+                continue
             if any(quote[key] != row[key] for key in ('official_date','scheduled_start','home_team_id','away_team_id')):
                 raise ValueError('Quote does not match the scheduled game')
-            row.update(bookmaker=quote['bookmaker'],quote_updated_at=quote['last_update'])
             for market,values in quote['markets'].items():
                 age = issued-timestamp(values['last_update'])
                 if age < timedelta(0) or age > timedelta(hours=1):
@@ -100,6 +106,7 @@ def build_day(record, preseason, runs):
                     continue
                 for side,line,probabilities,price,other in options:
                     item = comparison(market,side,line,probabilities,price,other)
+                    item.update(bookmaker=quote['bookmaker'],bookmaker_key=key,quote_updated_at=values['last_update'])
                     item['line_delta'] = (run['expected_home_runs']+run['expected_away_runs']-line) if market=='totals' else None
                     row['comparisons'].append(item)
         result.append(row)
@@ -111,11 +118,16 @@ def build_day(record, preseason, runs):
     if runs['validation']['offline_validation_passed']:
         for key,market in [('spread','spreads'),('total','totals')]:
             candidates = [{**item,'game_id':row['game_id']} for row in result for item in row['comparisons']
-                          if item['market']==market and item['edge'] is not None and item['edge']>0 and item['expected_return']>0]
+                          if item['market']==market]
+            # Opposite-side vig cannot make a worse payout preferable for the identical bet.
+            candidates = [item for item in candidates if not any(
+                (other['game_id'],other['side'],other['line']) == (item['game_id'],item['side'],item['line'])
+                and other['decimal_price'] > item['decimal_price'] for other in candidates)]
+            candidates = [item for item in candidates if item['edge'] is not None and item['edge']>0 and item['expected_return']>0]
             # Total selection follows the requested run delta; price must still imply positive model value.
             picks[key] = max(candidates,key=lambda item:(abs(item['line_delta']) if key=='total' else item['edge'],
                                                          item['edge'],-item['game_id']),default=None)
-    return dict(schema_version=1,official_date=record['official_date'],issued_at=record['issued_at'],
+    return dict(schema_version=2,official_date=record['official_date'],issued_at=record['issued_at'],
                 first_start=first.isoformat(),model_version=preseason['model_version'],run_model_version=runs['model_version'],
                 run_model_passed=runs['validation']['offline_validation_passed'],quote_status=record['quotes']['status'],
                 quote_reason=public_reason(record['quotes'].get('reason')),games=result,picks=picks,

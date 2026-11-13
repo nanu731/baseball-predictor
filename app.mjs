@@ -341,6 +341,14 @@ function pickName(pick,game){
   const side=pick.side==='home'?names[game.home_team_id]:pick.side==='away'?names[game.away_team_id]:pick.side==='over'?'Over':'Under';
   return `${side}${pick.line===null||pick.line===undefined?'':` ${pick.line>0&&['home','away'].includes(pick.side)?'+':''}${pick.line}`}`;
 }
+const comparisonBooks=['DraftKings','FanDuel'];
+function americanOdds(price){return price>=2?`+${Math.round((price-1)*100)}`:String(-Math.round(100/(price-1)));}
+function signedAmount(value,suffix=''){const rounded=Number(value.toFixed(2));return `${rounded>0?'+':rounded<0?'−':''}${suffix}${Math.abs(rounded).toFixed(2)}`;}
+function bookAvailability(comparisons){
+  const list=el('ul',undefined,'book-availability');
+  for(const book of comparisonBooks){const available=comparisons.some(item=>item.bookmaker===book);list.append(el('li',`${book}: ${available?'saved quotes available':'no verified quote in this snapshot'}`));}
+  return list;
+}
 function renderPicks(data){
   const root=$('daily-picks');root.replaceChildren();
   for(const [key,title] of [['winner','Most likely winner'],['spread','Run-line research pick'],['total','Total-runs research pick']]){
@@ -349,7 +357,7 @@ function renderPicks(data){
       if(['home','away'].includes(pick.side))box.append(teamLogo(pick.side==='home'?game.home_team_id:game.away_team_id));
       box.append(el('p',pickName(pick,game),'pick-name'),el('p',`${names[game.away_team_id]} at ${names[game.home_team_id]}`));
       if(key==='winner')box.append(el('p',`${pct(pick.probability)} win chance · preseason model`,'availability'),el('p','Selected by highest model win probability. This is not a price-based value pick.'));
-      else box.append(el('p',`${pct(pick.model_win_probability)} win · ${pct(pick.push_probability)} push`,'availability'),el('p',`DraftKings decimal price ${pick.decimal_price.toFixed(2)}. Conditional model–market difference: ${(100*pick.edge).toFixed(1)} percentage points. Experimental selection; no demonstrated betting return.`));
+      else box.append(el('p',`${pct(pick.model_win_probability)} win · ${pct(pick.push_probability)} push`,'availability'),el('p',`${pick.bookmaker??game.bookmaker} ${americanOdds(pick.decimal_price)} (decimal ${pick.decimal_price.toFixed(2)}). Model expected net per $100: ${signedAmount(100*pick.expected_return,'$')}. Conditional model–market difference: ${(100*pick.edge).toFixed(1)} percentage points. Experimental selection; no demonstrated betting return.`));
     }else box.append(el('p','No eligible pick','availability'),el('p',key!=='winner'&&!data.run_model_passed?'The run model has not passed its offline checks, so value picks are withheld.':key==='winner'?'No eligible game has a favored team.':marketReason(data.quote_reason)));
     root.append(box);
   }
@@ -360,16 +368,35 @@ function renderMarketGames(data){
     const box=el('article',undefined,'game market-game');box.append(el('h3',`${names[game.away_team_id]} at ${names[game.home_team_id]}`));
     box.append(teamRow(names[game.away_team_id],'Away · preseason model',pct(1-game.home_win_probability),game.away_team_id),teamRow(names[game.home_team_id],'Home · preseason model',pct(game.home_win_probability),game.home_team_id),probabilityBar(game.home_win_probability));
     box.append(el('p',`Research run projection: ${names[game.away_team_id]} ${game.expected_away_runs.toFixed(2)}, ${names[game.home_team_id]} ${game.expected_home_runs.toFixed(2)}. ${data.run_model_passed?'Experimental model; no demonstrated betting return.':'Offline checks not passed; run-line and total value picks are withheld.'}`,'game-note'));
-    if(game.comparisons.length){
-      box.append(el('p',`${game.bookmaker} · quote updated ${new Date(game.quote_updated_at).toLocaleString()}. One bookmaker, not a market consensus.`,'source'));
-      const table=el('table',undefined,'metrics comparison-table');table.append(el('caption','Saved model and bookmaker probabilities, conditional on no push'));
-      const head=el('tr');for(const title of ['Market / side','Model','Book (no vig)','Difference','Decimal price'])head.append(el('th',title));const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody');
-      for(const item of game.comparisons){const row=el('tr'),label={h2h:'Moneyline',spreads:'Run line · research',totals:'Total · research'}[item.market];row.append(el('th',`${label}: ${pickName(item,game)}`),el('td',pct(item.model_conditional_probability)),el('td',pct(item.market_probability)),el('td',item.edge===null?'Unavailable':`${item.edge>0?'+':''}${(100*item.edge).toFixed(1)} pp`),el('td',item.decimal_price.toFixed(2)));body.append(row);}
-      table.append(body);const scroll=el('div',undefined,'table-scroll');scroll.append(table);box.append(scroll);
-    }else box.append(el('p',marketReason(data.quote_reason),'source'));
+    const comparisons=game.comparisons.map(item=>({...item,bookmaker:item.bookmaker??game.bookmaker,quote_updated_at:item.quote_updated_at??game.quote_updated_at}));
+    box.append(bookAvailability(comparisons),el('p','Named bookmakers, not a market consensus. Quotes may have different update times. Best saved price compares only the same side and exact line.','source'));
+    for(const [market,title] of [['h2h','Moneyline'],['spreads','Run line · research'],['totals','Total · research']]){
+      const items=comparisons.filter(item=>item.market===market).sort((a,b)=>a.side.localeCompare(b.side)||(a.line??0)-(b.line??0)||comparisonBooks.indexOf(a.bookmaker)-comparisonBooks.indexOf(b.bookmaker));
+      const missing=comparisonBooks.filter(book=>!items.some(item=>item.bookmaker===book));
+      if(missing.length)box.append(el('p',`${title}: no verified quote for ${missing.join(' or ')}.`,'source'));
+      if(!items.length)continue;
+      const table=el('table',undefined,'metrics comparison-table');table.append(el('caption',title));
+      const columns=['Selection','Book / quote updated','American odds','Model win / push','Break-even (no push)','Expected net / $100','Model EV','Estimated value'],head=el('tr');for(const title of columns){const th=el('th',title);th.scope='col';head.append(th);}const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody');
+      for(const item of items){
+        const row=el('tr');row.dataset.bookmaker=item.bookmaker;row.dataset.market=market;row.dataset.side=item.side;row.dataset.line=String(item.line);
+        const selection=el('th',pickName(item,game));selection.scope='row';
+        const peers=items.filter(other=>other.side===item.side&&other.line===item.line),best=Math.max(...peers.map(other=>other.decimal_price));
+        const price=el('td',americanOdds(item.decimal_price));price.append(el('small',`Decimal ${item.decimal_price.toFixed(2)}`));
+        if(new Set(peers.map(other=>other.bookmaker)).size>1&&item.decimal_price===best)price.append(el('small',peers.filter(other=>other.decimal_price===best).length>1?'Joint best saved price':'Best saved price','best-price'));
+        const book=el('td',item.bookmaker);book.append(el('small',new Date(item.quote_updated_at).toLocaleString()));
+        const research=market!=='h2h'&&!data.run_model_passed,kind=Math.abs(item.expected_return)<1e-9?'Neutral':item.expected_return>0?'Positive':'Negative';
+        const value=el('td',`${kind} estimate`,research?'value-research':kind==='Positive'?'value-positive':kind==='Negative'?'value-negative':'');
+        if(research)value.append(el('small','Research only · checks not passed'));
+        const probability=el('td',`${pct(item.model_win_probability)} / ${pct(item.push_probability)}`);probability.append(el('small',`Win if no push: ${pct(item.model_conditional_probability)}`));
+        const breakEven=el('td',pct(1/item.decimal_price));breakEven.append(el('small',`Book no-vig: ${pct(item.market_probability)} · model difference: ${item.edge===null?'Unavailable':`${(100*item.edge).toFixed(1)} pp`}`));
+        row.append(selection,book,price,probability,breakEven,el('td',signedAmount(100*item.expected_return,'$')),el('td',signedAmount(100*item.expected_return)+'%'),value);for(const [index,cell] of [...row.children].entries())if(index)cell.dataset.label=columns[index];body.append(row);
+      }
+      table.append(body);const scroll=el('div',undefined,'table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',`${title} sportsbook comparison`);scroll.append(table);box.append(scroll);
+    }
+    if(!comparisons.length)box.append(el('p',marketReason(data.quote_reason),'source'));
     root.append(box);
   }
-  if(!data.games.length)empty(root,'No eligible games in this snapshot','Choose another saved date. Missing prices and projections are left unavailable.');
+  if(!data.games.length){empty(root,'No eligible games in this snapshot','Choose another saved date. Missing prices and projections are left unavailable.');root.append(bookAvailability([]));}
 }
 async function loadMarketView(view){
   const isPicks=view==='picks',input=$(isPicks?'picks-date':'market-date'),root=$(isPicks?'daily-picks':'market-comparison'),source=$(isPicks?'picks-source':'market-source'),request=++marketRequest;
@@ -382,7 +409,8 @@ async function loadMarketView(view){
     const entry=index.days[input.value];
     if(!entry){
       empty(root,new Date().getFullYear()<2027?'The 2027 season has not started':'No saved snapshot for this date',isPicks?'Winner picks need eligible recorded games. Run-line and total picks also need a supported model and timely quote.':marketReason(index.reason));
-      source.textContent=`DraftKings is the named comparison bookmaker. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return;
+      if(!isPicks)root.append(bookAvailability([]));
+      source.textContent=`DraftKings and FanDuel are the comparison feeds. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return;
     }
     const data=validatePicksDay(await get(`/api/picks-days/${input.value}.json`,entry.sha256));
     if(request!==marketRequest)return;

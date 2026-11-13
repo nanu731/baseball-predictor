@@ -37,6 +37,13 @@ def odds(identity="synthetic-game", start="2027-04-01T23:59:00Z"):
                 {"name": "Over", "point": 8.5, "price": -110}, {"name": "Under", "point": 8.5, "price": -105}]}]}]}
 
 
+def add_book(source, key, title):
+    book = copy.deepcopy(source["bookmakers"][0])
+    book.update(key=key, title=title)
+    source["bookmakers"].append(book)
+    return book
+
+
 class MarketTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -112,7 +119,8 @@ class MarketTests(unittest.TestCase):
         raw = encoded([odds(), odds("synthetic-second", games[1]["scheduled_start"])])
         selected, missing = markets.quotes(raw, games, Clock.current.isoformat(), Clock.current.isoformat())
         self.assertEqual([row["provider_event_id"] for row in selected], ["synthetic-game", "synthetic-second"])
-        self.assertFalse(missing)
+        self.assertEqual([(row["game_id"], row["bookmaker_key"]) for row in missing],
+                         [(1001, "fanduel"), (1002, "fanduel")])
         games[1]["scheduled_start"] = games[0]["scheduled_start"]
         selected, missing = markets.quotes(raw, games, Clock.current.isoformat(), Clock.current.isoformat())
         self.assertFalse(selected)
@@ -230,7 +238,7 @@ class MarketTests(unittest.TestCase):
             elif field == "timestamp":
                 altered["games"][0]["markets"]["h2h"]["last_update"] = "2027-04-01T11:59:00+00:00"
             elif field == "book":
-                altered["bookmaker"] = "Vegas consensus"
+                altered["bookmakers"] = ["Vegas consensus"]
             elif field == "quota":
                 altered["quota"]["x-requests-used"] += 1
             elif field == "captured":
@@ -302,6 +310,118 @@ class MarketTests(unittest.TestCase):
         for issued in (Clock.current - timedelta(seconds=1), Clock.current + timedelta(minutes=30), Clock.current + timedelta(hours=2)):
             with self.subTest(issued=issued), self.assertRaises(ValueError):
                 markets.verify_capture(self.root, result, self.games, issued)
+
+    def test_schema2_keeps_prices_lines_and_timestamps_separate_by_book(self):
+        source = odds()
+        book = add_book(source, "fanduel", "FanDuel")
+        book["markets"][0]["outcomes"][0]["price"] = -135
+        book["markets"][0]["outcomes"][1]["price"] = 125
+        book["markets"][1]["outcomes"][0]["point"] = -2.5
+        book["markets"][1]["outcomes"][1]["point"] = 2.5
+        for row in book["markets"][2]["outcomes"]:
+            row["point"] = 9
+        for market in book["markets"]:
+            market["last_update"] = "2027-04-01T11:55:00Z"
+        add_book(source, "unselected-book", "Unselected book")
+        self.fetch.side_effect = None
+        self.fetch.return_value = (encoded([source]), {"x-requests-remaining": "497", "x-requests-used": "3", "x-requests-last": "3"})
+        result = self.capture()
+        self.assertEqual(result["schema_version"], 2)
+        self.assertEqual(result["bookmakers"], ["DraftKings", "FanDuel"])
+        self.assertNotIn("bookmaker", result)
+        self.assertNotIn("bookmaker_rules_url", result)
+        self.assertEqual([(row["game_id"], row["bookmaker_key"]) for row in result["games"]], [(1001, "draftkings"), (1001, "fanduel")])
+        dk, fd = result["games"]
+        self.assertEqual((dk["markets"]["h2h"]["home_american"], fd["markets"]["h2h"]["home_american"]), (-120, -135))
+        self.assertEqual((dk["markets"]["spreads"]["home_point"], fd["markets"]["spreads"]["home_point"]), (-1.5, -2.5))
+        self.assertEqual((dk["markets"]["totals"]["point"], fd["markets"]["totals"]["point"]), (8.5, 9))
+        self.assertEqual(fd["last_update"], "2027-04-01T11:55:00+00:00")
+        self.assertIn("fanduel.com", fd["bookmaker_rules_url"])
+        self.assertFalse(result["unavailable_games"])
+        self.assertIs(markets.verify_capture(self.root, result, self.games, Clock.current), result)
+        altered = copy.deepcopy(result)
+        altered["games"][1]["markets"]["h2h"] = copy.deepcopy(dk["markets"]["h2h"])
+        with self.assertRaises(ValueError):
+            markets.verify_capture(self.root, altered, self.games, Clock.current)
+        self.fetch.assert_called_once()
+
+    def test_malformed_or_duplicate_one_book_does_not_discard_another(self):
+        for kind in ("missing_markets", "null_markets", "invalid_market", "invalid_outcome", "duplicate", "wrong_title"):
+            source = odds()
+            fd = add_book(source, "fanduel", "FanDuel")
+            if kind == "missing_markets":
+                del fd["markets"]
+            elif kind == "null_markets":
+                fd["markets"] = None
+            elif kind == "invalid_market":
+                fd["markets"] = [None, {"unrecognized": "market"}]
+            elif kind == "invalid_outcome":
+                fd["markets"] = [fd["markets"][0]]
+                fd["markets"][0]["outcomes"] = [None, None]
+            elif kind == "duplicate":
+                source["bookmakers"].append(copy.deepcopy(fd))
+            else:
+                fd["title"] = "DraftKings"
+            with self.subTest(kind=kind):
+                selected, missing = markets.quotes(encoded([source]), self.games, Clock.current.isoformat(), Clock.current.isoformat())
+                self.assertEqual([row["bookmaker_key"] for row in selected], ["draftkings"])
+                self.assertTrue(any(row.get("bookmaker_key") == "fanduel" for row in missing))
+
+    def test_stale_one_book_cannot_hide_or_borrow_from_fresh_book(self):
+        for stale_key in ("draftkings", "fanduel"):
+            source = odds()
+            add_book(source, "fanduel", "FanDuel")
+            for book in source["bookmakers"]:
+                if book["key"] == stale_key:
+                    for market in book["markets"]:
+                        market["last_update"] = "2027-04-01T10:00:00Z"
+            selected, missing = markets.quotes(encoded([source]), self.games, Clock.current.isoformat(), Clock.current.isoformat())
+            self.assertEqual([row["bookmaker_key"] for row in selected], ["fanduel" if stale_key == "draftkings" else "draftkings"])
+            self.assertTrue(any(row.get("bookmaker_key") == stale_key and row["reason"] == "no_valid_markets" for row in missing))
+        source = odds()
+        fd = add_book(source, "fanduel", "FanDuel")
+        source["bookmakers"][0]["markets"] = [source["bookmakers"][0]["markets"][0]]
+        fd["markets"] = [fd["markets"][0]]
+        source["bookmakers"][0]["markets"][0]["outcomes"] = source["bookmakers"][0]["markets"][0]["outcomes"][:1]
+        fd["markets"][0]["outcomes"] = fd["markets"][0]["outcomes"][1:]
+        selected, missing = markets.quotes(encoded([source]), self.games, Clock.current.isoformat(), Clock.current.isoformat())
+        self.assertFalse(selected)
+        self.assertEqual({row["bookmaker_key"] for row in missing}, {"draftkings", "fanduel"})
+
+    def test_schema1_saved_capture_replays_original_draftkings_only_shape(self):
+        source = odds()
+        add_book(source, "fanduel", "FanDuel")
+        self.fetch.side_effect = None
+        self.fetch.return_value = (encoded([source]), {"x-requests-remaining": "497", "x-requests-used": "3", "x-requests-last": "3"})
+        result = self.capture()
+        legacy = copy.deepcopy(result)
+        legacy.update(schema_version=1, bookmaker="DraftKings", bookmaker_rules_url=markets.RULES_URL,
+                      games=[legacy["games"][0]], unavailable_games=[])
+        del legacy["bookmakers"]
+        del legacy["games"][0]["bookmaker_rules_url"]
+        before = {path: path.read_bytes() for path in self.cache.iterdir()}
+        self.assertIs(markets.verify_capture(self.root, legacy, self.games, Clock.current), legacy)
+        self.assertEqual(before, {path: path.read_bytes() for path in self.cache.iterdir()})
+        for version in (3, True, 1.0):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                markets.verify_capture(self.root, {**legacy, "schema_version": version}, self.games, Clock.current)
+        Clock.current += timedelta(minutes=10)
+        self.assertEqual(self.capture()["schema_version"], 2)
+        self.fetch.assert_called_once()
+
+    def test_schema1_missing_draftkings_does_not_inherit_new_fanduel_quotes(self):
+        source = odds()
+        source["bookmakers"][0].update(key="fanduel", title="FanDuel")
+        self.fetch.side_effect = None
+        self.fetch.return_value = (encoded([source]), {"x-requests-remaining": "497", "x-requests-used": "3", "x-requests-last": "3"})
+        result = self.capture()
+        self.assertEqual([row["bookmaker_key"] for row in result["games"]], ["fanduel"])
+        legacy = copy.deepcopy(result)
+        legacy.update(schema_version=1, bookmaker="DraftKings", bookmaker_rules_url=markets.RULES_URL,
+                      status="unavailable", reason="no_valid_quotes", games=[],
+                      unavailable_games=[{"game_id": 1001, "reason": "draftkings_unavailable_or_ambiguous"}])
+        del legacy["bookmakers"]
+        self.assertIs(markets.verify_capture(self.root, legacy, self.games, Clock.current), legacy)
 
 
 class TransportTests(unittest.TestCase):

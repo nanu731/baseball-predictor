@@ -20,6 +20,7 @@ test('daily selections retain price arithmetic, winner identity and model gate',
     d=>d.games[0].comparisons[0].edge=.999,
     d=>d.games[0].comparisons[0].model_conditional_probability=.9,
     d=>d.games[0].comparisons[1].line=9,
+    d=>d.games[0].comparisons[0].line_delta=99,
     d=>d.games[0].comparisons[0].side='home',
     d=>d.run_model_passed=false,
     d=>d.issued_at=d.first_start,
@@ -33,4 +34,23 @@ test('empty market index is explicit and dated snapshots need identities',()=>{
   index.days['2027-04-01']={sha256:'a'.repeat(64),issued_at:'2027-04-01T12:00:00Z',first_start:'2027-04-01T19:00:00Z'};
   validateMarketsIndex(index);
   index.days['2027-04-01'].sha256='invalid';assert.throws(()=>validateMarketsIndex(index));
+});
+
+test('multiple bookmakers retain their own paired lines, prices and timestamps',()=>{
+  const d=snapshot();d.schema_version=2;
+  for(const item of d.games[0].comparisons)Object.assign(item,{bookmaker:'DraftKings',bookmaker_key:'draftkings',quote_updated_at:'2027-04-01T11:55:00Z'});
+  const second=d.games[0].comparisons.map(item=>({...item,bookmaker:'FanDuel',bookmaker_key:'fanduel',quote_updated_at:'2027-04-01T11:56:00Z'}));
+  d.games[0].comparisons.push(...second);d.picks.total={...d.games[0].comparisons[0],game_id:1};
+  validatePicksDay(d);
+  for(const change of [
+    x=>x.games[0].comparisons[2].bookmaker='DraftKings',
+    x=>x.games[0].comparisons[3].bookmaker_key='unsupported',
+    x=>Object.assign(x.games[0].comparisons[2],{bookmaker_key:'fanatics',bookmaker:'Fanatics'}),
+    x=>x.games[0].comparisons[2].quote_updated_at='2027-04-01T10:00:00Z',
+    x=>x.games[0].comparisons[3].quote_updated_at='2027-04-01T11:57:00Z',
+    x=>x.games[0].comparisons.push({...x.games[0].comparisons[0]}),
+    x=>x.picks.total.bookmaker='FanDuel',
+    x=>x.games[0].comparisons[2].expected_return=99,
+  ]){const modified=structuredClone(d);change(modified);assert.throws(()=>validatePicksDay(modified));}
+  validateMarketsIndex({schema_version:2,status:'not_started',bookmakers:['DraftKings','FanDuel'],run_model_passed:false,run_model_version:'synthetic',checked_at:null,days:{}});
 });

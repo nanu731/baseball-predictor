@@ -73,10 +73,14 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
 
   // Validated synthetic market-day responses exercise availability gates and saved-price labeling.
   for(const passed of [false,true]){
-   const data={schema_version:1,official_date:'2027-04-01',issued_at:'2027-04-01T16:00:00Z',first_start:'2027-04-01T20:00:00Z',model_version:'synthetic_p0',run_model_version:'synthetic_run_model',run_model_passed:passed,quote_status:'available',quote_reason:'quotes_available',games:[],picks:{winner:null,spread:null,total:null}};
-   const item={market:'spreads',side:'home',line:-1.5,decimal_price:2,model_win_probability:.6,push_probability:0,model_loss_probability:.4,market_probability:.5,model_conditional_probability:.6,edge:.1,expected_return:.2,line_delta:null};
-   const game={game_id:forecast.game_id,official_date:data.official_date,scheduled_start:data.first_start,home_team_id:forecast.home_team_id,away_team_id:forecast.away_team_id,home_win_probability:.6,expected_home_runs:4.5,expected_away_runs:3.8,bookmaker:'DraftKings',quote_updated_at:'2027-04-01T15:55:00Z',comparisons:[item,{...item,side:'away',line:1.5,model_win_probability:.4,model_loss_probability:.6,model_conditional_probability:.4,edge:-.1,expected_return:-.2}]};data.games=[game];data.picks.winner={game_id:game.game_id,side:'home',probability:.6};if(passed)data.picks.spread={...item,game_id:game.game_id};
-   const day=JSON.stringify(data),index=JSON.stringify({schema_version:1,status:'available',reason:'quotes_available',checked_at:data.issued_at,bookmaker:'DraftKings',run_model_passed:passed,run_model_version:data.run_model_version,days:{[data.official_date]:{sha256:hash(day),issued_at:data.issued_at,first_start:data.first_start,verified_at:passed?'2027-04-01T16:05:00Z':null}}});
+   const data={schema_version:2,official_date:'2027-04-01',issued_at:'2027-04-01T16:00:00Z',first_start:'2027-04-01T20:00:00Z',model_version:'synthetic_p0',run_model_version:'synthetic_run_model',run_model_passed:passed,quote_status:'available',quote_reason:'quotes_available',games:[],picks:{winner:null,spread:null,total:null}};
+   function pair(book,key,market,line,win,push,homePrice,awayPrice){
+    const loss=1-win-push,conditional=win/(1-push),bookProbability=(1/homePrice)/(1/homePrice+1/awayPrice),first={bookmaker:book,bookmaker_key:key,quote_updated_at:'2027-04-01T15:55:00Z',market,side:market==='totals'?'over':'home',line,decimal_price:homePrice,model_win_probability:win,push_probability:push,model_loss_probability:loss,market_probability:bookProbability,model_conditional_probability:conditional,edge:conditional-bookProbability,expected_return:win*(homePrice-1)-loss,line_delta:market==='totals'?8.3-line:null};
+    return [first,{...first,side:market==='totals'?'under':'away',line:market==='spreads'?-line:line,decimal_price:awayPrice,model_win_probability:loss,model_loss_probability:win,market_probability:1-bookProbability,model_conditional_probability:loss/(1-push),edge:loss/(1-push)-(1-bookProbability),expected_return:loss*(awayPrice-1)-win}];
+   }
+   const spread=pair('DraftKings','draftkings','spreads',-1.5,.6,0,2,2),comparisons=[...pair('DraftKings','draftkings','h2h',null,.6,0,2,2),...pair('FanDuel','fanduel','h2h',null,.6,0,2.5,1.6),...spread,...pair('FanDuel','fanduel','spreads',-2.5,.4,0,3,1.5),...pair('DraftKings','draftkings','totals',8,.4,.2,2,2)];
+   const game={game_id:forecast.game_id,official_date:data.official_date,scheduled_start:data.first_start,home_team_id:forecast.home_team_id,away_team_id:forecast.away_team_id,home_win_probability:.6,expected_home_runs:4.5,expected_away_runs:3.8,bookmaker:null,quote_updated_at:null,comparisons};data.games=[game];data.picks.winner={game_id:game.game_id,side:'home',probability:.6};if(passed)data.picks.spread={...spread[0],game_id:game.game_id};
+   const day=JSON.stringify(data),index=JSON.stringify({schema_version:2,status:'available',reason:'quotes_available',checked_at:data.issued_at,bookmakers:['DraftKings','FanDuel'],run_model_passed:passed,run_model_version:data.run_model_version,days:{[data.official_date]:{sha256:hash(day),issued_at:data.issued_at,first_start:data.first_start,verified_at:passed?'2027-04-01T16:05:00Z':null}}});
    const model=JSON.stringify({...evidence,markets_sha256:hash(index)}),testPage=await context.newPage(),requests=[];
    await testPage.clock.install({time:new Date('2027-04-01T17:00:00Z')});
    testPage.on('request',request=>requests.push(request.url()));
@@ -91,10 +95,23 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
    assert.match(await testPage.locator('#picks-source').innerText(),passed?/Publication before the first game verified/:/Pregame publication not yet verified/);
    if(passed)assert.equal(await testPage.locator('#daily-picks .pick-name').count(),2);
    else{assert.equal(await testPage.locator('#daily-picks .pick-name').count(),1);assert.match(await testPage.locator('#daily-picks').innerText(),/offline checks/);}
-   await testPage.locator('#tab-markets').click();await testPage.locator('.comparison-table').waitFor();
+   await testPage.locator('#tab-markets').click();await testPage.locator('.comparison-table').first().waitFor();
    assert.match(await testPage.locator('#market-comparison').innerText(),/not a market consensus/);
    assert.match(await testPage.locator('#market-comparison').innerText(),/Run line · research/);
    assert.equal(requests.some(url=>url.endsWith('/api/run-distribution.json')),false);
+   const homeDK=testPage.locator('tr[data-bookmaker="DraftKings"][data-market="h2h"][data-side="home"]'),homeFD=testPage.locator('tr[data-bookmaker="FanDuel"][data-market="h2h"][data-side="home"]');
+   assert.match(await homeDK.innerText(),/\+100/);assert.match(await homeDK.innerText(),/50.0%/);assert.match(await homeDK.innerText(),/\+\$20.00/);assert.match(await homeDK.innerText(),/\+20.00%/);assert.match(await homeDK.innerText(),/Positive estimate/);
+   assert.match(await homeFD.innerText(),/\+150/);assert.match(await homeFD.innerText(),/40.0%/);assert.match(await homeFD.innerText(),/\+\$50.00/);assert.equal(await homeFD.locator('.best-price').innerText(),'Best saved price');assert.equal(await homeDK.locator('.best-price').count(),0);
+   assert.equal(await testPage.locator('tr[data-market="spreads"] .best-price').count(),0,'different lines are never ranked together');
+   assert.match(await testPage.locator('tr[data-bookmaker="DraftKings"][data-market="h2h"][data-side="away"]').innerText(),/Negative estimate/);
+   assert.match(await testPage.locator('tr[data-market="totals"]').first().innerText(),/Neutral estimate/);
+   if(!passed)assert.match(await testPage.locator('tr[data-market="spreads"]').first().innerText(),/Research only/);
+   assert.equal(await testPage.locator('.book-availability li').count(),2);
+   assert.match(await testPage.locator('#market-comparison').innerText(),/Total · research: no verified quote for FanDuel/);
+   await testPage.screenshot({path:`/tmp/mlb-multi-book-${passed?'eligible':'research'}-desktop.png`,fullPage:true});
+   await testPage.setViewportSize({width:390,height:844});assert.equal(await testPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+   assert.ok(await homeFD.locator('td[data-label="Expected net / $100"]').evaluate(cell=>{const box=cell.getBoundingClientRect();return box.left>=0&&box.right<=innerWidth;}));
+   await testPage.screenshot({path:`/tmp/mlb-multi-book-${passed?'eligible':'research'}-mobile.png`,fullPage:true});
    let started,release;
    const begun=new Promise(resolve=>{started=resolve;}),gate=new Promise(resolve=>{release=resolve;});
    const delayedModel=async route=>{started();await gate;await route.fulfill({contentType:'application/json',body:model});};
@@ -105,7 +122,7 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
     assert.equal(await testPage.locator('.pick-name,.comparison-table').count(),0);
     assert.equal(await testPage.locator('#picks-source').innerText(),'');assert.equal(await testPage.locator('#market-source').innerText(),'');
    }finally{release();}
-   await testPage.waitForFunction(()=>!document.querySelector('#refresh').disabled);await testPage.locator('.comparison-table').waitFor();
+   await testPage.waitForFunction(()=>!document.querySelector('#refresh').disabled);await testPage.locator('.comparison-table').first().waitFor();
    await testPage.unroute('**/api/model.json',delayedModel);
    await testPage.route('**/api/picks-days/*.json',route=>route.fulfill({contentType:'application/json',body:day+' '}));
    await testPage.locator('#market-date').dispatchEvent('change');await testPage.waitForFunction(()=>document.querySelector('#market-comparison').innerText.includes('Saved snapshot unavailable'));
