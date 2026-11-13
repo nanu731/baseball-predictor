@@ -184,19 +184,21 @@ function renderArchive(){
   $('archive-records').replaceChildren(...page.map(recordedCard));
   $('archive-chart').replaceChildren(...(page.some(row=>Number.isFinite(row.home_win_probability))?[probabilityChart(page,false)]:[]));
   $('archive-summary').textContent=`${rows.length} observed games · ${graded.length} graded${graded.length?` · ${graded.filter(row=>row.score_status==='correct').length} correct`:''}. Selected observed dates only; this is not full-season coverage.`;
+  setStatus('replay',`Recorded archive: ${rows.length} observed games; ${graded.length} graded.`);
   if(!page.length)empty($('archive-records'),'No recorded games match','Choose another date range or team. Historical evaluation is available in the Archive selector.');
 }
 async function loadArchive(){
   const historical=$('archive-mode').value==='historical';$('recorded-controls').hidden=historical;$('replay-controls').hidden=!historical;$('archive-records').hidden=historical;$('replay-games').hidden=!historical;
   ++archiveRequest;
   if(historical){if(replay)archiveRange(replay.map(row=>row.official_date),'historical');await loadReplay();return;}
+  setStatus('replay','Loading recorded archive…');
   const request=archiveRequest;archiveReady=false;$('archive-chart').replaceChildren();empty($('archive-records'),'Loading recorded forecasts…','Checking the saved archive identity.');$('archive-records').setAttribute('aria-busy','true');
   try{
     if(!evidence?.recorded_archive_sha256)throw new Error('The recorded archive is unavailable in this release.');
     const data=recordedArchive??validateRecordedArchive(await get('/api/recorded-archive.json',evidence.recorded_archive_sha256));
     if(request!==archiveRequest)return;
     recordedArchive=data;archiveRows=data.games;archiveReady=true;archiveRange(archiveRows.map(row=>row.official_date),'recorded');renderArchive();
-  }catch(error){if(request===archiveRequest){archiveRows=[];$('archive-summary').textContent='Recorded archive unavailable.';empty($('archive-records'),'Recorded archive unavailable',error.message);}}
+  }catch(error){if(request===archiveRequest){archiveRows=[];setStatus('replay',`Recorded archive unavailable. ${error.message}`);$('archive-summary').textContent='Recorded archive unavailable.';empty($('archive-records'),'Recorded archive unavailable',error.message);}}
   finally{if(request===archiveRequest)$('archive-records').setAttribute('aria-busy','false');}
 }
 function renderReplay(){
