@@ -13,7 +13,7 @@ Five new agents assessed the full objective using independently declared weighte
 | Baseball forecasting — `review_baseball_r3` | 78 | [Baseball](AUDIT_R3_BASEBALL.md) |
 | Statistical evaluation — `review_statistics_r3` | 85 | [Statistics](AUDIT_R3_STATISTICS.md) |
 | ML methodology — `review_ml_r3` | 90 | [ML](AUDIT_R3_ML.md) |
-| Data and live inference — `review_data_r3` | 81 | [Data](AUDIT_R3_DATA.md) |
+| Data and live inference — `review_data_r3` | 81 | [Data](../../AUDIT_R3_DATA.md) |
 | Technical release — `review_release_r3` | 86 | [Release](AUDIT_R3_RELEASE.md) |
 | **Arithmetic mean** | **84.0** | **420 / 5** |
 

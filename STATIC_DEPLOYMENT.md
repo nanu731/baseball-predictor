@@ -1,5 +1,12 @@
 # Static publication record
 
+**Current contributor entry point:** [README](README.md) and [CODEBASE](CODEBASE.md).
+For actual releases, follow [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md):
+`operate.py` owns durable intent, immutable-source verification and receipts.
+The low-level upload mechanism and historical release observations below do not
+replace that transaction. Preview locally with `node dev_app.mjs`, which serves
+the current validated static export; `worker.mjs` is legacy regression tooling.
+
 ## Supported publisher
 
 `deploy_static.py` exports the reviewed public files with `build_static.py`, then uses an existing Wrangler installation to publish a **Cloudflare Workers Static Assets project without a Worker script**. No dependencies are installed. No existing NBA application is edited.
@@ -8,7 +15,7 @@ The configuration contains only the project name, compatibility date, public URL
 
 Cloudflare documents [static asset requests as free and unlimited, with no asset storage charge](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). This describes current pricing, not a guarantee that pricing never changes. No paid service, custom domain, storage binding or subscription is added.
 
-`deploy_app.py` is the preserved **inactive legacy dynamic publisher**. Its publication entry point now stops with an error before reading credentials or contacting Cloudflare. `--check` remains available for inspecting the old bundle. Do not use it for publication.
+`deploy_app.py` is the preserved **inactive legacy dynamic publisher**. Its publication entry point stops with an error, and its unreachable credential/upload code has been removed. `--check` remains available for inspecting the old bundle. Do not use it for publication.
 
 ## Public content
 
@@ -20,7 +27,7 @@ The upload allowlist is `index.html`, `styles.css`, `app.mjs`, `static_schedule.
 
 Internal artifact/provenance fields are filtered, including nested evaluation fields. Raw MLB snapshots, team-total input tables, repository files, local paths, account details and credentials are not exported. Retrosheet attribution is preserved on the page and in the public metrics.
 
-The exporter requires an empty output directory so old server files cannot accidentally be included. It adapts the local research app's API calls and download links to static JSON paths, and fails explicitly if the source integration changes unexpectedly. The local `dev_app.mjs` server remains available for research; it is not deployed.
+The exporter requires an empty output directory so old server files cannot accidentally be included. It adapts the page's API calls and download links to static JSON paths, and fails explicitly if the source integration changes unexpectedly. `dev_app.mjs` builds that same export and serves it locally; it is not deployed.
 
 Schedules are fetched **directly by the visitor's browser from MLB**, with date validation, timeouts and visible failure states. The content security policy permits only the site and MLB schedule host for data requests. No proxy is deployed. An MLB outage or future CORS change will show schedule unavailable rather than invented games.
 
@@ -52,7 +59,7 @@ The public URL was handed to Brain and Independent Review & Audit for the five f
 
 ## Round-one remediation and manual archive
 
-The initial verification above describes the first release. The independent reviews subsequently found additional triggers; their preserved findings and remediation are recorded in `AUDIT_FIXES_R1.md`. Do not read initial passing QA as an exhaustive correctness claim.
+The initial verification above describes the first release. The independent reviews subsequently found additional triggers; their preserved findings and remediation are recorded in `history/reviews/AUDIT_FIXES_R1.md`. Do not read initial passing QA as an exhaustive correctness claim.
 
 The supported export now also includes `public_contract.mjs`, `/api/forecasts.json` and `/api/publications.json`. Model evidence includes filtered descriptive diagnostics and the same forecast archive. Raw MLB source responses remain private. The original historical models/results are unchanged.
 

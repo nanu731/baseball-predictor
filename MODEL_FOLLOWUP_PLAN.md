@@ -2,8 +2,8 @@
 
 Status: **proposal only; no training, evaluation, or model replacement authorized
 by this document**. Written 2026-11-12 after reviews
-[Baseball](AUDIT_R1_BASEBALL.md), [ML](AUDIT_R1_ML.md), and
-[Statistics](AUDIT_R1_STATISTICS.md). Brain/council should approve or amend this
+[Baseball](history/reviews/AUDIT_R1_BASEBALL.md), [ML](history/reviews/AUDIT_R1_ML.md), and
+[Statistics](history/reviews/AUDIT_R1_STATISTICS.md). Brain/council should approve or amend this
 protocol before execution. Numerical gates below are proposed engineering
 decisions, not measured findings or guarantees.
 

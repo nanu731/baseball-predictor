@@ -52,7 +52,7 @@ The authorized operator may resume the existing future research schedule with th
 
 This recommendation is distinct from the 95-point full-objective/UX gate. It authorizes no action by audit itself: **audit did not activate automation**. The coordinator retains responsibility for the actual setting and operating safeguards.
 
-**Subsequent operator-reported configuration:** the coordinator recorded restoring `MLB_AUTOMATION_ENABLED=true` and verifying its readback at `2026-11-13T03:22:47Z` in [the hosted operations record](OPERATIONS_HOSTED_CHECKS.md). Audit read that committed record but did not independently inspect the setting or billing UI. This is enabled-configuration evidence, not evidence of a successful scheduled run; the reviewed live source and separate receipt remain unchanged according to that record.
+**Subsequent operator-reported configuration:** the coordinator recorded restoring `MLB_AUTOMATION_ENABLED=true` and verifying its readback at `2026-11-13T03:22:47Z` in [the hosted operations record](../../OPERATIONS_HOSTED_CHECKS.md). Audit read that committed record but did not independently inspect the setting or billing UI. This is enabled-configuration evidence, not evidence of a successful scheduled run; the reviewed live source and separate receipt remain unchanged according to that record.
 
 ## Findings that remain open
 
