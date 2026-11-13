@@ -1,0 +1,48 @@
+# Monthly free-capacity envelope
+
+Observed 2026-11-13 UTC. Source configuration: `bee0133`, `.github/workflows/forecast.yml`. This is an accounting scenario, not evidence of future successful coverage. No billing setting was changed.
+
+## Account evidence and current rules
+
+The Brain inspected the authenticated GitHub billing UI at approximately 03:55–03:57 UTC. It displayed **GitHub Free, $0.00/month**, November gross metered usage **$0.65**, and included-usage discounts **$0.65**. The Actions budget row displayed **$0.00 spent / $0.00 budget, Usage blocked**. These are operator-observed account facts; independent reviewers did not necessarily inspect that screen. The total usage display is not a reservation of remaining capacity for this project, and can lag new runs.
+
+Current [GitHub included-usage documentation](https://docs.github.com/en/billing/reference/product-usage-included) specifies **$12/month included compute** for GitHub Free, shared with other eligible account compute, plus 500 MB Actions storage. Current [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) gives Linux two-core x64 **$0.006/minute**, rounding each job up to a whole minute. The monetary allowance is included usage, not authorization to spend cash. Other repositories, manual runs, failed jobs and retries compete for it. Recheck provider rules before 2027 operation; this report cannot freeze future pricing.
+
+## Schedule accounting
+
+There are four scheduled job opportunities per UTC day. The guard runs before checkout/install: January 2–March 23 allows only the 12:17 job; March 24–October 4 allows all four. Outside that window, the scheduled job still executes its guard if automation remains enabled. October 4 is checkpoint-only, not ordinary collection. Delayed/dropped scheduling can reduce actual executions and coverage; the table does not assume all opportunities succeed.
+
+| 2027 month | Scheduled opportunities | Allowed past window guard | Guard-only opportunities |
+| --- | ---: | ---: | ---: |
+| January | 124 | 30 | 94 |
+| February | 112 | 28 | 84 |
+| March | 124 | 55 | 69 |
+| April | 120 | 120 | 0 |
+| May | 124 | 124 | 0 |
+| June | 120 | 120 | 0 |
+| July | 124 | 124 | 0 |
+| August | 124 | 124 | 0 |
+| September | 120 | 120 | 0 |
+| October | 124 | 16 | 108 |
+| November | 120 | 0 | 120 |
+| December | 124 | 0 | 124 |
+
+Enumerated with Python's standard-library calendar and date arithmetic; checked that opportunities sum to 1,460 and never exceed 124/month. No extra scheduling or dependency was added.
+
+For the busiest month, conservatively charge every opportunity the same duration, including guard-only jobs:
+
+| Assumed billed minutes/job | Monthly billed minutes | Included compute consumed | Remainder of $12 before other usage |
+| --- | ---: | ---: | ---: |
+| 4 | 496 | $2.976 | $9.024 |
+| 10 | 1,240 | $7.440 | $4.560 |
+| 11 | 1,364 | $8.184 | $3.816 |
+
+Formula: `124 × billed_minutes × 0.006`. Ten minutes is the configured job timeout, not a measured duration. Eleven minutes is an overhead/rounding sensitivity scenario, **not a proven hard billing bound**. Each extra ten-minute manual or retry job consumes $0.060 of included capacity. At the eleven-minute scenario, the remaining $3.816 corresponds to 636 Linux minutes for all competing usage, assuming no other charges against the allowance. Current observed usage cannot predict those future competitors.
+
+## External work and limits
+
+The non-network benchmark must include actual collectors/validators, immutable Git extraction, full evaluation and reconciliation, all three ordinary publication builds, receipt persistence and postreceipt evaluation. Recovery followed by ordinary publication adds work and is reported separately. Fixture setup is not a production transaction and must be timed separately.
+
+External work remains: runner setup and pinned dependency installation, GitHub preflight and real private pushes, up to one calendar plus seven historical-date plus four P0/T1 schedule fetches, publisher upload/provider processing, provider metadata and sequential public asset verification. Source reads have 30-second socket timeouts; public verification uses 20-second per-request aborts. These are not an end-to-end completion bound. Verification makes one request per public asset plus the root page, so its request count grows with exported date pages. For example, 177 public assets imply 178 requests; a hypothetical two-second average would add 356 seconds. That is a sensitivity calculation, not observed network performance. Package installation, Git transport and publisher overhead must also fit inside the actual job limit.
+
+The account's $0 blocking control prevents an authorized paid fallback; it does **not** guarantee available minutes, timely starts, successful publication or season coverage. No paid runner, enlarged allowance, artifact storage or new cache was enabled. Quota-blocked, failed or missed attempts must remain missing coverage. Full-season runtime, provider latency, actual future scheduling and the fixed endpoint cost require their own evidence; passing this arithmetic does not close them.
