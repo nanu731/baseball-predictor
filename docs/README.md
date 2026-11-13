@@ -8,6 +8,7 @@
 | --- | --- |
 | [Models](model.md) | P0, historical daily model and experimental T1; inputs and inference |
 | [Evaluation](evaluation.md) | Original 2025 results, development reuse and prospective endpoint |
+| [Betting methodology](betting-research.md) | MLB price value, uncertainty, qualification and proposed paper evaluation |
 | [Data](data.md) | Source provenance, availability, private inputs and attribution |
 | [Operations](operations.md) | Capture, durable publication, recovery and spending controls |
 | [Releases](releases.md) | Recorded model, runtime and documentation changes |
