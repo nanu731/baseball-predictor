@@ -244,6 +244,7 @@ def measure(root, seconds):
               "benchmark_script_sha256": info.get("benchmark_script_sha256"),
               "python": sys.version, "validators_mocked": False, "injected": ["clock", "cached HTTP response"],
               "budget_seconds": seconds, "stages": [], "primary_checkpoint_and_network_publish_measured": False}
+    report["scope"] = "capture, evaluator, three independent exports; excludes Git extraction and operator reconciliation"
     required = ("capture", "evaluate", "export", "export_repeat_2", "export_repeat_3")
     report["independent_export_processes"] = 3
     for stage in required:
@@ -282,7 +283,8 @@ def measure(root, seconds):
         report.update(transaction_compute_seconds=transaction, configured_attempts=attempts,
                       projected_compute_minutes=transaction/60*attempts,
                       projected_rounded_compute_job_minutes=math.ceil(transaction/60)*attempts)
-    report["projection_excludes"] = ["tool installation", "checkout/push", "network fetch", "publication", "checkpoint bootstrap"]
+    report["projection_excludes"] = ["tool installation", "checkout/push", "Git source extraction", "operator reconciliation",
+                                     "network fetch", "publication", "checkpoint bootstrap"]
     write(root / "benchmark_report.json", report)
     print(json.dumps(report, indent=2))
     if len(stages) != len(required) or any(row["status"] != "passed" for row in stages.values()):
