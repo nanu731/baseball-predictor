@@ -334,6 +334,13 @@ def read_primary_status(report, root=ROOT):
         result["later_outcome_corrections"] = [g["game_id"] for g in report["games"]
             if g["game_id"] in checkpoint["outcome_event_ids"]
             and g["outcome_event_id"] != checkpoint["outcome_event_ids"][g["game_id"]]]
+        original_games = {g["game_id"]: g for g in checkpoint["input_report"]["games"]}
+        result["later_game_revisions"] = [g["game_id"] for g in report["games"] if g["game_id"] in original_games
+            and any(g.get(key) != original_games[g["game_id"]].get(key) for key in
+                    ("official_date", "scheduled_start", "home_team_id", "away_team_id", "exclusion_reason"))]
+        calendar = verified_calendar(root, report["evaluated_as_of"])
+        result["later_calendar_correction"] = (calendar if calendar.get("regular_season_end") !=
+            checkpoint["calendar"].get("regular_season_end") else None)
         if later:
             result.update(independent_review_eligible=False, review_eligibility_withdrawn=True)
         return result

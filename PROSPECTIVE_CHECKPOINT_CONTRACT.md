@@ -33,7 +33,7 @@ the raw evidence is reconstructable with `git archive <evidence_commit>`.
 Retain that commit's history. No separate tarball needs to be persisted.
 
 After finalization, run the normal evaluation/report step. It reads the archived
-assessment, reports later corrections as audit differences, and can withdraw
+assessment, reports later outcome/schedule/calendar corrections as audit differences, and can withdraw
 review eligibility on later integrity discoveries. It never reruns primary
 statistics. A changed/corrupt checkpoint fails identity validation. If input
 integrity fails before a checkpoint can be built, the operation fails closed;

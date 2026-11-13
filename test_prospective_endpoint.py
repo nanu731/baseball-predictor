@@ -161,14 +161,18 @@ class EndpointTests(unittest.TestCase):
         later = copy.deepcopy(report)
         later["evaluated_as_of"] = "2027-10-05T12:00:00Z"
         later["games"][0]["outcome_event_id"] = "later-correction"
+        later["games"][1]["scheduled_start"] = "2027-03-24T20:00:00Z"
         with patch("prospective_endpoint.read_checkpoint", return_value=checkpoint), \
              patch("prospective_endpoint.load_lock", return_value=context), \
+             patch("prospective_endpoint.verified_calendar", return_value={"status":"verified", "regular_season_end":"2027-09-27"}), \
              patch("prospective_endpoint.integrity_scan", return_value={"violations": [{"event_id":"late-discovery", "reason":"future_input"}]}), \
              patch("prospective_endpoint.gate_scores", side_effect=AssertionError("Must not rerun primary tests")):
             result = read_primary_status(later)
         self.assertFalse(result["independent_review_eligible"])
         self.assertTrue(result["review_eligibility_withdrawn"])
         self.assertEqual(result["later_outcome_corrections"], ["1"])
+        self.assertEqual(result["later_game_revisions"], ["2"])
+        self.assertEqual(result["later_calendar_correction"]["regular_season_end"], "2027-09-27")
 
     def test_real_git_archive_excludes_uncommitted_later_input(self):
         from test_capture_forecasts import artifact
