@@ -24,3 +24,18 @@ Use the existing immutable source/history context for the shared artifact loader
 Data owns the minimal loader repair and regressions, including a genuinely nonempty archived-source build. Implementation owns the unchanged full-transaction harness. The repair changes a lock-bound runtime file; before production use, create a pre-2027 superseding lock with its own actual public receipt and preserved prior lineage. Keep both models, training artifacts, numerical policy, cohort, cutoff and original integrity anchor unchanged. The appended decision is in [the existing revision decision](../../CORRECTION_DISCOVERY_DECISION.md).
 
 Status at this initial record: repair and full-transaction rerun pending. This document awards no grade and does not claim the live fix is deployed.
+
+## Completed repair and actual publication
+
+The shared-loader repair was committed as `71a3762e85714443b5b78876a203f797ebf31f96`. It honors the paired external-history/source context, verifies a full immutable commit and exact artifact bytes, and retains the artifact's original commit identity. Focused regressions cover incomplete context, altered bytes, a newer repository HEAD and a real nonempty immutable export without `.git`. The independently reviewed witness optimization at `2147956` additionally removes repeated ledger parsing while retaining source/timing/state/probability checks and rejecting persistent mid-call ledger changes.
+
+The final candidate passed 164 Python tests and all five Node test files. The [complete hosted rehearsal](TRANSACTION_HOSTED_RESULTS.md#optimized-candidate--completed-hosted-repeat) passed recovery plus ordinary publication in 369.267 seconds before external services, with all six immutable builds and real validators. Its synthetic records were never published. The [capacity report](MONTHLY_CAPACITY.md) retains explicit slower-network shortfalls and future-coverage limits.
+
+Actual [publish run 43369982458](https://github.com/nanu731/baseball-predictor/actions/runs/43369982458), job `131703237004`, succeeded on operations candidate `3857013` using `mode=publish`, with benchmark and collection disabled. The live immutable source is **`7f153f1d99a694fdb1459db28dc2e1079b6c24ce`**; intent commit `c8b0d02` records that source rather than being the exported source itself. The actual receipt was committed in `0d663b8`; postreceipt state is `3e9952821b64c0545bf2c8b45b9117eef17fcb82`.
+
+- Receipt verified at `2026-11-13T05:08:57.624Z`, SHA-256 `b3ba53a440cf6115b2f4e6a97e6cd644c4e624b1fd14bb5a0d10f092e1ca4829`.
+- Deployment `67170cea-aefb-4177-9e08-f0028af640d3`; version `cdb07814-fbca-4863-b3e8-a5d0d7d09fba`.
+- Actual public lock SHA-256 `ff633439db6872f6032008114fcac7ffd56ef8cd20397bea5112f8cf919c7404`, binding runtime source `2147956e5ddc8ae825ebbe73ef1e9622f10141d2`.
+- Twelve actual receipts remain, with the original eleven preserved byte-for-byte. The unpublished draft `095d...` remains only in Git history; the actual lineage is `ff6334 → 713d26 → 59fadc`.
+
+At `05:11:38.457Z`, the Brain independently fetched the root page and all 18 public assets and verified their exact receipt hashes and required security/cache headers. Local `load_lock` passes with the new receipt and original integrity anchor `59fadc23...` / `2026-11-13T01:24:39.545Z`. All 26 bound files match the operational source. Only the actual journal, receipt and derived reconciliation/evaluation records were synchronized back to the review branch; no forecast, outcome or source ledger changed. The live archive still has five P0 records, zero T1 records and zero outcomes, so successful publication does not establish an actual 2027 T1 lifecycle or new predictive performance.
