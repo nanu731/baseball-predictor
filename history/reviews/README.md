@@ -8,6 +8,19 @@ The latest modeling review is [the R3 retained-reviewer follow-up](AUDIT_R3_FOLL
 
 The next remediation is tracked in the [individual deduction and acceptance matrix](AUDIT_R3_NEXT_STEPS.md), [council scope decision](REMEDIATION_COUNCIL.md), and [monthly capacity analysis](MONTHLY_CAPACITY.md). These documents do not award new grades.
 
+## Current remediation evidence
+
+- [Individual deductions and acceptance criteria](AUDIT_R3_NEXT_STEPS.md)
+- [Council scope decision](REMEDIATION_COUNCIL.md) and [historical-study prerequisites](HISTORICAL_STUDY_PREREQUISITES.md)
+- [Independent original model reproduction](AUDIT_R3_BASEBALL_REPRODUCTION.md)
+- [Immutable export defect](IMMUTABLE_HISTORY_FIX.md) and [independent loader acceptance](AUDIT_R3_ML_LOADER_ACCEPTANCE.md)
+- [Witness-validation profile](WITNESS_VALIDATION_PROFILE.md) and [independent semantic acceptance](AUDIT_R3_ML_WITNESS_REUSE_ACCEPTANCE.md)
+- [Complete hosted transaction results](TRANSACTION_HOSTED_RESULTS.md) and [monthly capacity scenarios](MONTHLY_CAPACITY.md)
+- [Independent account/budget observation](AUDIT_R3_BILLING_VERIFICATION.md)
+
+These scoped checks retain their source identities and limitations; a passed
+engineering check does not establish new predictive accuracy or replace a regrade.
+
 ## Original review round 1
 
 - [AUDIT_FIXES_R1](AUDIT_FIXES_R1.md)
