@@ -27,6 +27,7 @@ site, not a web framework application. There is no npm build or package install.
 | Preview locally | [dev_app.mjs](dev_app.mjs) | runs the real exporter, then serves only its temporary public folder on loopback; `test_dev_preview.py` |
 | Analyze uncertainty without retraining | [analyze_robustness.py](analyze_robustness.py), [assess_precision.py](assess_precision.py) | `ROBUSTNESS_REPORT.md`, `PRECISION_STUDY_REPORT.md`, matching tests |
 | Measure synthetic season-scale work | [benchmark_season.py](benchmark_season.py) | [BENCHMARK_FIXTURE_CONTRACT.md](BENCHMARK_FIXTURE_CONTRACT.md); synthetic inputs never become real forecast history |
+| Rehearse the complete transaction and interrupted recovery | [benchmark_transaction.py](benchmark_transaction.py) | `benchmark_transaction_node.cjs`, `test_benchmark_transaction.py`, `.github/workflows/transaction-benchmark.yml`; isolated local Git and simulated external services only |
 
 ## Follow the active flow
 
@@ -66,6 +67,7 @@ cannot write private ledgers, retrain a model or publish a release.
   `AUDIT_R3_DATA.md` stays at root because a frozen decision links to that exact
   path; the history index links to it without changing that decision's bytes.
 - **`.github/workflows/forecast.yml`:** bounded scheduled job; no pull-request deploy.
+- **`.github/workflows/transaction-benchmark.yml`:** isolated rehearsal on the same runner type, with read-only repository access and no deployment credentials. Its extra fixture/interruption work is separate from the measured production transaction.
 - **`data/`, `cache/`:** private local source snapshots and verified witnesses;
   ignored on the development branch. Authorized operational copies live on the
   private `codex/operations` branch. Never upload them as website assets.
