@@ -1,9 +1,7 @@
-import {normalizeSchedule} from './static_schedule.mjs';
-export const TEAM_IDS = {108:'ANA',109:'ARI',110:'BAL',111:'BOS',112:'CHN',113:'CIN',114:'CLE',115:'COL',116:'DET',117:'HOU',118:'KCA',119:'LAN',120:'WAS',121:'NYN',133:'ATH',134:'PIT',135:'SDN',136:'SEA',137:'SFN',138:'SLN',139:'TBA',140:'TEX',141:'TOR',142:'MIN',143:'PHI',144:'ATL',145:'CHA',146:'MIA',147:'NYA',158:'MIL'};
+// Retained legacy handler for regression checks; dev_app.mjs previews the static export.
+import {normalizeSchedule,validDate} from './static_schedule.mjs';
+export {TEAM_IDS,validDate} from './static_schedule.mjs';
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()'};
-export function validDate(date) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date;
-}
 export function createHandler({assets,artifact=null,metrics=null,replay=[],preseasonArtifact=null,preseasonMetrics=null,preseasonReplay=[],fetcher=fetch,now=()=>new Date()}) {
   const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...headers,'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'}});
   return async function handle(request) {

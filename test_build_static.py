@@ -184,7 +184,7 @@ class StaticExportTest(unittest.TestCase):
             self.assertEqual(sum('--config' in call.args[0] for call in run.call_args_list), 1)
 
     def test_legacy_publisher_cannot_publish(self):
-        with patch('sys.argv', ['deploy_app.py']), patch.object(deploy_app, 'build_entry', return_value='legacy'), patch.object(deploy_app.urllib.request, 'urlopen') as request:
+        with patch('sys.argv', ['deploy_app.py']), patch.object(deploy_app, 'build_entry', return_value='legacy'), patch('urllib.request.urlopen') as request:
             with self.assertRaisesRegex(RuntimeError, 'inactive'):
                 deploy_app.main()
             request.assert_not_called()
