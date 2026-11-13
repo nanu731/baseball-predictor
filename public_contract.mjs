@@ -146,21 +146,29 @@ export function validateForecastArchive(archive,evidence){
 }
 
 export function validateMarketsIndex(data){
-  requireValue(data?.schema_version===1&&typeof data.status==='string'&&data.bookmaker==='DraftKings'&&typeof data.run_model_passed==='boolean'&&typeof data.run_model_version==='string'&&data.days&&typeof data.days==='object'&&!Array.isArray(data.days),'market index');
+  requireValue([1,2].includes(data?.schema_version)&&typeof data.status==='string'&&typeof data.run_model_passed==='boolean'&&typeof data.run_model_version==='string'&&data.days&&typeof data.days==='object'&&!Array.isArray(data.days),'market index');
+  requireValue(data.schema_version===1?data.bookmaker==='DraftKings':JSON.stringify(data.bookmakers)===JSON.stringify(['DraftKings','FanDuel','Fanatics']),'market bookmakers');
   requireValue(data.checked_at===null||finite(Date.parse(data.checked_at)),'market collection time');
   for(const [day,row] of Object.entries(data.days))requireValue(validDate(day)&&day.startsWith('2027-')&&/^[a-f0-9]{64}$/.test(row.sha256)&&finite(Date.parse(row.issued_at))&&Date.parse(row.issued_at)<Date.parse(row.first_start),'daily snapshot identity');
   return data;
 }
 
 export function validatePicksDay(data){
-  requireValue(data?.schema_version===1&&validDate(data.official_date)&&data.official_date.startsWith('2027-')&&finite(Date.parse(data.issued_at))&&Date.parse(data.issued_at)<Date.parse(data.first_start)&&typeof data.run_model_passed==='boolean'&&Array.isArray(data.games)&&data.picks,'daily picks');
+  requireValue([1,2].includes(data?.schema_version)&&validDate(data.official_date)&&data.official_date.startsWith('2027-')&&finite(Date.parse(data.issued_at))&&Date.parse(data.issued_at)<Date.parse(data.first_start)&&typeof data.run_model_passed==='boolean'&&Array.isArray(data.games)&&data.picks,'daily picks');
   const ids=new Set();
   for(const row of data.games){
     requireValue(Number.isSafeInteger(row.game_id)&&row.game_id>0&&!ids.has(row.game_id)&&row.official_date===data.official_date,'pick game identity');ids.add(row.game_id);
     requireValue(teams.has(row.home_team_id)&&teams.has(row.away_team_id)&&row.home_team_id!==row.away_team_id&&probability(row.home_win_probability)&&Date.parse(row.scheduled_start)>=Date.parse(data.first_start),'pick matchup');
     requireValue(finite(row.expected_home_runs)&&row.expected_home_runs>=0&&finite(row.expected_away_runs)&&row.expected_away_runs>=0&&Array.isArray(row.comparisons),'score estimates');
-    if(row.comparisons.length)requireValue(row.bookmaker==='DraftKings'&&finite(Date.parse(row.quote_updated_at))&&Date.parse(row.quote_updated_at)<=Date.parse(data.issued_at)&&Date.parse(data.issued_at)-Date.parse(row.quote_updated_at)<=3600000,'dated bookmaker quote');
+    if(data.schema_version===1&&row.comparisons.length)requireValue(row.bookmaker==='DraftKings'&&finite(Date.parse(row.quote_updated_at))&&Date.parse(row.quote_updated_at)<=Date.parse(data.issued_at)&&Date.parse(data.issued_at)-Date.parse(row.quote_updated_at)<=3600000,'dated bookmaker quote');
+    const quoteIds=new Set();
     for(const item of row.comparisons){
+      if(data.schema_version===2){
+        requireValue(({draftkings:'DraftKings',fanduel:'FanDuel',fanatics:'Fanatics'})[item.bookmaker_key]===item.bookmaker&&typeof item.bookmaker==='string','named bookmaker');
+        requireValue(finite(Date.parse(item.quote_updated_at))&&Date.parse(item.quote_updated_at)<=Date.parse(data.issued_at)&&Date.parse(data.issued_at)-Date.parse(item.quote_updated_at)<=3600000,'dated bookmaker quote');
+      }
+      const quoteId=JSON.stringify([item.bookmaker_key,item.market,item.side]);
+      requireValue(!quoteIds.has(quoteId),'duplicate bookmaker selection');quoteIds.add(quoteId);
       requireValue(['h2h','spreads','totals'].includes(item.market)&&['home','away','over','under'].includes(item.side)&&finite(item.decimal_price)&&item.decimal_price>1,'market quote');
       requireValue(item.market==='h2h'?item.line===null:finite(item.line)&&Number.isInteger(item.line*2),'straight market line');
       requireValue(['model_win_probability','push_probability','model_loss_probability','market_probability'].every(key=>probability(item[key]))&&Math.abs(item.model_win_probability+item.push_probability+item.model_loss_probability-1)<1e-9,'market probabilities');
@@ -172,9 +180,11 @@ export function validatePicksDay(data){
       requireValue(conditional===null?item.model_conditional_probability===null&&item.edge===null:
         Math.abs(item.model_conditional_probability-conditional)<1e-9&&Math.abs(item.edge-(conditional-item.market_probability))<1e-9,'market probability arithmetic');
       requireValue(finite(item.expected_return)&&Math.abs(item.expected_return-(item.model_win_probability*(item.decimal_price-1)-item.model_loss_probability))<1e-9,'price comparison');
-      const opposite=row.comparisons.filter(other=>other.market===item.market&&other.side!==item.side);
+      if(item.market==='h2h')requireValue(item.push_probability===0&&Math.abs(item.model_win_probability-(item.side==='home'?row.home_win_probability:1-row.home_win_probability))<1e-9,'moneyline model probability');
+      const opposite=row.comparisons.filter(other=>other.market===item.market&&other.side!==item.side&&(data.schema_version===1||other.bookmaker_key===item.bookmaker_key));
       requireValue(opposite.length===1,'paired market quote');
       const other=opposite[0];
+      if(data.schema_version===2)requireValue(item.quote_updated_at===other.quote_updated_at,'paired quote timestamp');
       requireValue(item.market==='h2h'||(item.market==='spreads'?item.line===-other.line:item.line===other.line),'paired market line');
       requireValue(Math.abs(item.market_probability-(1/item.decimal_price)/(1/item.decimal_price+1/other.decimal_price))<1e-9&&Math.abs(item.model_win_probability-other.model_loss_probability)<1e-9&&Math.abs(item.push_probability-other.push_probability)<1e-9,'paired market arithmetic');
     }

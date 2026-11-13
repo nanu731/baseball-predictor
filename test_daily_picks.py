@@ -10,6 +10,30 @@ from daily_picks import build_day, comparison, settlement, collect_daily_picks
 
 
 class DailyPicksTest(unittest.TestCase):
+    def test_expected_value_uses_actual_price_and_returns_push_stake(self):
+        positive=comparison('h2h','home',None,(.6,0,.4),2,2)
+        negative=comparison('h2h','home',None,(.6,0,.4),1.5,2)
+        neutral=comparison('h2h','home',None,(.5,0,.5),2,2)
+        self.assertAlmostEqual(positive['expected_return']*100,20)
+        self.assertAlmostEqual(negative['expected_return']*100,-10)
+        self.assertAlmostEqual(neutral['expected_return'],0)
+        self.assertAlmostEqual(comparison('totals','over',8,(.45,.1,.45),2,2)['expected_return'],0)
+
+    def test_books_keep_independent_prices_lines_and_selected_identity(self):
+        import copy
+        record,p0,runs=self.fixture();runs['validation']['offline_validation_passed']=True
+        quote=copy.deepcopy(record['quotes']['games'][0])
+        quote.update(bookmaker='FanDuel',bookmaker_key='fanduel')
+        quote['markets']['totals'].update(point=7.5,over_decimal=2.1,under_decimal=1.9)
+        record['quotes']['games'].append(quote)
+        day=build_day(record,p0,runs)
+        items=day['games'][0]['comparisons']
+        self.assertEqual(day['schema_version'],2)
+        self.assertEqual([(i['bookmaker_key'],i['line']) for i in items],[('draftkings',8)]*2+[('fanduel',7.5)]*2)
+        self.assertEqual(day['picks']['total']['bookmaker'],'FanDuel')
+        record['quotes']['games'].append(copy.deepcopy(quote))
+        with self.assertRaisesRegex(ValueError,'duplicate'):build_day(record,p0,runs)
+
     def test_push_and_signed_handicap(self):
         margin={'min':-2,'probabilities':[.1,.1,.1,.2,.5]}
         self.assertEqual(settlement(margin,1),(.5,.2,.3))

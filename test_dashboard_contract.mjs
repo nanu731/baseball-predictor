@@ -34,3 +34,21 @@ test('empty market index is explicit and dated snapshots need identities',()=>{
   validateMarketsIndex(index);
   index.days['2027-04-01'].sha256='invalid';assert.throws(()=>validateMarketsIndex(index));
 });
+
+test('multiple bookmakers retain their own paired lines, prices and timestamps',()=>{
+  const d=snapshot();d.schema_version=2;
+  for(const item of d.games[0].comparisons)Object.assign(item,{bookmaker:'DraftKings',bookmaker_key:'draftkings',quote_updated_at:'2027-04-01T11:55:00Z'});
+  const second=d.games[0].comparisons.map(item=>({...item,bookmaker:'FanDuel',bookmaker_key:'fanduel',quote_updated_at:'2027-04-01T11:56:00Z'}));
+  d.games[0].comparisons.push(...second);d.picks.total={...d.games[0].comparisons[0],game_id:1};
+  validatePicksDay(d);
+  for(const change of [
+    x=>x.games[0].comparisons[2].bookmaker='DraftKings',
+    x=>x.games[0].comparisons[3].bookmaker_key='fanatics',
+    x=>x.games[0].comparisons[2].quote_updated_at='2027-04-01T10:00:00Z',
+    x=>x.games[0].comparisons[3].quote_updated_at='2027-04-01T11:57:00Z',
+    x=>x.games[0].comparisons.push({...x.games[0].comparisons[0]}),
+    x=>x.picks.total.bookmaker='FanDuel',
+    x=>x.games[0].comparisons[2].expected_return=99,
+  ]){const modified=structuredClone(d);change(modified);assert.throws(()=>validatePicksDay(modified));}
+  validateMarketsIndex({schema_version:2,status:'not_started',bookmakers:['DraftKings','FanDuel','Fanatics'],run_model_passed:false,run_model_version:'synthetic',checked_at:null,days:{}});
+});
