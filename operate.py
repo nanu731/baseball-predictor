@@ -212,13 +212,13 @@ def collect(root=ROOT):
     if collection_open():
         try:
             from daily_picks import collect_daily_picks
-            market_status = collect_daily_picks(root, moment)
+            market_status = collect_daily_picks(root, now())
             attempts.append({"action": "daily_picks", "status": market_status["status"]})
         except (ImportError, ValueError, OSError, KeyError):
             attempts.append({"action": "daily_picks", "status": "source_unavailable"})
     status = {"schema_version": 1, "mode": "scheduled_attempt", "attempted_at": moment.isoformat(),
               "operating_window": ["2027-01-02", "2027-10-04"], "prior_date_backlog_before_attempt": backlog,
-              "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable") for a in attempts) else "observed",
+              "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable", "unavailable") for a in attempts) else "observed",
               "attempts": attempts, "continuous_service_guaranteed": False}
     if not collection_open():
         # An in-flight response keeps its actual time and cannot enter the pre-cutoff snapshot.

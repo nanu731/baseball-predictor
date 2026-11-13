@@ -167,20 +167,34 @@ class OperatorTests(unittest.TestCase):
 
     def test_daily_picks_runs_after_primary_captures_and_failure_is_best_effort(self):
         moment = datetime(2027, 6, 12, 12, tzinfo=timezone.utc)
+        clock = [moment]
         order = []
+        def capture_p0(*_):
+            order.append("p0")
+            clock[0] += timedelta(minutes=1)
+        def capture_t1(*_):
+            order.append("t1")
+            clock[0] += timedelta(minutes=1)
+            return {"status": "observed"}
         with tempfile.TemporaryDirectory() as folder, \
-             patch.object(operate, "now", return_value=moment), \
+             patch.object(operate, "now", side_effect=lambda: clock[0]), \
              patch("season_calendar.capture_calendar"), \
              patch("season_calendar.calendar_as_of", return_value={
                  "status": "verified", "witness": {"regular_season_end": "2027-06-12"}}), \
              patch.object(operate, "collection_dates", return_value=([], 0)), \
-             patch("capture_forecasts.capture", side_effect=lambda *_: order.append("p0")), \
-             patch("capture_shadow.run", side_effect=lambda *_: order.append("t1") or {"status": "observed"}), \
-             patch("daily_picks.collect_daily_picks", side_effect=OSError("odds unavailable")) as picks:
+             patch("capture_forecasts.capture", side_effect=capture_p0), \
+             patch("capture_shadow.run", side_effect=capture_t1), \
+             patch("daily_picks.collect_daily_picks", side_effect=[OSError("odds unavailable"),
+                   {"status": "unavailable"}]) as picks:
             result = operate.collect(folder)
-        self.assertEqual(order, ["p0", "t1", "p0", "t1"])
-        self.assertEqual((Path(picks.call_args.args[0]), picks.call_args.args[1]), (Path(folder), moment))
+            unavailable = operate.collect(folder)
+        self.assertEqual(order, ["p0", "t1", "p0", "t1"] * 2)
+        self.assertEqual((Path(picks.call_args.args[0]), picks.call_args.args[1]), (Path(folder), clock[0]))
+        self.assertGreater(picks.call_args.args[1], moment)
         self.assertEqual(result["attempts"][-1], {"action": "daily_picks", "status": "source_unavailable"})
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(unavailable["attempts"][-1], {"action": "daily_picks", "status": "unavailable"})
+        self.assertEqual(unavailable["status"], "partial")
 
     def test_multiple_unfinished_publications_fail_closed(self):
         with tempfile.TemporaryDirectory() as folder:
