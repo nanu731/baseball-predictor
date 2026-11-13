@@ -46,7 +46,7 @@ jobs:
           proceed=true
           if [ "$SCHEDULED_RUN" = 'true' ]; then
             current_date=$(date -u +%F)
-            if [[ "$current_date" < '2027-01-02' || "$current_date" > '2027-09-28' ]]; then
+            if [[ "$current_date" < '2027-01-02' || "$current_date" > '2027-10-04' ]]; then
               proceed=false
             elif [[ "$current_date" < '2027-03-24' && "$SCHEDULE_EXPRESSION" != '17 12 * * *' ]]; then
               proceed=false

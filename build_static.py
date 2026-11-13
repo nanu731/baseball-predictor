@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import hashlib
+from datetime import datetime, timezone
 from validate_public_inputs import validate_inputs
 
 ROOT = Path(__file__).resolve().parent
@@ -108,7 +109,8 @@ def public_receipts():
     allowed_paths = {'/' + name for name in ('index.html', 'styles.css', '404.html', 'app.mjs',
                      'static_schedule.mjs', 'public_contract.mjs', 'api/model.json', 'api/forecasts.json',
                      'api/replay-daily.json', 'api/replay-preseason.json', 'api/publications.json', 'api/reset-research.json',
-                     'evidence_identity.mjs', 'api/t1-forecasts.json', 'api/publication-membership.json', 'api/prospective-evaluation.json')}
+                     'evidence_identity.mjs', 'api/t1-forecasts.json', 'api/publication-membership.json', 'api/prospective-evaluation.json',
+                     'api/prospective-lock.json')}
     result = []
     for line in path.read_text().splitlines():
         row = json.loads(line)
@@ -211,6 +213,17 @@ def forecast_days(archive, memberships, receipts):
     return result
 
 
+def export_prospective_lock(api):
+    path = ROOT / 'prospective_lock.json'
+    if not path.exists():
+        return
+    from prospective_endpoint import validate_lock_content
+    content = path.read_bytes()
+    validate_lock_content(ROOT, content, datetime.now(timezone.utc).isoformat())
+    # The receipt binds committed bytes, including original whitespace and newline.
+    (api / 'prospective-lock.json').write_bytes(content)
+
+
 def build(output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
@@ -241,6 +254,7 @@ def build(output):
     (output / 'index.html').write_text(html)
     api = output / 'api'
     api.mkdir()
+    export_prospective_lock(api)
     read = lambda name: json.loads((ROOT / name).read_text())
     evidence = {
         'artifact': public_artifact(read('model_artifact.json')),

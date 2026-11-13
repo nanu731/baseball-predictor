@@ -1,17 +1,21 @@
-"""Synthetic endpoint machinery checks. Fixture policy is NOT adopted project policy."""
+"""Synthetic endpoint machinery checks under the approved policy; no actual forecasts or locks."""
 
 import copy
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
 
 from capture_forecasts import digest, encoded, event
 from evaluate_prospective import P0, T1
-from prospective_endpoint import (REQUIRED_LOCK_FILES, first_1000, gate_scores, load_lock,
-                                  missing_dates, primary_readiness)
+from prospective_endpoint import (CHECKPOINT_PATH, CUTOFF, POLICY, REQUIRED_LOCK_FILES, build_checkpoint,
+                                  finalize_checkpoint, first_1000, gate_scores, integrity_scan, load_lock,
+                                  missing_dates, primary_readiness, read_checkpoint, read_primary_status)
+from prospective_endpoint import LockNotPublished, snapshot_inputs
 from test_capture_forecasts import game, payload
 
 
@@ -20,17 +24,19 @@ def fixture_games(n=1001, with_forecasts=True):
     for i in range(n):
         day = (date(2027, 3, 24) + timedelta(days=i // 15)).isoformat()
         games.append({"game_id": str(i + 1), "official_date": day, "scheduled_start": day + "T19:00:00Z",
+                      "home_team_id": "LAN", "away_team_id": "CHN", "state": "completed",
                       "outcome_event_id": f"synthetic-outcome-{i}", "home_win": i % 2, "exclusion_reason": None,
-                      "selected": {P0: {"home_win_probability": .5}, T1: {"home_win_probability": .5}}
+                      "selected": {P0: {"home_win_probability": .5, "event_id": f"p0-{i}"},
+                                   T1: {"home_win_probability": .5, "event_id": f"t1-{i}"}}
                                   if with_forecasts else {},
-                      "paired_p0": {"home_win_probability": .5} if with_forecasts else None})
+                      "paired_p0": {"home_win_probability": .5, "event_id": f"pair-{i}"} if with_forecasts else None})
     return games
 
 
 class EndpointTests(unittest.TestCase):
     def test_first_1000_uses_declared_order_and_ignores_forecast_presence(self):
         games = fixture_games()
-        order = ["official_date", "scheduled_start", "game_id"]
+        order = POLICY["cohort_order"]
         selected = first_1000(list(reversed(games)), order)
         self.assertEqual([g["game_id"] for g in selected], [str(i + 1) for i in range(1000)])
         games[0]["selected"] = {}
@@ -48,49 +54,160 @@ class EndpointTests(unittest.TestCase):
         self.assertEqual(missing_dates(["2027-01-01"], "2027-01-01"), [])
 
     def checkpoint_fixture(self):
-        # Deliberately synthetic placeholders: no production trigger is selected by these tests.
-        policy = {"cohort_order": ["official_date", "scheduled_start", "game_id"],
-                  "checkpoint_and_corrections": "SYNTHETIC_ONLY", "coverage_population": "joint_pair",
-                  "integrity_population": "SYNTHETIC_ONLY"}
-        lock = event("prospective_lock", {"policy": policy, "regular_season_end": "2027-09-26"})
-        days = [(date(2027, 1, 1) + timedelta(days=i)).isoformat() for i in range(151)]
+        lock = event("prospective_lock", {"policy": POLICY, "regular_season_end": "2027-09-26"})
+        days = [(date(2027, 1, 1) + timedelta(days=i)).isoformat() for i in range(269)]
         report = {"games": fixture_games(), "complete_result_dates": days,
-                  "evaluated_as_of": "2027-06-01T12:00:00+00:00", "unknown_eligibility_game_ids": [],
+                  "evaluated_as_of": CUTOFF, "unknown_eligibility_game_ids": [],
                   "archive": {"outcomes_outside_expected_manifest": []}}
-        checkpoint = event("prospective_checkpoint", {"lock_event_id": lock["event_id"],
-                           "report_sha256": digest(encoded(report)), "as_of": report["evaluated_as_of"],
-                           "coverage_through": "2027-05-31"})
-        return lock, report, checkpoint
+        inputs = {"report": report, "calendar": {"status": "verified", "regular_season_end": "2027-09-26"},
+                  "integrity": {"violations": [], "checked_event_ids": []}, "private_file_sha256": {}}
+        return lock, report, inputs
 
     def test_unresolved_policy_missing_lock_and_missing_checkpoint_refuse_inference(self):
-        lock, report, checkpoint = self.checkpoint_fixture()
+        lock, report, _ = self.checkpoint_fixture()
         self.assertEqual(primary_readiness(report, None)["reason"], "missing_operational_lock")
         unresolved = event("prospective_lock", {"policy": {}})
-        self.assertEqual(primary_readiness(report, unresolved)["reason"], "unresolved_endpoint_policy")
-        self.assertEqual(primary_readiness(report, lock)["reason"], "missing_immutable_single_checkpoint")
-        self.assertEqual(primary_readiness(report, lock, checkpoint)["reason"], "checkpoint_trigger_policy_not_implemented")
+        with self.assertRaisesRegex(ValueError, "approved Council"):
+            primary_readiness(report, unresolved)
+        self.assertEqual(primary_readiness(report, lock)["status"], "ready")
+        self.assertEqual(primary_readiness({**report, "evaluated_as_of": "2027-10-03T00:00:00Z"}, lock)["reason"], "fixed_evidence_cutoff_required")
 
     def test_checkpoint_snapshot_is_fixed_and_second_analysis_is_refused(self):
-        lock, report, checkpoint = self.checkpoint_fixture()
-        changed = copy.deepcopy(report)
-        changed["games"][0]["home_win"] = 1
-        with self.assertRaisesRegex(ValueError, "exact lock and input"):
-            primary_readiness(changed, lock, checkpoint)
-        prior = event("prospective_analysis", {"checkpoint_event_id": "other-checkpoint"})
-        with self.assertRaisesRegex(ValueError, "already analyzed"):
-            primary_readiness(report, lock, checkpoint, prior)
-        prior = event("prospective_analysis", {"checkpoint_event_id": checkpoint["event_id"]})
-        self.assertEqual(primary_readiness(report, lock, checkpoint, prior)["status"], "already_assessed")
+        lock, report, inputs = self.checkpoint_fixture()
+        context = {"lock": lock, "receipt": {"verified_at": "2026-12-01T12:00:00Z"}}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with patch("prospective_endpoint.now", return_value=datetime(2027,10,4,tzinfo=timezone.utc)), \
+                 patch("prospective_endpoint.load_lock", return_value=context), \
+                 patch("prospective_endpoint.fixed_evidence_commit", return_value="a"*40), \
+                 patch("prospective_endpoint.snapshot_inputs", return_value=inputs) as snapshot:
+                first = finalize_checkpoint(root)
+                original = (root / CHECKPOINT_PATH).read_bytes()
+                report["games"][0]["home_win"] = 1
+                second = finalize_checkpoint(root)
+                self.assertEqual(first, second)
+                self.assertEqual(snapshot.call_count, 1)
+                self.assertEqual((root / CHECKPOINT_PATH).read_bytes(), original)
+                self.assertEqual(read_checkpoint(root)["input_report"]["games"][0]["home_win"], 0)
+            (root / CHECKPOINT_PATH).write_bytes(original.replace(b'"promotion":false', b'"promotion":true'))
+            with self.assertRaisesRegex(ValueError, "identity"):
+                read_checkpoint(root)
+            (root / CHECKPOINT_PATH).write_bytes(original)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", str(CHECKPOINT_PATH)], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Synthetic Test", "-c", "user.email=synthetic@example.invalid",
+                            "commit", "-qm", "Retain synthetic checkpoint"], cwd=root, check=True)
+            changed = json.loads(original)
+            changed["assessment"]["reason"] = "changed result with recomputed event hash"
+            changed = event("prospective_checkpoint", {k:v for k,v in changed.items() if k != "event_id"})
+            (root / CHECKPOINT_PATH).write_bytes(encoded(changed)+b"\n")
+            with self.assertRaisesRegex(ValueError, "first retained"):
+                read_checkpoint(root)
+            (root / CHECKPOINT_PATH).unlink()
+            with self.assertRaisesRegex(ValueError, "missing locally"):
+                finalize_checkpoint(root)
 
     def test_missing_coverage_unknown_eligibility_and_small_samples_refuse(self):
-        lock, report, checkpoint = self.checkpoint_fixture()
+        lock, report, _ = self.checkpoint_fixture()
         for changes, reason in [({"complete_result_dates": []}, "incomplete_date_coverage"),
                                 ({"unknown_eligibility_game_ids": ["1"]}, "unknown_game_eligibility"),
                                 ({"games": fixture_games(999)}, "fewer_than_1000_eligible_games")]:
             updated = {**report, **changes}
-            point = event("prospective_checkpoint", {**{k: v for k, v in checkpoint.items() if k != "event_id"},
-                          "report_sha256": digest(encoded(updated))})
-            self.assertEqual(primary_readiness(updated, lock, point)["reason"], reason)
+            self.assertEqual(primary_readiness(updated, lock)["reason"], reason)
+        self.assertEqual(primary_readiness(report, lock, "2027-10-04")["reason"], "unfinished_calendar_extension")
+
+    def test_before_cutoff_never_creates_a_checkpoint(self):
+        with tempfile.TemporaryDirectory() as folder, patch("prospective_endpoint.now", return_value=datetime(2027,10,3,tzinfo=timezone.utc)):
+            self.assertEqual(finalize_checkpoint(folder)["reason"], "awaiting_fixed_cutoff")
+            self.assertFalse((Path(folder) / CHECKPOINT_PATH).exists())
+
+    def test_valid_unpublished_lock_does_not_block_first_publication_report(self):
+        with patch("prospective_endpoint.read_checkpoint", return_value=None), \
+             patch("prospective_endpoint.load_lock", side_effect=LockNotPublished("not public yet")):
+            result = read_primary_status({"evaluated_as_of":"2026-12-01T12:00:00Z"})
+        self.assertEqual(result["reason"], "lock_publication_unverified")
+        self.assertFalse(result["promotion"])
+
+    def test_full_window_integrity_includes_noncohort_and_excluded_records(self):
+        from capture_forecasts import schedule_games
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cache = root / "cache/forecasts"
+            cache.mkdir(parents=True)
+            raw = payload(game(90001))
+            source_hash = digest(raw)
+            (cache / (source_hash + ".json")).write_bytes(raw)
+            normal = schedule_games(json.loads(raw), "2027-04-01")[0]
+            common = {**normal, "forecast_type": P0, "source_url": "https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&date=2027-04-01&hydrate=probablePitcher",
+                      "schedule_sha256": source_hash, "source_fetched_at": "2026-11-12T12:00:00Z", "input_cutoff_at": None}
+            late_prestart = event("forecast", {**common, "issued_at": "2027-04-01T16:30:00Z", "recorded_at": "2027-04-01T16:30:00Z"})
+            after_start = event("forecast", {**common, "issued_at": "2027-04-01T17:00:00Z", "recorded_at": "2027-04-01T17:00:00Z"})
+            future_input = event("forecast", {**common, "issued_at": "2027-04-01T15:00:00Z", "recorded_at": "2027-04-01T15:00:00Z",
+                                              "source_fetched_at": "2027-04-01T15:01:00Z"})
+            (root / "forecast_ledger.jsonl").write_bytes(b"".join(encoded(r)+b"\n" for r in [late_prestart, after_start, future_input]))
+            result = integrity_scan(root, "2026-12-01T12:00:00Z")
+            self.assertEqual(len(result["checked_event_ids"]), 3)
+            self.assertEqual({v["reason"] for v in result["violations"]}, {"after_start_issue_or_recording", "future_input"})
+            self.assertNotIn(late_prestart["event_id"], {v["event_id"] for v in result["violations"]})
+
+    def test_later_corrections_are_audit_only_and_integrity_can_withdraw_review(self):
+        lock, report, inputs = self.checkpoint_fixture()
+        for i, g in enumerate(report["games"]):
+            g["home_win"] = int(i % 10 < 9)
+            g["selected"][T1]["home_win_probability"] = .9
+        context = {"lock": lock, "receipt": {"verified_at": "2026-12-01T12:00:00Z"}}
+        checkpoint = build_checkpoint(inputs, context, "a"*40, "2027-10-04T12:00:00Z")
+        self.assertTrue(checkpoint["assessment"]["independent_review_eligible"])
+        later = copy.deepcopy(report)
+        later["evaluated_as_of"] = "2027-10-05T12:00:00Z"
+        later["games"][0]["outcome_event_id"] = "later-correction"
+        later["games"][1]["scheduled_start"] = "2027-03-24T20:00:00Z"
+        with patch("prospective_endpoint.read_checkpoint", return_value=checkpoint), \
+             patch("prospective_endpoint.load_lock", return_value=context), \
+             patch("prospective_endpoint.verified_calendar", return_value={"status":"verified", "regular_season_end":"2027-09-27"}), \
+             patch("prospective_endpoint.integrity_scan", return_value={"violations": [{"event_id":"late-discovery", "reason":"future_input"}]}), \
+             patch("prospective_endpoint.gate_scores", side_effect=AssertionError("Must not rerun primary tests")):
+            result = read_primary_status(later)
+        self.assertFalse(result["independent_review_eligible"])
+        self.assertTrue(result["review_eligibility_withdrawn"])
+        self.assertEqual(result["later_outcome_corrections"], ["1"])
+        self.assertEqual(result["later_game_revisions"], ["2"])
+        self.assertEqual(result["later_calendar_correction"]["regular_season_end"], "2027-09-27")
+
+    def test_real_git_archive_excludes_uncommitted_later_input(self):
+        from test_capture_forecasts import artifact
+        from capture_forecasts import record_snapshot
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in REQUIRED_LOCK_FILES:
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(Path(__file__).parent / name, target)
+            model = artifact()
+            (root / "preseason_artifact.json").write_bytes(encoded(model))
+            (root / "reset_artifact.json").write_bytes(encoded({"model_version":"synthetic-t1"}))
+            receipt = {"kind":"verified_publication", "public_url":"https://mlbpredictions.happybuddha1008.workers.dev",
+                       "verified_at":"2026-12-01T13:00:00Z", "source_commit":"a"*40, "public_assets_sha256":{}}
+            (root / "publication_receipts.jsonl").write_bytes(encoded(receipt)+b"\n")
+            (root / "t1_forecast_ledger.jsonl").write_bytes(b"")
+            record_snapshot(payload(game()), "2027-04-01", model,
+                {"artifact_sha256":digest(encoded(model)),"artifact_git_commit":"a"*40,"artifact_git_path":"preseason_artifact.json"},
+                "2026-12-01T12:00:00Z", root, root / "cache/forecasts")
+            locked_files = {name:digest((root / name).read_bytes()) for name in REQUIRED_LOCK_FILES}
+            lock = event("prospective_lock", {"files_sha256":locked_files,"policy":POLICY})
+            (root / "prospective_lock.json").write_bytes(encoded(lock)+b"\n")
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, stderr=subprocess.DEVNULL).decode().strip()
+            git("init", "-q")
+            git("add", ".")
+            git("-c", "user.name=Synthetic Test", "-c", "user.email=synthetic@example.invalid", "commit", "-qm", "Synthetic retained evidence")
+            commit = git("rev-parse", "HEAD")
+            (root / "forecast_ledger.jsonl").write_bytes(b"uncommitted later corruption")
+            context = {"lock":lock,"receipt":receipt}
+            with patch("prospective_endpoint.load_lock", return_value=context):
+                inputs = snapshot_inputs(root, commit)
+            self.assertEqual(inputs["report"]["archive"]["p0_forecast_records"], 1)
+            self.assertNotEqual(inputs["private_file_sha256"]["forecast_ledger.jsonl"], digest(b"uncommitted later corruption"))
 
     def test_existing_bootstrap_and_frozen_gates_are_paired(self):
         games = fixture_games(1000)
@@ -134,29 +251,30 @@ class EndpointTests(unittest.TestCase):
             root = Path(folder)
             self.assertIsNone(load_lock(root, "2026-12-01T12:00:00Z"))
             files = {name: b"synthetic" for name in REQUIRED_LOCK_FILES}
-            files["decision.md"] = b"SYNTHETIC decision, not adopted policy"
-            policy = {"status": "approved", "decision_evidence_path": "decision.md"}
+            policy = POLICY
             files["prospective_endpoint_policy.json"] = encoded(policy)
             opening = game(start="2027-03-24T23:00:00Z")
             opening["officialDate"] = "2027-03-24"
             files["opening.json"] = encoded({"totalGames": 1, "dates": [{"date": "2027-03-24", "games": [opening]}]})
             for name, content in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).write_bytes(content)
             lock = event("prospective_lock", {"source_commit": "a"*40, "files_sha256": {k: digest(v) for k,v in files.items()},
                          "policy": policy, "recorded_at": "2026-12-01T12:00:00Z",
                          "regular_season_end": "2027-09-26", "opening_schedule_path": "opening.json"})
-            content = encoded(lock)
+            content = encoded(lock) + b"\n"
             (root / "prospective_lock.json").write_bytes(content)
             receipt = {"kind": "verified_publication", "public_url": "https://mlbpredictions.happybuddha1008.workers.dev",
                        "public_assets_sha256": {"/api/prospective-lock.json": digest(content)},
-                       "verified_at": "2026-12-01T12:05:00Z", "source_commit": "b"*40}
+                       "verified_at": "2026-12-01T12:05:00Z", "source_commit": "b"*40,
+                       "deployment_id": "12345678-1234-1234-1234-123456789abc"}
             (root / "publication_receipts.jsonl").write_bytes(encoded(receipt)+b"\n")
             def git_show(args, **kwargs):
                 name = args[-1].split(":", 1)[1]
                 return content if name == "prospective_lock.json" else files[name]
             with patch("prospective_endpoint.subprocess.check_output", side_effect=git_show):
-                self.assertEqual(load_lock(root, "2026-12-01T13:00:00Z"), lock)
-                with self.assertRaisesRegex(ValueError, "pre-opening receipt"):
+                self.assertEqual(load_lock(root, "2026-12-01T13:00:00Z")["lock"], lock)
+                with self.assertRaisesRegex(ValueError, "pre-2027 receipt"):
                     load_lock(root, "2026-12-01T12:01:00Z")
                 (root / "train_reset.py").write_bytes(b"changed runtime")
                 with self.assertRaisesRegex(ValueError, "Frozen source identity changed"):

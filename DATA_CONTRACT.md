@@ -440,3 +440,53 @@ mutable references and altered artifact/runtime bytes fail. Ordinary workspace
 checks retain the current committed-artifact boundary. Numerical dependencies
 and private state/witness checks load only for nonempty archives or actual
 capture; all existing nonempty parity/provenance checks remain required.
+
+## Season-calendar metadata witnesses
+
+`season_calendar.py` uses only the standard library and the single endpoint
+`https://statsapi.mlb.com/api/v1/seasons/2027?sportId=1`. It reads no scores,
+probabilities or model results. `capture_calendar(root)` makes exactly one
+small request, preserves the raw bytes at
+`cache/season_calendar/{sha256}.json`, and appends a canonical event to
+`season_calendar_witnesses.jsonl`. Both paths are relative to the supplied
+evidence root; operational jobs must preserve them in their private Git history.
+The app repository keeps raw caches ignored. The collector adds no scheduling.
+
+Events contain the exact source URL/hash, season, regular-season end date,
+actual UTC `observed_at` and `recorded_at`, previous event/date and an explicit
+initial/unchanged/extension/revision label. There is no CLI timestamp override.
+Wrong-season, missing, duplicate or malformed metadata cannot create a witness.
+The original `cache/season2027.json` and its earlier documented observation
+remain unchanged.
+
+The canonical Model Lab interface is
+`season_calendar.verified_calendar(root, as_of)`. It is read-only and returns:
+
+`{"regular_season_end": "YYYY-MM-DD", "witness_event_ids": ["..."], "source_sha256": "..."}`
+
+Unavailable or ambiguous evidence raises `ValueError`. Both observation and
+recording time must be no later than the as-of cutoff; raw hashes, metadata,
+event identities and revision links are rechecked. A final date also requires
+an observation after that official end date. Thus a preseason snapshot cannot
+attest a completed season, a still-future extension remains unavailable, and
+evidence recorded after `2027-10-04T00:00:00Z` cannot enter that fixed checkpoint.
+The caller must preserve this cutoff rather than moving it because of scores.
+The helper does not certify game-result coverage or change the cohort rule.
+
+For initial calendar evidence, `calendar_as_of(root, as_of)` returns a verified
+metadata witness with `final_date_attested:false` until the final-date condition
+is met. It reports explicit unavailable reasons for missing/invalid evidence
+and future, unobservable cutoffs. `--require-final` applies the same final guard
+to the CLI verifier. The metadata's start-date field is deliberately unused:
+the earlier documented opening-night mismatch must not exclude eligible games.
+
+One real request was observed at `2026-11-13T00:48:02.145884+00:00` and recorded
+at `2026-11-13T00:48:02.146663+00:00` (November 12 in New York). It reports
+`regular_season_end:2027-09-26`, raw SHA-256
+`a50a4d83610de9092dc6fb56efbd9ed907ae00d254d05cb3803041d366071c27`, event ID
+`6e61c256e0145036239a4a567132390d87b565e7d2aebb4cf1c94e3c3f76b4bd`.
+This is a real 2026 observation of the published 2027 calendar, not a fabricated
+2027 observation or final-season attestation. Seven isolated synthetic checks
+cover revisions/extensions, cutoff durability, malformed/ambiguous metadata,
+raw tampering, future cutoffs and read-only verification. Original game/model
+data and all forecast/outcome records are unchanged.

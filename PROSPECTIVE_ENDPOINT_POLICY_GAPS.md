@@ -1,5 +1,11 @@
 # Primary endpoint: decisions required before the operational lock
 
+**Historical gap record — resolved by `PROSPECTIVE_COUNCIL_DECISION.md` on
+November 12, 2026.** The approved executable policy is now
+`prospective_endpoint_policy.json`. The following original questions are
+preserved as decision history, not current blockers. The public-lock deadline
+is now before January 1, 2027, replacing the first-pitch proof discussed below.
+
 The numerical thresholds in MODEL_RESET_PLAN.md remain frozen. No new model,
 threshold or research sample is proposed here. The read-only endpoint must
 refuse primary inference until Council records these missing operational choices

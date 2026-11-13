@@ -21,6 +21,22 @@ assert.throws(()=>deploymentIdentity([{...latest,versions:[{version_id:version,p
 
 const folder=fs.mkdtempSync(path.join(os.tmpdir(),'mlb-verifier-test-'));
 try{
+ const {validatePublicLock}=require('./publication_verification.cjs');
+ const {createHash}=require('node:crypto');
+ const route='/api/prospective-lock.json';
+ validatePublicLock(folder,{},'2026-11-12T00:00:00Z');
+ assert.throws(()=>validatePublicLock(folder,{[route]:'a'.repeat(64)},'2026-11-12T00:00:00Z'));
+ fs.mkdirSync(path.join(folder,'api'));
+ const lock=Buffer.from(JSON.stringify({kind:'prospective_lock',schema_version:1,recorded_at:'2026-11-12T00:00:00Z'})+'\n');
+ fs.writeFileSync(path.join(folder,'api/prospective-lock.json'),lock);
+ const lockHashes={[route]:createHash('sha256').update(lock).digest('hex')};
+ validatePublicLock(folder,lockHashes,'2026-11-12T00:00:00Z');
+ assert.throws(()=>validatePublicLock(folder,{[route]:'a'.repeat(64)},'2026-11-12T00:00:00Z'),/Lock bytes differ/);
+ assert.throws(()=>validatePublicLock(folder,lockHashes,'2026-11-11T23:59:59Z'),/fixed deadline/);
+ assert.throws(()=>validatePublicLock(folder,lockHashes,'2027-01-01T00:00:00Z'),/fixed deadline/);
+ validatePublicLock(folder,lockHashes,'2027-04-01T00:00:00Z','2026-12-01T00:00:00Z');
+ assert.throws(()=>validatePublicLock(folder,lockHashes,'2027-04-01T00:00:00Z','2027-01-01T00:00:00Z'),/fixed deadline/);
+ assert.throws(()=>validatePublicLock(folder,lockHashes,'2026-12-01T00:00:00Z','2026-12-02T00:00:00Z'),/fixed deadline/);
  const repository=path.join(folder,'source');fs.mkdirSync(repository);
  const git=args=>execFileSync('git',['-c','user.name=Local Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',...args],{cwd:repository,encoding:'utf8'}).trim();
  git(['init','-q']);
