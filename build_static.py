@@ -284,6 +284,50 @@ def recorded_archive(report, archive, shadow):
             'updated_at': report['evaluated_as_of'], 'games': games}
 
 
+def public_run_distribution():
+    data = json.loads((ROOT / 'run_distribution_artifact.json').read_bytes())
+    from capture_forecasts import MLB_TEAM_IDS
+    from daily_picks import settlement
+    teams = set(MLB_TEAM_IDS.values())
+    pairs = set()
+    if data['schema_version'] != 1 or data['input_season'] != 2026 or data['target_season'] != 2027:
+        raise ValueError('Unexpected run model scope')
+    for row in data['matchups']:
+        pair = row['home_team_id'], row['away_team_id']
+        if pair in pairs or pair[0] == pair[1] or any(team not in teams for team in pair):
+            raise ValueError('Invalid run model matchup')
+        pairs.add(pair)
+        for name in ('margin', 'total'):
+            settlement(row[name], 0)
+        if not 0 <= row['tail_mass_bound'] <= 1e-12:
+            raise ValueError('Unbounded score tail')
+    if len(pairs) != 870:
+        raise ValueError('Incomplete run model')
+    return pick(data, ('schema_version', 'model_version', 'model_type', 'input_season', 'target_season',
+                       'trained_seasons', 'validation', 'limitations', 'matchups'))
+
+
+def export_markets(api, write, runs):
+    from daily_picks import load_days
+    days = load_days(ROOT)
+    status_path = ROOT / 'markets_status.json'
+    status = json.loads(status_path.read_bytes()) if status_path.is_file() else {}
+    result = {'schema_version': 1, 'status': status.get('status', 'not_started'),
+              'reason': status.get('reason', 'No daily capture has run yet.'), 'checked_at': status.get('checked_at'),
+              'bookmaker': 'DraftKings', 'run_model_passed': runs['validation']['offline_validation_passed'],
+              'run_model_version': runs['model_version'],
+              'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
+    if days:
+        (api / 'picks-days').mkdir()
+    for day, snapshot in days.items():
+        name = f'picks-days/{day}.json'
+        write(name, snapshot)
+        result['days'][day] = {'sha256': hashlib.sha256((api / name).read_bytes()).hexdigest(),
+                              'issued_at': snapshot['issued_at'], 'first_start': snapshot['first_start']}
+    write('markets.json', result)
+    return hashlib.sha256((api / 'markets.json').read_bytes()).hexdigest()
+
+
 def export_prospective_lock(api):
     path = ROOT / 'prospective_lock.json'
     if not path.exists():
@@ -354,6 +398,10 @@ def build(output):
     assert evidence['preseason_artifact']['projection_status'] == 'preseason_prior'
     def write(name, data):
         (api / name).write_text(json.dumps(data, separators=(',', ':'), allow_nan=False))
+    runs = public_run_distribution()
+    write('run-distribution.json', runs)
+    evidence['run_distribution_sha256'] = hashlib.sha256((api / 'run-distribution.json').read_bytes()).hexdigest()
+    evidence['markets_sha256'] = export_markets(api, write, runs)
     write('recorded-archive.json', recorded_archive(read('prospective_evaluation.json'), evidence['forecast_archive'],
                                                   evidence['t1_forecast_archive']))
     evidence['recorded_archive_sha256'] = hashlib.sha256((api / 'recorded-archive.json').read_bytes()).hexdigest()

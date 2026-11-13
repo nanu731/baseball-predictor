@@ -1,0 +1,51 @@
+"""Market probabilities, pushes and daily selection boundaries."""
+import unittest
+from daily_picks import build_day, comparison, settlement
+
+
+class DailyPicksTest(unittest.TestCase):
+    def test_push_and_signed_handicap(self):
+        margin={'min':-2,'probabilities':[.1,.1,.1,.2,.5]}
+        self.assertEqual(settlement(margin,1),(.5,.2,.3))
+        a=settlement(margin,1,True)
+        self.assertAlmostEqual(a[0],.3)
+        self.assertAlmostEqual(a[2],.5)
+        with self.assertRaises(ValueError): settlement(margin,1.25)
+        item=comparison('spreads','home',-1,settlement(margin,1),2,2)
+        self.assertAlmostEqual(item['expected_return'],.2)
+        self.assertAlmostEqual(item['edge'],.125)
+        self.assertEqual(item['market_probability'],.5)
+
+    def fixture(self):
+        game=dict(game_id=1,official_date='2027-04-01',scheduled_start='2027-04-01T19:00:00Z',
+                  home_team_id='NYA',away_team_id='BOS',state='upcoming')
+        p0=dict(model_version='P0',preseason_matchups=[dict(home_team_id='NYA',away_team_id='BOS',home_win_probability=.7)])
+        runs=dict(model_version='R0',validation={'offline_validation_passed':False},matchups=[dict(home_team_id='NYA',away_team_id='BOS',
+             expected_home_runs=5,expected_away_runs=3,margin={'min':-1,'probabilities':[.1,0,.1,.8]},total={'min':7,'probabilities':[.1,.1,.8]})])
+        quote={**game,'bookmaker':'DraftKings','last_update':'2027-04-01T11:55:00Z',
+               'markets':{'totals':dict(point=8,over_decimal=2,under_decimal=2,last_update='2027-04-01T11:55:00Z')}}
+        record=dict(official_date='2027-04-01',issued_at='2027-04-01T12:00:00Z',schedule=[game],quotes={'status':'available','games':[quote]})
+        return record,p0,runs
+
+    def test_failed_run_model_does_not_remove_winner_or_invent_value_pick(self):
+        record,p0,runs=self.fixture()
+        day=build_day(record,p0,runs)
+        self.assertEqual(day['picks']['winner']['side'],'home')
+        self.assertIsNone(day['picks']['total'])
+        runs['validation']['offline_validation_passed']=True
+        self.assertEqual(build_day(record,p0,runs)['picks']['total']['side'],'over')
+        record['quotes']['games'][0]['markets']['totals']['over_decimal']=1.01
+        self.assertIsNone(build_day(record,p0,runs)['picks']['total'])
+
+    def test_late_or_mismatched_quotes_cannot_become_picks(self):
+        record,p0,runs=self.fixture()
+        runs['validation']['offline_validation_passed']=True
+        record['quotes']['games'][0]['markets']['totals']['last_update']='2027-04-01T10:00:00Z'
+        self.assertIsNone(build_day(record,p0,runs)['picks']['total'])
+        record['quotes']['games'][0]['scheduled_start']='2027-04-01T20:00:00Z'
+        with self.assertRaisesRegex(ValueError,'match'): build_day(record,p0,runs)
+        record['issued_at']='2027-04-01T19:00:00Z'
+        with self.assertRaisesRegex(ValueError,'before'): build_day(record,p0,runs)
+
+
+if __name__ == '__main__': unittest.main()
