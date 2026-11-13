@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evaluated_as_of": "2026-11-13T06:37:39.737365+00:00",
+  "evaluated_as_of": "2026-11-13T13:01:28.434487+00:00",
   "status": "insufficient_evidence",
   "coverage_scope": "selected_observed_dates",
   "covered_dates": [
@@ -30,10 +30,8 @@
   "unobserved_dates": "unknown_coverage",
   "primary_endpoint": {
     "status": "insufficient_evidence",
-    "promotion": false,
-    "policy_decisions_required": [],
-    "evidence_cutoff": "2027-10-04T00:00:00Z",
-    "reason": "awaiting_fixed_cutoff"
+    "reason": "lock_publication_unverified",
+    "promotion": false
   },
   "archive": {
     "p0_forecast_records": 5,
