@@ -103,11 +103,13 @@ history is auditable, not deletion-proof against an account administrator.
 
 ## Verification and limits
 
-Fifteen local checks cover date bounds, catch-up gaps, journal tampering, private
+Sixteen local checks cover date bounds, catch-up gaps, journal tampering, private
 file staging, missing cost gates, failed durable commits, real two-writer Git
 conflicts, restart recovery, retained late verification time, and evaluator
 failure after capture or publication, checkpoint persistence, and the prohibition
-on new collection after cutoff. The independent targeted review found the
+on new collection after cutoff, including a request crossing midnight. An
+in-flight response retains its real observation time and cannot enter the
+pre-cutoff evidence snapshot. The independent targeted review found the
 original evaluation-before-persistence ordering; both paths are now corrected.
 These checks are
 synthetic and do not add production forecasts. The workflow YAML parses.

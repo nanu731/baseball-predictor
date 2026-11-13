@@ -70,6 +70,19 @@ class OperatorTests(unittest.TestCase):
             capture.assert_not_called()
             shadow.assert_not_called()
 
+    def test_inflight_request_crossing_cutoff_stops_remaining_collection(self):
+        clock = [datetime(2027, 10, 3, 23, 59, 59, tzinfo=timezone.utc)]
+        def crossing_request(root):
+            clock[0] = datetime(2027, 10, 4, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(operate, "now", side_effect=lambda: clock[0]), \
+             patch("season_calendar.capture_calendar", side_effect=crossing_request), \
+             patch("season_calendar.calendar_as_of", return_value={"status": "verified", "witness": {"regular_season_end": "2027-10-03"}}), \
+             patch("capture_forecasts.capture") as capture, patch("capture_shadow.run") as shadow:
+            self.assertEqual(operate.collect(folder)["status"], "checkpoint_only")
+            capture.assert_not_called()
+            shadow.assert_not_called()
+
     def test_checkpoint_is_persisted_before_report_or_publication(self):
         order = []
         with patch("sys.argv", ["operate.py", "operate", "--wrangler", "/tool"]), \

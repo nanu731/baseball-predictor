@@ -122,6 +122,10 @@ def operating_window(moment):
     return date(2027, 1, 2) <= moment.date() <= date(2027, 10, 4)
 
 
+def collection_open():
+    return now().date() < date(2027, 10, 4)
+
+
 def collection_dates(moment, witnesses):
     """Bound catch-up work; unavailable dates stay missing rather than being certified."""
     yesterday = moment.date() - timedelta(days=1)
@@ -154,29 +158,39 @@ def collect(root=ROOT):
         return {"status": "checkpoint_only", "attempted_at": moment.isoformat()}
     attempts = []
     try:
-        capture_calendar(root)
-        attempts.append({"action": "calendar", "status": "observed"})
+        if collection_open():
+            capture_calendar(root)
+            attempts.append({"action": "calendar", "status": "observed"})
     except (ValueError, OSError):
         attempts.append({"action": "calendar", "status": "source_unavailable"})
     calendar = calendar_as_of(root, now().isoformat())
     days, backlog = collection_dates(moment, read_ledger(Path(root) / "cache/t1/day_witnesses.jsonl", "verified_day"))
     for day in days:
+        if not collection_open():
+            break
         result = run("collect-day", day, root)
         attempts.append({"action": "collect_day", "date": day, "status": result["status"]})
     if (calendar["status"] == "verified"
             and moment.date() <= date.fromisoformat(calendar["witness"]["regular_season_end"])):
         for day in ((moment.date() - timedelta(days=1)).isoformat(), moment.date().isoformat()):
+            if not collection_open():
+                break
             try:
                 capture(day)
                 attempts.append({"action": "capture_p0", "date": day, "status": "observed"})
             except (ValueError, OSError):
                 attempts.append({"action": "capture_p0", "date": day, "status": "source_unavailable"})
+            if not collection_open():
+                break
             result = run("issue", day, root)
             attempts.append({"action": "capture_t1", "date": day, "status": result["status"]})
     status = {"schema_version": 1, "mode": "scheduled_attempt", "attempted_at": moment.isoformat(),
               "operating_window": ["2027-01-02", "2027-10-04"], "prior_date_backlog_before_attempt": backlog,
               "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable") for a in attempts) else "observed",
               "attempts": attempts, "continuous_service_guaranteed": False}
+    if not collection_open():
+        # An in-flight response keeps its actual time and cannot enter the pre-cutoff snapshot.
+        status["status"] = "checkpoint_only"
     (Path(root) / "operation_status.json").write_bytes(encoded(status) + b"\n")
     append_event("capture_attempt", root, summary=status)
     return status
