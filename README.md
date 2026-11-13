@@ -8,8 +8,19 @@ Live site: [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.
 Hosted as static assets only; model/technical and final UX review gates are
 tracked separately and publication alone does not mean those gates have passed.
 The [first independent review round](AUDIT_ROUND_1.md) averaged **82.6/100**;
-the [second independent round](AUDIT_ROUND_2.md) averaged **82.8/100**.
-The requested 95-point gate remains unmet and final UX review is pending.
+the [second independent round](AUDIT_ROUND_2.md) averaged **82.8/100**;
+the [third independent round](AUDIT_ROUND_3.md) averaged **84.0/100**.
+The [retained-reviewer follow-up](AUDIT_R3_FOLLOWUP.md) averaged **86.8/100**
+under the original rubrics. It is not a fresh or blinded review round, and the
+original reports remain unchanged. The requested 95-point gate remains unmet;
+final UX review has not started.
+
+The follow-up supports bounded, best-effort research collection under the
+existing safeguards. The operator [recorded restoring the enabled setting](OPERATIONS_HOSTED_CHECKS.md)
+at 2026-11-13 03:22:47 UTC; this is configuration evidence, not an observed
+scheduled run. Complete production runtime, free-capacity coverage and actual
+2027 performance remain unproven. The blocking $0 billing cap is operator-reported,
+not independently inspected by audit.
 
 ## What the models do
 
