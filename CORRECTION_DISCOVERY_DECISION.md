@@ -131,3 +131,34 @@ deadline cannot be repaired by backdating.
 Research checked the date/slot arithmetic with a standard-library assertion.
 The implementation and these acceptance checks have not been executed by this
 decision. Review gates and the unobserved 2027 performance remain unchanged.
+
+## 2026-11-12 (America/New_York): immutable-export history repair
+
+The transaction benchmark reported that a nonempty T1 immutable export reaches
+`capture_forecasts.load_artifact`, which runs Git in an extracted source tree
+without `.git` instead of honoring the validated external-history/source-commit
+context already used elsewhere. Record the minimal shared-loader correctness
+repair and focused regressions under this existing code-only revision policy;
+Data owns the implementation. Do not weaken committed-byte/source validation.
+Detailed repair evidence is forthcoming in
+[IMMUTABLE_HISTORY_FIX.md](history/reviews/IMMUTABLE_HISTORY_FIX.md); this entry
+does not claim that the fix, benchmark, or publication has passed.
+
+The next lock must supersede the immediate published lock
+`713d260e13952ded34f7cc07a23f18dd3abf76bb76090f7a5731c07d455ce8e8`, retaining
+its complete lineage to the original integrity anchor
+`59fadc23f6941efb3c8f2c7a9b8011f609e283694972756ab9ff0fd29d84259a`.
+Keep every original lock, event, receipt and verification time intact. Bind this
+appended decision and all changed bound runtime/helper files to the new immutable
+source commit. Preserve the frozen model artifacts, primary policy, cohort,
+cutoff, numerical gates, issued forecasts and integrity-window anchor.
+
+Retain `revision_decision_path: CORRECTION_DISCOVERY_DECISION.md`. The existing
+chain validator traverses successive revisions without a one-revision limit;
+each child source commit must already retain its parent's actual publication
+receipt, and all ancestral receipts must remain in the current ledger. The new
+lock requires its own exact-byte public verification receipt satisfying
+`recorded_at <= verified_at < 2027-01-01T00:00:00Z`. Prior receipts authorize only
+their original bytes and cannot authorize this repair or acquire new timestamps.
+Appending this bound document does not make the old lock validate changed files;
+the repaired export needs the completed superseding lock/publication sequence.
