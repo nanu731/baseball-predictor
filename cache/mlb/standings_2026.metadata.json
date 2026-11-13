@@ -1,0 +1,7 @@
+{
+  "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026&standingsTypes=regularSeason",
+  "fetched_at": "2026-11-12T17:09:56.395985+00:00",
+  "sha256": "0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f",
+  "bytes": 80986,
+  "scope": "single snapshot; individual noncommercial research; redistribution permission not established"
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "scope": "private_runner_initialization_not_public",
+  "created_at": "2026-11-13T00:31:07.598232+00:00",
+  "source_commit": "4b929aa82fb1f7913300b0a48753640e51a54c33",
+  "private_seed_sha256": {
+    "data/preseason_team_totals.csv": "382d874f5eea1af584832ffc3c71bd2ecffab35edbe20f3b63c9225147e19f43",
+    "data/preseason_manifest.json": "00fa65a8ab5af839b621ce014e8953b5fc3bb26ab41c245e7ed4c1ae42892098",
+    "cache/mlb/standings_2026.json": "0c1d146f0e6e081f32a6a9a93e50687380d3ef4aab67d7bdeeaf83d8a7d2db6f",
+    "cache/mlb/standings_2026.metadata.json": "2e2363b603693a0c34abd214107162f239caeebbcf1e0faa49830a34e61b5fdc",
+    "cache/season2027.json": "a50a4d83610de9092dc6fb56efbd9ed907ae00d254d05cb3803041d366071c27",
+    "cache/forecasts/cc1013f7526fca1a278bcd48fa36ce9f026b76ffc435b28bd767d9beebee9fcf.json": "cc1013f7526fca1a278bcd48fa36ce9f026b76ffc435b28bd767d9beebee9fcf"
+  }
+}
