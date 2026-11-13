@@ -1,6 +1,6 @@
 {
   "synthetic_only": true,
-  "recorded_at": "2026-11-13T02:43:34.011222+00:00",
+  "recorded_at": "2026-11-13T02:53:54.143190+00:00",
   "scope": "Local benchmark evidence, no deployment or MLB accuracy claim",
   "initial_diagnostic": {
     "base_games": 2400,
@@ -198,9 +198,146 @@
     }
   },
   "limitations": [
-    "One local run per full-size stage, not a single measured three-stage transaction",
-    "Initial capture/evaluator worker times exclude subprocess startup",
-    "No network, deployment, primary checkpoint bootstrap or operator reconciliation Git archives measured",
-    "Hosted runner and total ten-minute job budget are separate checks"
-  ]
+    "One local full-size sample per candidate, not hosted-runner timing",
+    "The optimized sequence includes three real exports in separate processes but excludes Git source extraction, operator reconciliation, network/push and checkpoint bootstrap",
+    "Separate reconciliation sample is an incomplete synthetic report, not remote push acknowledgment",
+    "Initial capture/evaluator worker times exclude subprocess startup; optimized stage wall times include it"
+  ],
+  "prefix_only_validation": {
+    "stage": "validate",
+    "status": "passed",
+    "wall_seconds": 285.6018186250003,
+    "peak_process_rss_bytes": 325320704,
+    "detail": {
+      "validated_forecasts": 2423,
+      "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4"
+    }
+  },
+  "optimized_three_exports": {
+    "base_games": 2400,
+    "benchmark_script_sha256": "c849eb9b1b1dd3c63710a9af3b71ac2dc6499a69604dd851effb9c285a790b97",
+    "budget_seconds": 420.0,
+    "bytes": {
+      "forecast_ledger.jsonl": 3149940,
+      "game_observations.jsonl": 3161534,
+      "outcome_ledger.jsonl": 1941600,
+      "t1_forecast_ledger.jsonl": 34277650
+    },
+    "configured_attempts": 861,
+    "hardware": "macOS-26.3.1-arm64-arm-64bit-Mach-O",
+    "independent_export_processes": 3,
+    "injected": [
+      "clock",
+      "cached HTTP response"
+    ],
+    "pending_intent_retained": true,
+    "prepare_seconds": 29.207984417007538,
+    "primary_checkpoint_and_network_publish_measured": false,
+    "projected_compute_minutes": 1150.0702027497246,
+    "projected_rounded_compute_job_minutes": 1722,
+    "projection_excludes": [
+      "tool installation",
+      "checkout/push",
+      "network fetch",
+      "publication",
+      "checkpoint bootstrap"
+    ],
+    "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:11:29) [Clang 20.1.8 ]",
+    "source_commit": "f07bb9a64c9e03f6aaad05d11bda94e0ce1cb5a1",
+    "stages": [
+      {
+        "detail": {
+          "added": 15,
+          "artifact_sha256": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4",
+          "attempted_date": "2027-09-08",
+          "capture_mode": "manual_selected_date",
+          "checked_at": "2027-09-08T16:00:00+00:00",
+          "forecast_type": "experimental_shadow_t1",
+          "ledger_sha256": "9d943dd7d8352923cc76612f109fd6c170132b5571f0a6f5e84e986f23fbbaed",
+          "model_version": "season-reset-t1-382d874f5eea",
+          "processed_through_date": "2027-09-07",
+          "publication_verified": false,
+          "reason": "shadow_records_created",
+          "recorded_shadow_forecasts": 2423,
+          "schema_version": 1,
+          "status": "recorded",
+          "unavailable_games": []
+        },
+        "peak_process_rss_bytes": 365051904,
+        "stage": "capture",
+        "status": "passed",
+        "wall_seconds": 1.7371441249852069,
+        "worker_compute_seconds": 0.8602116249967366
+      },
+      {
+        "detail": {
+          "expected_games": 2415,
+          "outcome_records": 2400,
+          "outcomes_outside_expected_manifest": [],
+          "p0_forecast_records": 2423,
+          "resolved_game_outcomes": 2400,
+          "t1_forecast_records": 2423
+        },
+        "peak_process_rss_bytes": 402292736,
+        "stage": "evaluate",
+        "status": "passed",
+        "wall_seconds": 2.704349415987963,
+        "worker_compute_seconds": 1.830665167013649
+      },
+      {
+        "detail": {
+          "archive_validation": "build_static.public_shadow",
+          "public_bytes": 30610703,
+          "validated_forecasts": 2423
+        },
+        "peak_process_rss_bytes": 349995008,
+        "stage": "export",
+        "status": "passed",
+        "wall_seconds": 26.443810708995443,
+        "worker_compute_seconds": 25.58131958299782
+      },
+      {
+        "detail": {
+          "archive_validation": "build_static.public_shadow",
+          "public_bytes": 30610703,
+          "validated_forecasts": 2423
+        },
+        "peak_process_rss_bytes": 352256000,
+        "stage": "export_repeat_2",
+        "status": "passed",
+        "wall_seconds": 26.826516416011145,
+        "worker_compute_seconds": 25.669661541003734
+      },
+      {
+        "detail": {
+          "archive_validation": "build_static.public_shadow",
+          "public_bytes": 30610703,
+          "validated_forecasts": 2423
+        },
+        "peak_process_rss_bytes": 372801536,
+        "stage": "export_repeat_3",
+        "status": "passed",
+        "wall_seconds": 22.432444334001048,
+        "worker_compute_seconds": 21.19257441701484
+      }
+    ],
+    "synthetic_only": true,
+    "transaction_compute_seconds": 80.1442649999808,
+    "validators_mocked": false,
+    "wall_seconds": 80.16681983298622
+  },
+  "independent_export_files_identical": true,
+  "independent_export_file_count": 178,
+  "orchestrator_reconciliation_sample": {
+    "synthetic_only": true,
+    "scope": "Local two-snapshot Git archive and correction reconciliation; no remote acknowledgment or forecast accuracy claim",
+    "elapsed_seconds": 1.5348265409993473,
+    "peak_rss_bytes": 279216128,
+    "retained_t1_records": 2423,
+    "prior_date_witnesses": 250,
+    "date_rows": 269,
+    "status": "incomplete",
+    "fixture": "/private/tmp/mlb-reconciliation-scale-20261113",
+    "fixture_clock_and_calendar_cache_corrected": true
+  }
 }
