@@ -27,6 +27,21 @@ it misses the budget and a reviewed protocol revision is warranted.
 
 ## Commands and historical measurements
 
+The cleanup candidate `313276b19226775e04174e9dca40e6a00ec07d57` passed the new
+local 160-game-date rehearsal: **2,423 forecasts, 5,521 witnesses, 756 planned
+attempts**, with 5,271 appended refresh witnesses and an 11,056,060-byte witness
+ledger. Preparation took **30.20s**, separately. Capture/evaluation/three export
+processes took **124.46s total**, including subprocess startup; the exports took
+39.89s, 39.81s and 39.04s. Each validated all 2,423 forecasts. Peak reported stage
+process RSS was 468,074,496 bytes, and the synthetic pending intent was retained.
+Exact results: [CODE_CLEANUP_BENCHMARK.json](history/reviews/CODE_CLEANUP_BENCHMARK.json).
+
+This passed the local 420-second measurement budget. It does not prove hosted
+runtime, total monthly free capacity, full operator reconciliation, network
+publication or checkpoint performance. The existing frozen runtime and historical
+timings remain unchanged. No speedup is claimed from this larger-fixture result;
+it closes a missing workload dimension and retains the repeated-read limitation.
+
 Interface for the optional manual hosted check:
 
 ```
