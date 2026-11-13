@@ -37,7 +37,30 @@ The hosted runs also exercised all 16 operator safeguard tests. Those simulated
 failures and local bare-Git conflicts are explicitly tests, not claims of a
 real production interruption or evidence of 2027 service reliability.
 
-At this checkpoint, scheduled operation remains disabled. Actual protocol-lock
-publication, retained-intent recovery on a fresh runner and independent release
-acceptance remain outstanding. There are still five actual P0 forecasts, zero
-T1 forecasts and zero 2027 outcomes. Prior review scores remain unchanged.
+## Recovery and protocol lock
+
+[Fresh-runner recovery](https://github.com/nanu731/baseball-predictor/actions/runs/43344286510)
+passed at 01:21:22–01:22:28 UTC (66 seconds). A genuine pending intent for the
+already-serving source was committed first. The new runner verified that same
+source and provider version at `2026-11-13T01:22:05.079Z`, preserved the new
+actual receipt, then completed the ordinary next publication. This was a staged
+retained-intent rehearsal, not a claimed production outage. Existing five-record
+publication times remained unchanged.
+
+[Actual protocol-lock publication](https://github.com/nanu731/baseball-predictor/actions/runs/43344618544)
+passed at 01:23:59–01:24:44 UTC (45 seconds). Lock hash
+`59fadc23f6941efb3c8f2c7a9b8011f609e283694972756ab9ff0fd29d84259a`
+was publicly verified at `2026-11-13T01:24:39.545Z`, under release source
+`8fd6e22ee511ccc098391390c739c24acbf6c6ab`. It binds 25 files from tested
+source `53329a24c704058e79ce3de0e17aaf03399ce9d3`. Eighteen public assets
+were verified. The retained report says `awaiting_fixed_cutoff`, not promotion.
+
+After these checks, `MLB_AUTOMATION_ENABLED=true` was set. The workflow and
+operator bound collection to January 2–October 3, 2027, with October 4 reserved
+for the fixed checkpoint. GitHub scheduling is best effort; no actual 2027 run
+or uninterrupted service is claimed. The blocking $0 budget remains unchanged.
+
+Independent release acceptance remains outstanding. There are still five actual
+P0 forecasts, zero T1 forecasts and zero 2027 outcomes. Prior review scores
+remain unchanged. No quota was deliberately exhausted, and no real production
+outage or credential failure was forced during these rehearsals.

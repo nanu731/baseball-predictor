@@ -1,8 +1,8 @@
 # Private forecast operation
 
-Status at implementation: **not activated and not yet tested on a hosted runner**.
-The website is still the separately recorded static release. The Python operator
-and workflow exist; their local tests do not establish a running service.
+Status: **bounded 2027 scheduling enabled after hosted checks**. See
+`OPERATIONS_HOSTED_CHECKS.md` for actual dry-run, publication, recovery and public
+protocol-lock evidence. No actual 2027 run or continuous service is yet observed.
 T1 remains experimental and unpromoted, with no actual issued records.
 
 ## Ownership and retained state
@@ -114,9 +114,10 @@ original evaluation-before-persistence ordering; both paths are now corrected.
 These checks are
 synthetic and do not add production forecasts. The workflow YAML parses.
 
-Still required before activation: final integrated source/policy lock, private
-branch bootstrap, scoped hosting credentials, measured fresh-runner check and
-publication, hosted restart/recovery checks, and confirmation that the blocking
-$0 cap remains in place. Scheduled runs can be delayed, dropped or quota-blocked.
+Activation prerequisites are recorded in `OPERATIONS_HOSTED_CHECKS.md`: private
+state, scoped credentials, verified public protocol lock, fresh-runner trials,
+retained-intent recovery, and rechecked blocking $0 cap. Actual future coverage
+and independent release acceptance remain unproven. Scheduled runs can be
+delayed, dropped or quota-blocked.
 Those failures must appear as missing coverage, without paid fallback. This
 workflow does not guarantee uptime, accuracy or either 95-point review gate.
