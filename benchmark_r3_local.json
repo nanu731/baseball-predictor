@@ -1,6 +1,6 @@
 {
   "synthetic_only": true,
-  "recorded_at": "2026-11-13T02:38:10.445855+00:00",
+  "recorded_at": "2026-11-13T02:43:34.011222+00:00",
   "scope": "Local benchmark evidence, no deployment or MLB accuracy claim",
   "initial_diagnostic": {
     "base_games": 2400,
@@ -174,6 +174,33 @@
     "validators_mocked": false,
     "wall_seconds": 3.384672042011516
   },
-  "export_only_status": "running",
-  "export_only_fixture": "/private/tmp/mlb-r3-export-2423"
+  "export_only_status": "passed",
+  "export_only_fixture": "/private/tmp/mlb-r3-export-2423",
+  "export_only": {
+    "benchmark_script_sha256": "b4313ad9789296a71723680aed9b7b038dbf2ae80467f91cdd392fedd7c65463",
+    "budget_seconds": 420,
+    "publication_attempted": false,
+    "source_commit": "5db52046859791f5fa0e65f9d9f2744803c08ac6",
+    "status": "passed",
+    "synthetic_only": true,
+    "validators_mocked": false,
+    "wall_seconds": 305.04533183400054,
+    "worker": {
+      "detail": {
+        "archive_validation": "build_static.public_shadow",
+        "public_bytes": 30610703,
+        "validated_forecasts": 2423
+      },
+      "peak_process_rss_bytes": 369967104,
+      "stage": "export",
+      "status": "passed",
+      "wall_seconds": 303.6538126670057
+    }
+  },
+  "limitations": [
+    "One local run per full-size stage, not a single measured three-stage transaction",
+    "Initial capture/evaluator worker times exclude subprocess startup",
+    "No network, deployment, primary checkpoint bootstrap or operator reconciliation Git archives measured",
+    "Hosted runner and total ten-minute job budget are separate checks"
+  ]
 }
