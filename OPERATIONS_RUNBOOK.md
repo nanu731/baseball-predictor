@@ -16,6 +16,8 @@ The branch additionally retains the required private inputs:
 - the already observed 2026 standings snapshot and its metadata;
 - actual forecast source snapshots in `cache/forecasts`;
 - actual T1 date witnesses, source snapshots and states in `cache/t1`;
+- timestamped calendar witnesses and their source snapshots in
+  `cache/season_calendar`, plus the single private primary checkpoint;
 - the calendar-evidence snapshot, append-only forecast/outcome/operation ledgers,
   real receipts, and derived evaluation/status reports.
 
@@ -57,14 +59,18 @@ actual retained archive), and `operate` (collect within the target window).
 The check does not require hosting credentials. A manual publish is useful for
 the real pre-season trial without creating synthetic future forecasts.
 
-Scheduled execution is bounded to January 2–September 28, 2027. The daily
+Scheduled execution is bounded to January 2–October 4, 2027. The daily
 12:17 UTC baseline collects earlier-date witnesses, including zero-game dates.
 From March 24, additional 00:17/06:17/18:17 attempts can update eligible records.
 The window check happens before tool installation; delayed daily runs retain
 their baseline identity rather than being discarded for arriving after 12 UTC.
 The Python operator independently refuses automatic collection/publication
-outside the window. An official calendar extension requires separately sourced
-review before changing these dates; scores never determine an extension.
+outside the window. Collection ends before the fixed October 4, 00:00 UTC
+evidence cutoff. October 4 attempts only finalize and publish the immutable
+checkpoint; they do not fetch new baseball evidence. Each collection attempt
+records the small official season-metadata response. Forecast issuance uses its
+verified regular-season end, including source-backed extensions known before
+cutoff. Scores never change the cutoff or the selected cohort.
 
 Each attempt catches up at most seven missing/incomplete source dates. A gap
 remains a gap until genuine source evidence is observed. Yesterday is rechecked
@@ -97,10 +103,11 @@ history is auditable, not deletion-proof against an account administrator.
 
 ## Verification and limits
 
-Thirteen local checks cover date bounds, catch-up gaps, journal tampering, private
+Fifteen local checks cover date bounds, catch-up gaps, journal tampering, private
 file staging, missing cost gates, failed durable commits, real two-writer Git
 conflicts, restart recovery, retained late verification time, and evaluator
-failure after capture or publication. The independent targeted review found the
+failure after capture or publication, checkpoint persistence, and the prohibition
+on new collection after cutoff. The independent targeted review found the
 original evaluation-before-persistence ordering; both paths are now corrected.
 These checks are
 synthetic and do not add production forecasts. The workflow YAML parses.

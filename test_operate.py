@@ -12,9 +12,9 @@ import operate
 
 class OperatorTests(unittest.TestCase):
     def test_window_never_issues_outside_target_year(self):
-        for value in ("2026-11-12", "2027-01-01", "2027-09-29", "2028-03-25"):
+        for value in ("2026-11-12", "2027-01-01", "2027-10-05", "2028-03-25"):
             self.assertFalse(operate.operating_window(datetime.fromisoformat(value)))
-        for value in ("2027-01-02", "2027-03-24", "2027-09-28"):
+        for value in ("2027-01-02", "2027-03-24", "2027-10-03", "2027-10-04"):
             self.assertTrue(operate.operating_window(datetime.fromisoformat(value)))
 
     def test_missing_and_incomplete_dates_are_retried_without_fake_coverage(self):
@@ -52,12 +52,40 @@ class OperatorTests(unittest.TestCase):
             root = Path(folder)
             paths = ["forecast_ledger.jsonl", "cache/t1/" + "a" * 64 + ".state.json",
                      "cache/t1/day_witnesses.jsonl", "cache/forecasts/" + "b" * 64 + ".json",
+                     "season_calendar_witnesses.jsonl", "cache/season_calendar/" + "c" * 64 + ".json",
+                     "cache/prospective/primary_checkpoint.json",
                      "cache/t1/credentials.json", "cache/t1/capture.lock", ".env", "app.mjs"]
             for name in paths:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("synthetic")
-            self.assertEqual(set(operate.state_paths(root)), set(paths[:4]))
+            self.assertEqual(set(operate.state_paths(root)), set(paths[:7]))
+
+    def test_checkpoint_day_never_collects_new_source_evidence(self):
+        with patch.object(operate, "now", return_value=datetime(2027, 10, 4, tzinfo=timezone.utc)), \
+             patch("season_calendar.capture_calendar") as calendar, \
+             patch("capture_forecasts.capture") as capture, patch("capture_shadow.run") as shadow:
+            self.assertEqual(operate.collect()["status"], "checkpoint_only")
+            calendar.assert_not_called()
+            capture.assert_not_called()
+            shadow.assert_not_called()
+
+    def test_checkpoint_is_persisted_before_report_or_publication(self):
+        order = []
+        with patch("sys.argv", ["operate.py", "operate", "--wrangler", "/tool"]), \
+             patch.object(operate, "require_private_writer"), \
+             patch.object(operate.subprocess, "check_output", return_value=operate.WRANGLER_VERSION), \
+             patch.object(operate, "now", return_value=datetime(2027, 10, 4, tzinfo=timezone.utc)), \
+             patch.object(operate, "pending_intent", return_value=None), \
+             patch.object(operate, "collect", return_value={"status": "checkpoint_only"}), \
+             patch.object(operate, "commit_state", side_effect=lambda message: order.append("persist")), \
+             patch.object(operate, "finalize_current", side_effect=lambda: order.append("checkpoint")), \
+             patch.object(operate, "evaluate_current", side_effect=ValueError("Synthetic evaluation failure")), \
+             patch.object(operate, "finish_publication") as publish:
+            with self.assertRaisesRegex(ValueError, "Synthetic"):
+                operate.main()
+            self.assertEqual(order, ["persist", "checkpoint", "persist"])
+            publish.assert_not_called()
 
     def test_missing_no_spend_gate_stops_before_network(self):
         with patch.dict("os.environ", {"MLB_ZERO_SPEND_VERIFIED": "false"}), patch("urllib.request.urlopen") as request:

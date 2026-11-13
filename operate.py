@@ -18,6 +18,7 @@ STATE_FILES = (
     "forecast_ledger.jsonl", "game_observations.jsonl", "outcome_ledger.jsonl",
     "t1_forecast_ledger.jsonl", "t1_capture_status.json", "prospective_evaluation.json",
     "publication_receipts.jsonl", "operation_journal.jsonl", "operation_status.json",
+    "season_calendar_witnesses.jsonl", "cache/prospective/primary_checkpoint.json",
 )
 
 
@@ -70,7 +71,7 @@ def pending_intent(root=ROOT):
 def state_paths(root=ROOT):
     root = Path(root)
     paths = [name for name in STATE_FILES if (root / name).exists()]
-    for folder in ("cache/forecasts", "cache/t1"):
+    for folder in ("cache/forecasts", "cache/t1", "cache/season_calendar"):
         for path in sorted((root / folder).glob("*")):
             if path.is_file() and (re.fullmatch(r"[a-f0-9]{64}(?:\.state)?\.json", path.name)
                                    or folder == "cache/t1" and path.name == "day_witnesses.jsonl"):
@@ -118,7 +119,7 @@ def require_private_writer(root=ROOT):
 
 
 def operating_window(moment):
-    return date(2027, 1, 2) <= moment.date() <= date(2027, 9, 28)
+    return date(2027, 1, 2) <= moment.date() <= date(2027, 10, 4)
 
 
 def collection_dates(moment, witnesses):
@@ -144,16 +145,26 @@ def collection_dates(moment, witnesses):
 def collect(root=ROOT):
     from capture_forecasts import capture, read_ledger
     from capture_shadow import run
+    from season_calendar import capture_calendar, calendar_as_of
 
     moment = now()
     if not operating_window(moment):
         return {"status": "outside_operating_window", "attempted_at": moment.isoformat()}
-    days, backlog = collection_dates(moment, read_ledger(Path(root) / "cache/t1/day_witnesses.jsonl", "verified_day"))
+    if moment.date() == date(2027, 10, 4):
+        return {"status": "checkpoint_only", "attempted_at": moment.isoformat()}
     attempts = []
+    try:
+        capture_calendar(root)
+        attempts.append({"action": "calendar", "status": "observed"})
+    except (ValueError, OSError):
+        attempts.append({"action": "calendar", "status": "source_unavailable"})
+    calendar = calendar_as_of(root, now().isoformat())
+    days, backlog = collection_dates(moment, read_ledger(Path(root) / "cache/t1/day_witnesses.jsonl", "verified_day"))
     for day in days:
         result = run("collect-day", day, root)
         attempts.append({"action": "collect_day", "date": day, "status": result["status"]})
-    if moment.date() <= date(2027, 9, 26):
+    if (calendar["status"] == "verified"
+            and moment.date() <= date.fromisoformat(calendar["witness"]["regular_season_end"])):
         for day in ((moment.date() - timedelta(days=1)).isoformat(), moment.date().isoformat()):
             try:
                 capture(day)
@@ -163,12 +174,17 @@ def collect(root=ROOT):
             result = run("issue", day, root)
             attempts.append({"action": "capture_t1", "date": day, "status": result["status"]})
     status = {"schema_version": 1, "mode": "scheduled_attempt", "attempted_at": moment.isoformat(),
-              "operating_window": ["2027-01-02", "2027-09-28"], "prior_date_backlog_before_attempt": backlog,
+              "operating_window": ["2027-01-02", "2027-10-04"], "prior_date_backlog_before_attempt": backlog,
               "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable") for a in attempts) else "observed",
               "attempts": attempts, "continuous_service_guaranteed": False}
     (Path(root) / "operation_status.json").write_bytes(encoded(status) + b"\n")
     append_event("capture_attempt", root, summary=status)
     return status
+
+
+def finalize_current(root=ROOT):
+    from prospective_endpoint import finalize_checkpoint
+    return finalize_checkpoint(root)
 
 
 def evaluate_current(root=ROOT):
@@ -274,6 +290,9 @@ def main():
             print(json.dumps(result))
             return
     commit_state("Preserve observed evidence before derived evaluation")
+    if args.mode == "operate" and result["status"] == "checkpoint_only":
+        finalize_current()
+        commit_state("Preserve the single fixed-cutoff prospective checkpoint")
     evaluate_current()
     source = commit_state("Preserve observed forecast state before publication")
     with tempfile.TemporaryDirectory(prefix="mlb-operation-intent-") as directory:
