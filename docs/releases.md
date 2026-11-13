@@ -4,6 +4,18 @@ These entries describe recorded changes and evidence. Deployment timestamps are
 UTC. A source commit, its export intent and the later receipt commit can differ;
 use the exact source named in a receipt when reproducing a published release.
 
+## 2026-11-13 — Dashboard and daily market collection
+
+Added local team logos, probability bars, calibration and monthly performance charts,
+and a searchable archive separating recorded forecasts from retrospective replay.
+Daily selections retain schedule and quote evidence, lock before the first game,
+and distinguish saved issuance from verified public availability. Four scheduled
+attempts use a bounded free odds subscription; missing or stale prices stay unavailable.
+
+Two separate score-distribution studies retained their failed market-calibration
+checks. Their comparisons remain research estimates and do not enable run-line or
+total value picks. The original win models and prospective numerical criteria are unchanged.
+
 ## 2026-11-13 — Documentation navigation
 
 Consolidated model, evaluation, data and operational documentation under `docs/`.

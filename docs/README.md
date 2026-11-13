@@ -26,7 +26,9 @@
   [transaction rehearsal](transaction-benchmark.md), [hosted results](transaction-results.md),
   [capacity scenarios](capacity.md), [witness profile](witness-validation.md),
   [data rehearsal](data-rehearsal.md).
-- [Product scope](product.md).
+- [Product scope](product.md) and [season calendar evidence](season-calendar.md).
+- Score distributions: [Poisson specification](../RUN_DISTRIBUTION_PLAN.md), [results](../RUN_DISTRIBUTION_REPORT.md),
+  [negative-binomial follow-up](../RUN_DISTRIBUTION_R1_PLAN.md), [results](../RUN_DISTRIBUTION_R1_REPORT.md).
 
 Numerical artifacts and append-only ledgers remain in the repository root.
 Private source inputs stay in `data/` and `cache/`; they are not website assets.
