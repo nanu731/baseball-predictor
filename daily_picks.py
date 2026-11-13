@@ -118,7 +118,12 @@ def build_day(record, preseason, runs):
     if runs['validation']['offline_validation_passed']:
         for key,market in [('spread','spreads'),('total','totals')]:
             candidates = [{**item,'game_id':row['game_id']} for row in result for item in row['comparisons']
-                          if item['market']==market and item['edge'] is not None and item['edge']>0 and item['expected_return']>0]
+                          if item['market']==market]
+            # Opposite-side vig cannot make a worse payout preferable for the identical bet.
+            candidates = [item for item in candidates if not any(
+                (other['game_id'],other['side'],other['line']) == (item['game_id'],item['side'],item['line'])
+                and other['decimal_price'] > item['decimal_price'] for other in candidates)]
+            candidates = [item for item in candidates if item['edge'] is not None and item['edge']>0 and item['expected_return']>0]
             # Total selection follows the requested run delta; price must still imply positive model value.
             picks[key] = max(candidates,key=lambda item:(abs(item['line_delta']) if key=='total' else item['edge'],
                                                          item['edge'],-item['game_id']),default=None)

@@ -34,6 +34,17 @@ class DailyPicksTest(unittest.TestCase):
         record['quotes']['games'].append(copy.deepcopy(quote))
         with self.assertRaisesRegex(ValueError,'duplicate'):build_day(record,p0,runs)
 
+    def test_identical_selection_uses_best_payout_despite_other_side_vig(self):
+        import copy
+        record,p0,runs=self.fixture();runs['validation']['offline_validation_passed']=True
+        better=copy.deepcopy(record['quotes']['games'][0])
+        better.update(bookmaker='FanDuel',bookmaker_key='fanduel')
+        record['quotes']['games'][0]['markets']['totals'].update(over_decimal=1.9,under_decimal=1.8)
+        record['quotes']['games'].append(better)
+        day=build_day(record,p0,runs)
+        self.assertEqual(day['picks']['total']['bookmaker'],'FanDuel')
+        self.assertAlmostEqual(day['picks']['total']['expected_return'],.7)
+
     def test_push_and_signed_handicap(self):
         margin={'min':-2,'probabilities':[.1,.1,.1,.2,.5]}
         self.assertEqual(settlement(margin,1),(.5,.2,.3))

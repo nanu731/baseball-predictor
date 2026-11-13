@@ -201,7 +201,9 @@ export function validatePicksDay(data){
     requireValue(data.run_model_passed&&ids.has(item.game_id)&&item.market===market&&finite(item.edge)&&item.edge>0&&item.expected_return>0,'daily value selection');
     const game=data.games.find(row=>row.game_id===item.game_id);
     requireValue(game.comparisons.some(row=>Object.keys(row).every(field=>row[field]===item[field])),'selection quote membership');
-    const candidates=data.games.flatMap(row=>row.comparisons).filter(row=>row.market===market&&row.edge>0&&row.expected_return>0);
+    const quotes=data.games.flatMap(row=>row.comparisons.map(quote=>({...quote,game_id:row.game_id}))).filter(row=>row.market===market);
+    const candidates=quotes.filter(row=>row.edge>0&&row.expected_return>0&&!quotes.some(other=>other.game_id===row.game_id&&other.side===row.side&&other.line===row.line&&other.decimal_price>row.decimal_price));
+    requireValue(!quotes.some(other=>other.game_id===item.game_id&&other.side===item.side&&other.line===item.line&&other.decimal_price>item.decimal_price),'best identical selection price');
     requireValue(candidates.every(row=>key==='total'?Math.abs(row.line_delta)<=Math.abs(item.line_delta)+1e-9:row.edge<=item.edge+1e-9),'maximum market difference');
   }
   return data;
