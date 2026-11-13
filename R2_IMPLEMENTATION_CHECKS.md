@@ -26,3 +26,7 @@ Clearly synthetic serialization tests cover 2,400 shadow forecasts with 200 witn
 - Original frozen plans, model selections, artifacts, metrics and replay files remain byte-identical to the original evidence. The input validator also checks all 11 preserved hashes.
 
 No production deployment or receipt was appended by this remediation. No new model was fitted, no T1 forecast was invented, and no future uptime or real 2027 settlement is established. Independent integrated review and the existing release gates remain outstanding.
+
+## Optional public lock integration
+
+After the approved Council decision, the exporter accepts an optional committed `prospective_lock.json`. Model Lab's shared policy/source validator checks it before its exact bytes are copied to `/api/prospective-lock.json`; an absent lock creates no file. The public receipt retains that route's hash and requires recorded time no later than first public verification, before `2027-01-01T00:00:00Z`. Later releases may retain the unchanged lock only when the shared validator independently establishes its pre-deadline receipt from the reconstructed source. The existing immutable release reconstruction binds those bytes to the publication source and active deployment. Temporary synthetic tests cover absence, exact copying, changed source rejection, altered bytes and both timing boundaries. No real lock or private primary checkpoint was created or exported.

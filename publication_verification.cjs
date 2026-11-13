@@ -81,4 +81,15 @@ async function verifyPublicAssets(url,hashes,headerText,fetcher=fetch){
  }
 }
 
-module.exports={fileHashes,rebuildExport,assertSourceExport,requiredHeaders,assertHeaders,deploymentIdentity,forecastMembership,verifyPublicAssets};
+function validatePublicLock(directory,hashes,verifiedAt,priorVerifiedAt=null){
+ const route='/api/prospective-lock.json',file=path.join(directory,route.slice(1));
+ if(!fs.existsSync(file)){assert.equal(hashes[route],undefined,'Lock hash requires a public lock file');return;}
+ const content=fs.readFileSync(file),lock=JSON.parse(content);
+ assert.equal(createHash('sha256').update(content).digest('hex'),hashes[route],'Lock bytes differ from verified public asset');
+ assert.equal(lock.kind,'prospective_lock');assert.equal(lock.schema_version,1);
+ const recorded=Date.parse(lock.recorded_at),verified=Date.parse(verifiedAt);
+ const firstVerified=Date.parse(priorVerifiedAt??verifiedAt);
+ assert.ok(Number.isFinite(recorded)&&Number.isFinite(verified)&&Number.isFinite(firstVerified)&&recorded<=firstVerified&&firstVerified<=verified&&firstVerified<Date.parse('2027-01-01T00:00:00Z'),'Public lock must be recorded and verified before its fixed deadline');
+}
+
+module.exports={fileHashes,rebuildExport,assertSourceExport,requiredHeaders,assertHeaders,deploymentIdentity,forecastMembership,verifyPublicAssets,validatePublicLock};

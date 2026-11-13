@@ -11,6 +11,44 @@ import deploy_app
 
 
 class StaticExportTest(unittest.TestCase):
+    def test_optional_lock_is_absent_or_copied_as_exact_validated_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);api=root/'api';api.mkdir()
+            with patch.object(build_static,'ROOT',root):
+                build_static.export_prospective_lock(api)
+                self.assertFalse((api/'prospective-lock.json').exists())
+                content=b'{"synthetic_test_only": true}\n'
+                (root/'prospective_lock.json').write_bytes(content)
+                with patch('prospective_endpoint.validate_lock_content',create=True) as validate:
+                    build_static.export_prospective_lock(api)
+                    self.assertEqual(validate.call_args.args[:2],(root,content))
+                    self.assertEqual((api/'prospective-lock.json').read_bytes(),content)
+                with patch('prospective_endpoint.validate_lock_content',create=True,side_effect=ValueError('Invalid lock')):
+                    with self.assertRaisesRegex(ValueError,'Invalid lock'):
+                        build_static.export_prospective_lock(api)
+
+    def test_lock_export_uses_shared_policy_and_source_validation(self):
+        from capture_forecasts import digest, encoded, event
+        from prospective_endpoint import POLICY, REQUIRED_LOCK_FILES
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);api=root/'api';api.mkdir()
+            files={name:b'SYNTHETIC temporary source fixture' for name in REQUIRED_LOCK_FILES}
+            files[POLICY['decision_evidence_path']]=b'SYNTHETIC temporary decision fixture'
+            files['prospective_endpoint_policy.json']=encoded(POLICY)
+            for name,content in files.items():
+                (root/name).parent.mkdir(parents=True,exist_ok=True)
+                (root/name).write_bytes(content)
+            lock=event('prospective_lock',{'recorded_at':'2026-01-01T00:00:00Z','source_commit':'a'*40,
+                'files_sha256':{name:digest(content) for name,content in files.items()},'policy':POLICY,
+                'regular_season_end':'2027-09-26'})
+            content=encoded(lock)+b'\n';(root/'prospective_lock.json').write_bytes(content)
+            with patch.object(build_static,'ROOT',root), patch('prospective_endpoint.git',side_effect=lambda root,*args:files[args[-1].split(':',1)[1]]):
+                build_static.export_prospective_lock(api)
+                self.assertEqual((api/'prospective-lock.json').read_bytes(),content)
+                (root/'capture_forecasts.py').write_bytes(b'changed synthetic source')
+                with self.assertRaisesRegex(ValueError,'Frozen source identity changed'):
+                    build_static.export_prospective_lock(api)
+
     def test_export_is_static_and_has_real_both_model_results(self):
         with tempfile.TemporaryDirectory() as folder:
             output = build_static.build(folder)
