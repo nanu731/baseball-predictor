@@ -21,7 +21,7 @@ STATE_FILES = (
     "t1_forecast_ledger.jsonl", "t1_capture_status.json", "prospective_evaluation.json",
     "publication_receipts.jsonl", "operation_journal.jsonl", "operation_status.json",
     "season_calendar_witnesses.jsonl", "cache/prospective/primary_checkpoint.json",
-    "correction_reconciliation.json",
+    "correction_reconciliation.json", "markets_status.json",
 )
 
 
@@ -79,6 +79,13 @@ def state_paths(root=ROOT):
             if path.is_file() and (re.fullmatch(r"[a-f0-9]{64}(?:\.state)?\.json", path.name)
                                    or folder == "cache/t1" and path.name == "day_witnesses.jsonl"):
                 paths.append(str(path.relative_to(root)))
+    paths.extend(str(path.relative_to(root)) for path in sorted((root / "cache/picks").glob("????-??-??.json"))
+                 if re.fullmatch(r"2027-\d{2}-\d{2}\.json", path.name))
+    market_cache = root / "cache/markets"
+    paths.extend(str(path.relative_to(root)) for path in (
+        market_cache / "attempts.jsonl", market_cache / "snapshots.jsonl") if path.is_file())
+    paths.extend(str(path.relative_to(root)) for path in sorted(market_cache.glob("*.json"))
+                 if re.fullmatch(r"[a-f0-9]{64}\.json", path.name))
     return paths
 
 
@@ -202,9 +209,16 @@ def collect(root=ROOT):
                 break
             result = run("issue", day, root)
             attempts.append({"action": "capture_t1", "date": day, "status": result["status"]})
+    if collection_open():
+        try:
+            from daily_picks import collect_daily_picks
+            market_status = collect_daily_picks(root, now())
+            attempts.append({"action": "daily_picks", "status": market_status["status"]})
+        except (ImportError, ValueError, OSError, KeyError):
+            attempts.append({"action": "daily_picks", "status": "source_unavailable"})
     status = {"schema_version": 1, "mode": "scheduled_attempt", "attempted_at": moment.isoformat(),
               "operating_window": ["2027-01-02", "2027-10-04"], "prior_date_backlog_before_attempt": backlog,
-              "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable") for a in attempts) else "observed",
+              "status": "partial" if any(a["status"] in ("not_ready", "source_unavailable", "unavailable") for a in attempts) else "observed",
               "attempts": attempts, "continuous_service_guaranteed": False}
     if not collection_open():
         # An in-flight response keeps its actual time and cannot enter the pre-cutoff snapshot.

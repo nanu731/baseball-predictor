@@ -165,6 +165,37 @@ class OperatorTests(unittest.TestCase):
             self.assertEqual(result["status"], "calendar_unavailable")
             self.assertTrue(calendar.call_args.kwargs["require_final"])
 
+    def test_daily_picks_runs_after_primary_captures_and_failure_is_best_effort(self):
+        moment = datetime(2027, 6, 12, 12, tzinfo=timezone.utc)
+        clock = [moment]
+        order = []
+        def capture_p0(*_):
+            order.append("p0")
+            clock[0] += timedelta(minutes=1)
+        def capture_t1(*_):
+            order.append("t1")
+            clock[0] += timedelta(minutes=1)
+            return {"status": "observed"}
+        with tempfile.TemporaryDirectory() as folder, \
+             patch.object(operate, "now", side_effect=lambda: clock[0]), \
+             patch("season_calendar.capture_calendar"), \
+             patch("season_calendar.calendar_as_of", return_value={
+                 "status": "verified", "witness": {"regular_season_end": "2027-06-12"}}), \
+             patch.object(operate, "collection_dates", return_value=([], 0)), \
+             patch("capture_forecasts.capture", side_effect=capture_p0), \
+             patch("capture_shadow.run", side_effect=capture_t1), \
+             patch("daily_picks.collect_daily_picks", side_effect=[OSError("odds unavailable"),
+                   {"status": "unavailable"}]) as picks:
+            result = operate.collect(folder)
+            unavailable = operate.collect(folder)
+        self.assertEqual(order, ["p0", "t1", "p0", "t1"] * 2)
+        self.assertEqual((Path(picks.call_args.args[0]), picks.call_args.args[1]), (Path(folder), clock[0]))
+        self.assertGreater(picks.call_args.args[1], moment)
+        self.assertEqual(result["attempts"][-1], {"action": "daily_picks", "status": "source_unavailable"})
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(unavailable["attempts"][-1], {"action": "daily_picks", "status": "unavailable"})
+        self.assertEqual(unavailable["status"], "partial")
+
     def test_multiple_unfinished_publications_fail_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             operate.append_event("publication_intent", folder, source_commit="a" * 40)
@@ -178,13 +209,16 @@ class OperatorTests(unittest.TestCase):
             paths = ["forecast_ledger.jsonl", "cache/t1/" + "a" * 64 + ".state.json",
                      "cache/t1/day_witnesses.jsonl", "cache/forecasts/" + "b" * 64 + ".json",
                      "season_calendar_witnesses.jsonl", "cache/season_calendar/" + "c" * 64 + ".json",
+                     "markets_status.json", "cache/picks/2027-06-12.json",
+                     "cache/markets/attempts.jsonl", "cache/markets/snapshots.jsonl",
+                     "cache/markets/" + "d" * 64 + ".json", "cache/markets/capture.lock",
                      "cache/prospective/primary_checkpoint.json",
                      "cache/t1/credentials.json", "cache/t1/capture.lock", ".env", "app.mjs"]
             for name in paths:
                 path = root / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("synthetic")
-            self.assertEqual(set(operate.state_paths(root)), set(paths[:7]))
+            self.assertEqual(set(operate.state_paths(root)), set(paths[:11] + [paths[12]]))
 
     def test_checkpoint_day_never_collects_new_source_evidence(self):
         with patch.object(operate, "now", return_value=datetime(2027, 10, 4, tzinfo=timezone.utc)), \

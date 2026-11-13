@@ -16,7 +16,20 @@ from prospective_endpoint import (CHECKPOINT_PATH, CUTOFF, POLICY, REQUIRED_LOCK
                                   finalize_checkpoint, first_1000, gate_scores, integrity_scan, load_lock,
                                   missing_dates, primary_readiness, read_checkpoint, read_primary_status)
 from prospective_endpoint import LockNotPublished, snapshot_inputs, validate_lock_content
+from prospective_endpoint import FROZEN_PROTOCOL_DOCUMENTS, LEGACY_LOCK_DOCUMENTS, REQUIRED_LOCK_FILES_V2
 from test_capture_forecasts import game, payload
+
+ANALYSIS_FIXTURE = b'''import hashlib
+from pathlib import Path
+DRAWS = 10000
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def statistical_result(values):
+    return sum(values) / len(values)
+def main():
+    result = statistical_result([1, 2])
+    Path("ROBUSTNESS_REPORT.md").write_text(markdown_report(result))
+'''
 
 
 def fixture_games(n=1001, with_forecasts=True):
@@ -194,7 +207,10 @@ class EndpointTests(unittest.TestCase):
             for name in REQUIRED_LOCK_FILES:
                 target = root / name
                 target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(Path(__file__).parent / name, target)
+                if name in LEGACY_LOCK_DOCUMENTS:
+                    target.write_bytes(b"Synthetic historical protocol document")
+                else:
+                    shutil.copyfile(Path(__file__).parent / name, target)
             model = artifact()
             (root / "preseason_artifact.json").write_bytes(encoded(model))
             (root / "reset_artifact.json").write_bytes(encoded({"model_version":"synthetic-t1"}))
@@ -313,6 +329,7 @@ class LockSupersessionTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(encoded(POLICY) if name == "prospective_endpoint_policy.json" else b"synthetic original")
+        (self.root / "analyze_robustness.py").write_bytes(ANALYSIS_FIXTURE)
         self.receipts = []
         self.original = self.make_lock(1)
         self.revision = self.make_lock(2, self.original)
@@ -334,15 +351,27 @@ class LockSupersessionTests(unittest.TestCase):
         (self.root / "prospective_lock.json").write_bytes(content)
         return lock, content
 
-    def make_lock(self, day, prior=None):
+    def make_lock(self, day, prior=None, layout=1):
         (self.root / "operate.py").write_bytes(f"synthetic runtime revision {day}".encode())
-        source = self.commit()
         names = REQUIRED_LOCK_FILES | ({"CORRECTION_DISCOVERY_DECISION.md"} if prior else set())
+        if layout == 2:
+            names = REQUIRED_LOCK_FILES_V2
+            for name in names - REQUIRED_LOCK_FILES:
+                target = self.root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(f"Synthetic professional documentation {day}: {name}".encode())
+            for name in LEGACY_LOCK_DOCUMENTS | {"CORRECTION_DISCOVERY_DECISION.md"}:
+                (self.root / name).unlink(missing_ok=True)
+        source = self.commit()
         lock = {"source_commit": source, "files_sha256": {name: digest((self.root / name).read_bytes()) for name in names},
                 "policy": POLICY, "recorded_at": f"2026-12-{day:02}T12:00:00Z", "regular_season_end": "2027-09-26"}
         if prior:
             lock.update(supersedes={"lock_sha256": digest(prior[1]), "source_commit": prior[2]["source_commit"]},
-                        revision_decision_path="CORRECTION_DISCOVERY_DECISION.md")
+                        revision_decision_path="docs/releases.md" if layout == 2 else "CORRECTION_DISCOVERY_DECISION.md")
+        if layout == 2:
+            frozen = (prior[0]["frozen_protocol_documents_sha256"] if prior[0].get("documentation_layout") == 2
+                      else {name: prior[0]["files_sha256"][name] for name in FROZEN_PROTOCOL_DOCUMENTS})
+            lock.update(documentation_layout=2, frozen_protocol_documents_sha256=frozen)
         lock, content = self.write_lock(lock)
         release = self.commit()
         receipt = {"kind": "verified_publication", "public_url": "https://mlbpredictions.happybuddha1008.workers.dev",
@@ -436,6 +465,110 @@ class LockSupersessionTests(unittest.TestCase):
                     "lock_sha256": digest(historical), "source_commit": prior_commit}})
                 with self.assertRaisesRegex(ValueError, message):
                     validate_lock_content(self.root, content, "2026-12-04T00:00:00Z")
+
+    def test_documentation_migration_preserves_historical_sources_and_anchor(self):
+        migrated = self.make_lock(3, self.revision, layout=2)
+        latest = self.make_lock(4, migrated, layout=2)
+        context = load_lock(self.root, "2026-12-05T00:00:00Z")
+        self.assertEqual(context["lock"], latest[0])
+        self.assertEqual(context["receipt"], latest[2])
+        self.assertEqual(context["integrity_anchor"]["receipt"], self.original[2])
+        self.assertEqual(len(context["lineage"]), 4)
+        self.assertNotEqual(migrated[0]["files_sha256"]["docs/evaluation.md"],
+                            latest[0]["files_sha256"]["docs/evaluation.md"])
+        for name in LEGACY_LOCK_DOCUMENTS | {"CORRECTION_DISCOVERY_DECISION.md"}:
+            self.assertFalse((self.root / name).exists())
+        for name in FROZEN_PROTOCOL_DOCUMENTS:
+            historical = subprocess.check_output(
+                ["git", "show", f"{self.original[0]['source_commit']}:{name}"], cwd=self.root)
+            self.assertEqual(digest(historical), latest[0]["frozen_protocol_documents_sha256"][name])
+        self.assertEqual((self.root / "prospective_endpoint_policy.json").read_bytes(), encoded(POLICY))
+        (self.root / "docs/evaluation.md").write_bytes(b"uncommitted documentation change")
+        with self.assertRaisesRegex(ValueError, "Frozen source identity changed"):
+            load_lock(self.root, "2026-12-05T00:00:00Z")
+
+    def test_migrated_lock_requires_own_receipt_and_retains_original_proof(self):
+        migrated = self.make_lock(3, self.revision, layout=2)
+        self.receipts.pop()
+        self.write_receipts()
+        self.assertEqual(validate_lock_content(self.root, migrated[1], "2026-12-04T00:00:00Z"), migrated[0])
+        with self.assertRaises(LockNotPublished):
+            load_lock(self.root, "2026-12-04T00:00:00Z")
+        self.receipts = [self.revision[2], migrated[2]]
+        self.write_receipts()
+        with self.assertRaisesRegex(ValueError, "Original lock publication proof must remain"):
+            load_lock(self.root, "2026-12-04T00:00:00Z")
+
+    def test_migrated_revision_cannot_change_models_or_numerical_protocol(self):
+        migrated = self.make_lock(3, self.revision, layout=2)
+        receipts = copy.deepcopy(self.receipts)
+        for day, name in enumerate(("preseason_artifact.json", "reset_artifact.json",
+                                    "analyze_robustness.py", "prospective_endpoint_policy.json"), start=4):
+            with self.subTest(name=name):
+                target = self.root / name
+                original = target.read_bytes()
+                changed_bytes = (encoded({**POLICY, "required_completed_games": 999})
+                                 if name.endswith("policy.json") else b"changed frozen content")
+                target.write_bytes(changed_bytes)
+                changed = self.make_lock(day, migrated, layout=2)
+                with self.assertRaisesRegex(ValueError, "changed frozen model or numerical protocol|Endpoint policy differs"):
+                    validate_lock_content(self.root, changed[1], "2026-12-10T00:00:00Z")
+                target.write_bytes(original)
+                self.receipts = copy.deepcopy(receipts)
+                self.write_receipts()
+
+    def test_migration_rejects_forged_evidence_omitted_docs_and_unknown_layouts(self):
+        base = self.make_lock(3, self.revision, layout=2)[0]
+        changes = [
+            ({"documentation_layout": value}, "Unsupported lock documentation layout")
+            for value in (0, 3, True, "2")
+        ] + [
+            ({"frozen_protocol_documents_sha256": {}}, "document identities"),
+            ({"frozen_protocol_documents_sha256": {name: "0" * 64 for name in FROZEN_PROTOCOL_DOCUMENTS}},
+             "changed frozen model or numerical protocol"),
+            ({"frozen_protocol_documents_sha256": {name: "invalid" for name in FROZEN_PROTOCOL_DOCUMENTS}},
+             "document identities"),
+            ({"files_sha256": {name: value for name, value in base["files_sha256"].items()
+                               if name != "docs/evaluation.md"}}, "Lock omits"),
+            ({"revision_decision_path": "CORRECTION_DISCOVERY_DECISION.md"}, "bind its revision decision"),
+        ]
+        for changeset, message in changes:
+            with self.subTest(changeset=changeset):
+                _, content = self.write_lock({**base, **changeset})
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_lock_content(self.root, content, "2026-12-04T00:00:00Z")
+        for name in ("supersedes", "frozen_protocol_documents_sha256"):
+            _, content = self.write_lock({key: value for key, value in base.items() if key != name})
+            with self.assertRaisesRegex(ValueError, "requires inherited protocol evidence"):
+                validate_lock_content(self.root, content, "2026-12-04T00:00:00Z")
+
+    def test_analysis_migration_allows_only_exact_document_access_and_output_edits(self):
+        migrated = ANALYSIS_FIXTURE.replace(b"from pathlib import Path\n",
+            b"from pathlib import Path\nfrom frozen_documents import read_frozen_bytes\n").replace(
+            b"Path(path).read_bytes()", b"read_frozen_bytes(path)").replace(
+            b'Path("ROBUSTNESS_REPORT.md")', b'Path("docs/uncertainty.md")')
+        target = self.root / "analyze_robustness.py"
+        target.write_bytes(migrated)
+        accepted = self.make_lock(3, self.revision, layout=2)
+        self.assertEqual(load_lock(self.root, "2026-12-04T00:00:00Z")["lock"], accepted[0])
+        baseline_receipts = copy.deepcopy(self.receipts[:2])
+        for change in (migrated.replace(b"10000", b"999"), migrated + b"import os\n",
+                       migrated.replace(b"sum(values)", b"max(values)"),
+                       migrated.replace(b"[1, 2]", b"[1, 3]"),
+                       migrated.replace(b"read_frozen_bytes(path)", b"b'fake'")):
+            with self.subTest(change=change):
+                self.receipts = copy.deepcopy(baseline_receipts)
+                self.write_receipts()
+                target.write_bytes(change)
+                rejected = self.make_lock(3, self.revision, layout=2)
+                with self.assertRaisesRegex(ValueError, "changed frozen model or numerical protocol"):
+                    validate_lock_content(self.root, rejected[1], "2026-12-04T00:00:00Z")
+        self.receipts = baseline_receipts + [accepted[2]]
+        self.write_receipts()
+        target.write_bytes(migrated + b"\n")
+        later = self.make_lock(4, accepted, layout=2)
+        with self.assertRaisesRegex(ValueError, "changed frozen model or numerical protocol"):
+            validate_lock_content(self.root, later[1], "2026-12-05T00:00:00Z")
 
 
 if __name__ == "__main__":

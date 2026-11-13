@@ -21,6 +21,18 @@ ORIGINAL_MANUAL_IDS = {
 
 
 class StaticExportTest(unittest.TestCase):
+    def test_run_model_export_omits_nested_private_fields(self):
+        data=json.loads((build_static.ROOT/'run_distribution_artifact.json').read_bytes())
+        data['matchups'][0]['private_secret']='TEST_ONLY_PRIVATE_SENTINEL'
+        data['matchups'][0]['margin']['raw_path']='TEST_ONLY_PRIVATE_SENTINEL'
+        data['validation']['private_path']='TEST_ONLY_PRIVATE_SENTINEL'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'run_distribution_artifact.json';path.write_text(json.dumps(data))
+            with patch.object(build_static,'ROOT',root):
+                self.assertNotIn('TEST_ONLY_PRIVATE_SENTINEL',json.dumps(build_static.public_run_distribution()))
+                data['matchups'][0]['expected_home_runs']='TEST_ONLY_PRIVATE_SENTINEL';path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,'expectation'): build_static.public_run_distribution()
+
     def test_public_operation_status_requires_matching_actual_attempt_evidence(self):
         from operate import append_event, encoded
         moment=datetime(2027,4,2,tzinfo=timezone.utc)
@@ -105,6 +117,11 @@ class StaticExportTest(unittest.TestCase):
             expected = {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs',
                                     'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/t1-forecasts.json', 'api/prospective-evaluation.json', 'api/publication-membership.json', 'api/replay-daily.json', 'api/replay-preseason.json',
                                     '_headers', '404.html'}
+            expected.update(('api/recorded-archive.json','api/markets.json','api/run-distribution.json'))
+            from capture_forecasts import MLB_TEAM_IDS
+            expected.update(f'assets/team-logos/{team_id}.svg' for team_id in MLB_TEAM_IDS
+                            if (build_static.ROOT/f'assets/team-logos/{team_id}.svg').is_file())
+            expected.update('api/picks-days/'+path.name for path in (build_static.ROOT/'cache/picks').glob('????-??-??.json'))
             expected.update(f"api/forecast-days/{row['official_date']}.json" for rows in actual.values() for row in rows)
             lock = build_static.ROOT / 'prospective_lock.json'
             if lock.exists():
@@ -184,7 +201,7 @@ class StaticExportTest(unittest.TestCase):
             self.assertEqual(sum('--config' in call.args[0] for call in run.call_args_list), 1)
 
     def test_legacy_publisher_cannot_publish(self):
-        with patch('sys.argv', ['deploy_app.py']), patch.object(deploy_app, 'build_entry', return_value='legacy'), patch.object(deploy_app.urllib.request, 'urlopen') as request:
+        with patch('sys.argv', ['deploy_app.py']), patch.object(deploy_app, 'build_entry', return_value='legacy'), patch('urllib.request.urlopen') as request:
             with self.assertRaisesRegex(RuntimeError, 'inactive'):
                 deploy_app.main()
             request.assert_not_called()

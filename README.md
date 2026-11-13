@@ -1,70 +1,89 @@
 # MLB Predictor
 
-An experimental MLB win-probability project targeting the 2027 season. Local
-Python training produces portable model artifacts for a dependency-free website.
-External spending budget: $0.
+Experimental probabilities for individual MLB games, targeting the 2027 season.
+Python produces portable model artifacts; a static website displays matchups,
+historical predictions, data freshness and evaluation evidence.
 
-Live site: [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.dev/).
-Hosted as static assets only; model/technical and final UX review gates are
-tracked separately and publication alone does not mean those gates have passed.
-The [first independent review round](AUDIT_ROUND_1.md) averaged **82.6/100**;
-the [second independent round](AUDIT_ROUND_2.md) averaged **82.8/100**.
-The requested 95-point gate remains unmet and final UX review is pending.
+The dashboard includes team logos, probability and performance charts, a searchable
+forecast archive, daily selections and dated DraftKings comparisons. Missing prices
+remain unavailable. Score-distribution studies currently fail market calibration,
+so run-line and total value picks are withheld; winner selections use P0.
 
-## What the models do
+**[Live website](https://mlbpredictions.happybuddha1008.workers.dev/)** ·
+[Documentation](docs/README.md) · [Codebase map](CODEBASE.md)
 
-- **Daily historical model:** five lagged team-strength, run-differential, form
-  and rest features. It uses only earlier dates and a regularized logistic model.
-  Its current state ends in 2025 and must not be presented as current 2027 data.
-- **2027 preseason model:** two previous-season team-summary features with a
-  learned home intercept. Verified 2026 team totals initialize preliminary
-  2027 probabilities. These are preseason estimates, not pitcher-aware or
-  continuously updated game-day forecasts.
+## Local development
 
-Neither model includes starting pitchers, lineups, injuries, weather, bullpen
-availability or offseason roster changes. The research discusses these inputs
-and the historical availability needed to evaluate them honestly.
+Use Python 3.13 and Node.js 24. Python dependencies are pinned in
+`requirements.txt`; the JavaScript application has no npm installation step.
 
-## Evaluation
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+node dev_app.mjs
+```
 
-Models and settings were selected using chronological 2023 and 2024 validation
-folds. Separate plans and selections were frozen before either 2025 test was
-opened. Both results are retained; the test did not select between the models.
+Open `http://127.0.0.1:8787`. Preview builds the validated public export into a
+new temporary directory and serves it on loopback. Restart after edits. It does
+not collect forecasts, retrain models or publish a release.
 
-| Model | 2025 games | Winner accuracy | Log loss (lower is better) | Brier score (lower is better) |
-| --- | ---: | ---: | ---: | ---: |
-| Daily historical | 2,426 | 56.31% | 0.680494 | 0.243844 |
-| Preseason | 2,426 | 56.06% | 0.679575 | 0.243334 |
+Export and reproduction require full Git history and the authorized private
+`data/` and `cache/` inputs. A fresh clone does not contain those ignored files.
+See [data provenance](docs/data.md) and [operations](docs/operations.md) before
+restoring inputs. Missing evidence causes an explicit failure rather than a
+substitute download or synthetic result.
 
-Saved held-out predictions use models trained before 2025. Deployment artifacts
-are subsequently refitted through 2025 and must never regenerate the test replay.
-Detailed baselines, calibration, intervals, hashes and monthly results are in
-`model_metrics.json` and `preseason_metrics.json`. Accuracy is measured historical
-performance, not a promise about 2027.
+## Models and limitations
 
-## Project records
+- **P0 preseason:** previous-season team win rate and run differential, initialized
+  for 2027 from verified 2026 aggregate inputs. Probabilities remain fixed for
+  each ordered team pairing.
+- **Daily historical model:** five lagged team features; its saved state ends in
+  2025 and is a historical scenario, not current 2027 information.
+- **T1 daily challenger:** the preseason features plus a seasonal-reset team
+  adjustment. It remains experimental; development results do not establish
+  prospective 2027 performance.
 
-- [Project objective and review gates](PROJECT_BRIEF.md)
-- [Modeling research](MODEL_RESEARCH.md) and [data research](DATA_RESEARCH.md)
-- [Pitcher-data follow-up](PITCHER_RESEARCH.md)
-- [Data contract and source provenance](DATA_CONTRACT.md)
-- [Daily experiment plan](MODEL_PLAN.md) and [preseason experiment plan](MODEL_PRESEASON_PLAN.md)
-- [Complete results and uncertainty](MODEL_REPORT.md)
-- [Product scope](PRODUCT.md) and [design decisions](DESIGN.md)
+These evaluated models omit announced pitchers, lineups, injuries, bullpen
+availability, weather, park effects and offseason roster changes. Historical
+replay is reconstructed evidence, not a record of forecasts issued in 2025.
+See [model definitions](docs/model.md) and [evaluation](docs/evaluation.md).
 
-The collectors cache source downloads locally, validate source hashes and reject
-invalid records. Training dependencies are pinned in `requirements.txt`; local
-environments and downloaded datasets are ignored by Git. The collector runs
-with the Python standard library. Model checks cover chronological leakage,
-feature construction and exported inference parity. App checks cover data and
-date validation, missing inputs and error states.
+## Historical evaluation
 
-## Attribution
+Both original tracks were selected on chronological 2023/2024 validation and
+frozen before evaluating the same 2,426 eligible 2025 regular-season games.
+
+| Model | Winner accuracy | Log loss ↓ | Brier score ↓ |
+| --- | ---: | ---: | ---: |
+| Training home-frequency baseline | 54.25% | 0.689776 | 0.248316 |
+| Daily historical logistic | 56.31% | 0.680494 | 0.243844 |
+| Preseason logistic | 56.06% | 0.679575 | 0.243334 |
+
+The test did not select between the two tracks. Deployment coefficients were
+subsequently refitted through 2025 and must not regenerate the held-out replay.
+2025 is now used data for any new experiment. These results establish neither
+2027 accuracy nor betting profitability. [Results, uncertainty and caveats](docs/evaluation.md).
+
+## Checks
+
+```sh
+.venv/bin/python -m unittest discover -p 'test_*.py' -q
+node --test test_app.mjs test_static_schedule.mjs test_audit_schedule.mjs test_public_contract.mjs test_dashboard_contract.mjs test_publication_verification.cjs
+```
+
+Some export checks need the private snapshots and full history. Separate browser
+checks require an existing browser installation. The preview server does not
+emulate production security headers or caching. Publication uses the durable
+transaction in the [operations guide](docs/operations.md).
+
+## Data attribution
 
 The information used here was obtained free of charge from and is copyrighted
 by Retrosheet. Interested parties may contact Retrosheet at
 [www.retrosheet.org](https://www.retrosheet.org/).
 
-The 2026 team summary research snapshot and displayed schedules originate from
-MLB Stats API; source restrictions and availability limitations are documented
-in the data records. This project is not affiliated with or endorsed by MLB.
+Displayed schedules and the 2026 summary snapshot originate from MLB Stats API.
+Raw MLB inputs remain private; availability does not establish an unrestricted
+reuse license. [Sources and restrictions](docs/data.md). This project is not
+affiliated with or endorsed by MLB.

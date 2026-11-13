@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from frozen_documents import read_frozen_bytes
 
 
 def number(value):
@@ -121,5 +122,5 @@ def validate_inputs(root):
     for name in ('MODEL_PLAN.md', 'MODEL_PRESEASON_PLAN.md', 'model_selection.json', 'preseason_selection.json',
                  'model_metrics.json', 'preseason_metrics.json', 'model_artifact.json', 'preseason_artifact.json',
                  'holdout_predictions.csv', 'holdout_predictions.json', 'preseason_holdout_predictions.json'):
-        if hashlib.sha256((root / name).read_bytes()).hexdigest() != anchor.get(name):
+        if hashlib.sha256(read_frozen_bytes(root / name, root=root)).hexdigest() != anchor.get(name):
             raise ValueError(f'Frozen original evidence changed: {name}')

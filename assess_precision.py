@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from frozen_documents import read_frozen_bytes
 import subprocess
 
 import numpy as np
@@ -20,7 +21,7 @@ RHOS = (0.0, 0.5)
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(read_frozen_bytes(path, root=ROOT)).hexdigest()
 
 
 def development_design(rows, year):
@@ -140,7 +141,7 @@ def report_markdown(result):
 def main():
     plan = ROOT / "PRECISION_STUDY_PLAN.md"
     plan_commit = subprocess.check_output(["git", "log", "--reverse", "--format=%H", "--", plan.name], cwd=ROOT, text=True).splitlines()[0]
-    if subprocess.check_output(["git", "show", f"{plan_commit}:{plan.name}"], cwd=ROOT) != plan.read_bytes():
+    if subprocess.check_output(["git", "show", f"{plan_commit}:{plan.name}"], cwd=ROOT) != read_frozen_bytes(plan, root=ROOT):
         raise ValueError("Predeclared plan differs from its first committed version")
     if sha256(ROOT / INPUT) != INPUT_SHA256:
         raise ValueError("Development input differs from the predeclared hash")
@@ -164,7 +165,7 @@ def main():
         raise ValueError("Protected evidence changed during the study")
     result["protected_files_unchanged"] = True
     (ROOT / "precision_study.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    (ROOT / "PRECISION_STUDY_REPORT.md").write_text(report_markdown(result))
+    (ROOT / "docs/precision-study.md").write_text(report_markdown(result))
     print(json.dumps(result["development_designs"], indent=2))
 
 

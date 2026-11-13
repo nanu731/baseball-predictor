@@ -3,6 +3,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from frozen_documents import read_frozen_bytes
 
 import numpy as np
 
@@ -15,7 +16,7 @@ PRESERVED = ["MODEL_PLAN.md", "MODEL_PRESEASON_PLAN.md", "model_selection.json",
 
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(read_frozen_bytes(path)).hexdigest()
 
 
 def wilson_interval(wins, n):
@@ -179,7 +180,7 @@ def main():
     if {path: sha256(path) for path in PRESERVED} != before:
         raise RuntimeError("Frozen source artifacts changed during analysis")
     Path("robustness_metrics.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    Path("ROBUSTNESS_REPORT.md").write_text(markdown_report(result))
+    Path("docs/uncertainty.md").write_text(markdown_report(result))
     print("Wrote supplementary diagnostics; all frozen artifacts unchanged.")
 
 

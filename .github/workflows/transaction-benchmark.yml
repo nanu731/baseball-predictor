@@ -1,0 +1,60 @@
+name: Isolated transaction benchmark
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/model-review-followup]
+    paths:
+      - 'benchmark_transaction*'
+      - 'test_benchmark_transaction.py'
+      - '.github/workflows/transaction-benchmark.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: github.event.repository.private == true && vars.MLB_ZERO_SPEND_VERIFIED == 'true'
+    runs-on: ubuntu-24.04
+    # Fixture construction and controlled interruption are additional test work.
+    # The measured recovery-plus-ordinary sequence has its own 540-second limit.
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - name: Read source and private input history
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Use the approved Python runtime
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Install existing approved training packages
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Read pinned private preseason inputs
+        run: |
+          mkdir -p data
+          git show dbaf08397d59c8045a158ca4d2e1c7a4054ad720:data/preseason_team_totals.csv > data/preseason_team_totals.csv
+          git show dbaf08397d59c8045a158ca4d2e1c7a4054ad720:data/preseason_manifest.json > data/preseason_manifest.json
+      - name: Check the isolated harness
+        run: python -m unittest test_benchmark_transaction -q
+      - name: Prepare synthetic history and interrupt at durable intent
+        run: python benchmark_transaction.py prepare "$RUNNER_TEMP/mlb-full-transaction" --days 160
+      - name: Measure recovery and ordinary publication without external services
+        run: python benchmark_transaction.py measure "$RUNNER_TEMP/mlb-full-transaction" --seconds 540
+      - name: Retain benchmark evidence in the private job log
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          support = Path(os.environ['RUNNER_TEMP']) / 'mlb-full-transaction-transaction-support'
+          for name in ('transaction_report.json', 'preparation.log', 'transaction.log'):
+              path = support / name
+              if path.exists():
+                  print(name)
+                  print(path.read_text())
+          PY

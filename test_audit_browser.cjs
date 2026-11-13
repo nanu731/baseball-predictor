@@ -14,6 +14,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   await page.goto(base);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   await page.locator('#tab-replay').click();
+  await page.locator('#archive-mode').selectOption('historical');
   await page.locator('#replay-track').selectOption('preseason');
   await page.waitForFunction(()=>document.querySelector('#replay-games .game'));
   const before=await page.locator('#replay-games').innerText();
@@ -31,6 +32,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   try{assert.match(await page.locator('#status').innerText(),/replay.*unavailable/i,'replay failure must be announced');}catch(error){failures.push(error.message);}
   await page.unroute('**/api/replay-daily.json');
   await page.locator('#tab-method').click();
+  await page.locator('.method-copy > summary').click();
   await page.locator('#evidence-track').selectOption('preseason');
   try{
    assert.match(await page.locator('.method-copy').innerText(),/three logistic regularization/);
