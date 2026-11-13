@@ -4,7 +4,7 @@
 
 These are retained assessments of named historical commits. Original scores, findings and evidence remain preserved. File moves update navigation links only; historical source paths in report prose refer to the reviewed checkout. They are not instructions to rerun old publication actions.
 
-The latest modeling review is [the R3 retained-reviewer follow-up](AUDIT_R3_FOLLOWUP.md): **86.8/100**, with the original **84.0/100** fresh-round assessment retained. A separate code-cleanup review does not supersede that model gate or authorize the final UX gate.
+The latest modeling review is [the R3 Stage 2 retained-review assessment](AUDIT_R3_STAGE2_FINAL.md): **87.4/100**. The preceding [86.8/100 follow-up](AUDIT_R3_FOLLOWUP.md) and original **84.0/100** fresh-round assessment remain retained. The model gate remains unmet; the final UX gate has not started. A separate code-cleanup review does not supersede that model gate.
 
 The next remediation is tracked in the [individual deduction and acceptance matrix](AUDIT_R3_NEXT_STEPS.md), [council scope decision](REMEDIATION_COUNCIL.md), and [monthly capacity analysis](MONTHLY_CAPACITY.md). These documents do not award new grades.
 

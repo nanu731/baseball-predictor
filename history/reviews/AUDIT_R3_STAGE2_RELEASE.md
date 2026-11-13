@@ -37,3 +37,7 @@ The actual archive remains **five P0 forecasts, zero T1 forecasts and zero outco
 The separately preserved optimized hosted test measures 369.267 seconds of nonnetwork recovery plus ordinary work. The qualified 529.767-second scenario adds explicitly assumed setup and external work; 0.25-second average public responses instead yield 610.017 seconds and fail the 600-second boundary. Monthly arithmetic is conditional, shared allowance is not reserved, and fixed-checkpoint compute remains unmeasured. These limits are not closed by the small real publication.
 
 Audit independently inspected current account billing controls in the separate dated billing record; it did not change billing, deploy or activate automation. Future service, model usefulness and coverage remain unobserved. Retained reviewer contexts and prior numeric exposure are disclosed; this is not a fresh blinded panel.
+
+## Completed panel recheck
+
+After all five actual reports were received, the coordinator rechecked all 18 live assets plus the root path at **2026-11-13T05:29:42.475Z**. Every body hash, HTTP status and required security/API-cache header matched the final receipt/export. No public drift was observed. The actual retained-panel result is recorded separately in [the Stage 2 final assessment](AUDIT_R3_STAGE2_FINAL.md).
