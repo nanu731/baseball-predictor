@@ -32,10 +32,10 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   try{assert.match(await page.locator('#status').innerText(),/replay.*unavailable/i,'replay failure must be announced');}catch(error){failures.push(error.message);}
   await page.unroute('**/api/replay-daily.json');
   await page.locator('#tab-method').click();
-  await page.locator('.method-copy > summary').click();
+  await page.locator('#method .method-copy > summary').click();
   await page.locator('#evidence-track').selectOption('preseason');
   try{
-   assert.match(await page.locator('.method-copy').innerText(),/three logistic regularization/);
+   assert.match(await page.locator('#method .method-copy').innerText(),/three logistic regularization/);
    assert.match(await page.locator('#experimental-research').innerText(),/not a new untouched test/);
    assert.match(await page.locator('#experimental-research').innerText(),/includes zero/);
    assert.match(await page.locator('#model-results').innerText(),/Post-evaluation descriptive diagnostics/);
