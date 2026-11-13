@@ -123,7 +123,8 @@ class ImmutableShadowExportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             history, snapshot = Path(directory) / "history", Path(directory) / "snapshot"
             prepare(history, 1)
-            shutil.copyfile(ROOT / "capture_forecasts.py", history / "capture_forecasts.py")
+            for name in ("capture_forecasts.py", "capture_shadow.py"):
+                shutil.copyfile(ROOT / name, history / name)
             env = environment(history)
             env.pop("GIT_DIR", None)
             env.pop("GIT_WORK_TREE", None)

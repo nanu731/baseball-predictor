@@ -95,12 +95,18 @@ def save_day(content, day, observed_at, cache):
 
 
 def verified_state(initial, target_date, cutoff, cache, *, witness_ids=None):
+    witnesses = read_ledger(Path(cache) / "day_witnesses.jsonl", "verified_day")
+    return _state_from_validated_witnesses(initial, target_date, cutoff, cache, witnesses, witness_ids=witness_ids)
+
+
+def _state_from_validated_witnesses(initial, target_date, cutoff, cache, witnesses, *, witness_ids=None):
+    """Reconstruct from rows already validated for this immutable snapshot call."""
     from train_reset import advance_verified_date
 
     cache = Path(cache)
     latest = {}
     selected = set(witness_ids) if witness_ids is not None else None
-    for witness in read_ledger(cache / "day_witnesses.jsonl", "verified_day"):
+    for witness in witnesses:
         if selected is not None and witness["event_id"] not in selected:
             continue
         batch = witness["batch"]
@@ -245,7 +251,9 @@ def validate_shadow_archive(root=ROOT):
 
     p0, p0_identity = load_artifact(root)
     probabilities = artifact_probabilities(p0)
-    witnesses = read_ledger(cache / "day_witnesses.jsonl", "verified_day")
+    witness_path = cache / "day_witnesses.jsonl"
+    witness_bytes = witness_path.read_bytes()
+    witnesses = read_ledger(witness_path, "verified_day")
     prefix_hash, prefix_lengths, witness_positions = hashlib.sha256(), {}, {}
     for position, witness in enumerate(witnesses, 1):
         prefix_hash.update(encoded(witness) + b"\n")
@@ -277,8 +285,8 @@ def validate_shadow_archive(root=ROOT):
             raise ValueError("Shadow forecast deadline or issuance identity mismatch")
         state_key = row["official_date"], row["issued_at"], tuple(row["witness_ids"])
         if state_key not in states:
-            states[state_key] = verified_state(initial, row["official_date"], row["issued_at"], cache,
-                                               witness_ids=row["witness_ids"])
+            states[state_key] = _state_from_validated_witnesses(initial, row["official_date"], row["issued_at"],
+                                                               cache, witnesses, witness_ids=row["witness_ids"])
         state, used = states[state_key]
         saved = (cache / (row["state_sha256"] + ".state.json")).read_bytes()
         if (digest(saved) != row["state_sha256"] or encoded(json.loads(saved)) != encoded(state)
@@ -298,6 +306,8 @@ def validate_shadow_archive(root=ROOT):
                 or any(paired[key] != row[key] for key in (*GAME_KEYS, "issued_at", "recorded_at", "schedule_sha256"))
                 or paired["home_win_probability"] != probabilities[row["home_team_id"], row["away_team_id"]]):
             raise ValueError("Shadow or paired P0 probability/identity mismatch")
+    if witness_path.read_bytes() != witness_bytes:
+        raise ValueError("Witness ledger changed during archive validation")
     return {"validated_forecasts": len(rows), "artifact_sha256": identity["artifact_sha256"]}
 
 
