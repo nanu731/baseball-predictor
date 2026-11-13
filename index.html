@@ -12,7 +12,7 @@
 <header class="masthead"><div class="wrap header-row"><a class="wordmark" href="/" aria-label="MLB Match Predictor home"><span class="mark" aria-hidden="true">MLB</span><span>Match Predictor</span></a><span class="season">2027 season</span></div></header>
 <main id="main" class="wrap">
 <div class="page-heading"><div><h1>Baseball, game by game.</h1><p>Game forecasts, recorded results and the evidence behind them.</p></div><button id="refresh" type="button">Refresh data</button></div>
-<nav aria-label="Predictor sections" class="tabs"><button id="tab-schedule" aria-controls="schedule" aria-pressed="true" data-view="schedule">Games</button><button id="tab-picks" aria-controls="picks" aria-pressed="false" data-view="picks">Picks</button><button id="tab-replay" aria-controls="replay" aria-pressed="false" data-view="replay">Archive</button><button id="tab-markets" aria-controls="markets" aria-pressed="false" data-view="markets">Vegas</button><button id="tab-method" aria-controls="method" aria-pressed="false" data-view="method">Results</button></nav>
+<nav aria-label="Predictor sections" class="tabs"><button id="tab-schedule" aria-controls="schedule" aria-pressed="true" data-view="schedule">Games</button><button id="tab-picks" aria-controls="picks" aria-pressed="false" data-view="picks">Picks</button><button id="tab-replay" aria-controls="replay" aria-pressed="false" data-view="replay">Archive</button><button id="tab-markets" aria-controls="markets" aria-pressed="false" data-view="markets">Vegas</button><button id="tab-method" aria-controls="method" aria-pressed="false" data-view="method">Results</button><button id="tab-guide" aria-controls="guide" aria-pressed="false" data-view="guide">Guide</button></nav>
 <p id="status" class="status" role="status" aria-live="polite">Loading model information…</p>
 <section id="schedule" aria-labelledby="schedule-heading">
 <div class="section-head"><div><h2 id="schedule-heading">2027 matchups</h2><p>Schedules can change. Times are shown in your local time zone.</p></div></div>
@@ -49,6 +49,56 @@
 <div id="market-comparison" class="market-grid" aria-live="polite"></div>
 </section>
 <section id="method" aria-labelledby="method-heading" hidden><div class="section-head"><div><h2 id="method-heading">Model & held-out results</h2><p>Good probabilities express uncertainty. A favored team can still lose.</p></div></div><div class="toolbar"><div><label for="evidence-track">Results for model</label><select id="evidence-track"><option value="daily">Daily team model</option><option value="preseason" selected>Preseason model</option></select></div></div><div id="model-results"></div><details class="method-copy"><summary>Model inputs and research notes</summary><h3>What goes into a matchup</h3><p id="method-experiment">The preseason model uses the previous full season’s team totals. Its regularization setting was selected before the held-out season was evaluated.</p><p id="method-inputs">Preseason inputs use the previous full season’s win-percentage and runs-per-game differences. Starting pitchers, lineups, injuries, weather and betting markets are not included in this version. Unknown pitchers are never filled in with guesses.</p><div id="experimental-research"></div><h3>How to read the results</h3><p>Accuracy measures how often the more likely team won. Log loss and Brier score judge probability quality; lower is better. Compare the model with the home-team baseline on the same games.</p><p>Historical evaluation does not establish a betting edge or guarantee 2027 performance. Newer data, roster changes and missing pitcher information can materially change a matchup.</p><p><a href="/api/model">Download model evidence</a> · <a href="/api/forecasts">Download recorded forecasts (manual capture)</a> · <a id="replay-download" href="/api/replay?model=preseason">Download held-out replay</a></p></details></section>
+<section id="guide" aria-labelledby="guide-heading" hidden>
+<div class="section-head"><div><h2 id="guide-heading">A guide to the predictions</h2><p>What the percentages mean, how the model learns and which information goes into a game.</p></div></div>
+<div class="season-note"><strong>On Games and Picks: the P0 preseason model</strong><p>The current 2027 estimates use 2026 team records. They are a starting point for team strength, not an assessment of today’s starting pitchers or lineups.</p></div>
+<div class="guide-copy">
+<h3>Read the chance, not just the favorite</h3>
+<p>A 60% win chance means about 60 wins in 100 comparable games if the model is well calibrated. It still leaves a 40% chance of losing. This is an illustrative example, not a measured result. The two teams’ probabilities add to 100%.</p>
+<p>The team with the higher probability is the model’s favorite. A favorite is not automatically a good bet: the price matters too.</p>
+</div>
+<h3 class="guide-title">From team records to a win chance</h3>
+<ol class="guide-steps">
+<li><strong>Summarize each team</strong><p>Use the previous full season’s win rate and runs scored minus runs allowed. Pull small samples toward an average record to avoid extreme estimates.</p></li>
+<li><strong>Compare the matchup</strong><p>Subtract the away team’s two summaries from the home team’s. A learned starting value captures the average home-side tendency.</p></li>
+<li><strong>Calculate a probability</strong><p>Logistic regression combines those differences using weights learned from earlier seasons, then converts the result to a home-win chance.</p></li>
+</ol>
+<div class="chart-grid guide-factors">
+<article class="chart-panel"><h3>Inputs used today</h3><dl>
+<dt>Previous-season win rate</dt><dd>A summary of how often each team won, adjusted toward 50% using a fixed 30-game allowance.</dd>
+<dt>Previous-season run differential</dt><dd>Runs scored minus runs allowed, divided by games played plus 30. This adds information about scoring strength beyond wins and losses.</dd>
+<dt>Home / away designation</dt><dd>The comparison is home minus away. The model learns an average home-side tendency; it does not apply a ballpark-specific bonus.</dd>
+</dl></article>
+<article class="chart-panel"><h3>Not included in today’s estimates</h3><p>Starting pitchers, confirmed lineups, injuries, bullpen availability, weather, ballpark and neutral-site effects, and offseason roster changes are excluded.</p><p>Recent form, rest and 2027 game results do not update P0. The same home/away pairing receives the same preseason probability all season.</p><p>Sportsbook odds are used for comparison only. They do not feed into the win model.</p></article>
+</div>
+<details class="method-copy guide-detail"><summary>The algorithm, without the black box</summary>
+<p>Regularized logistic regression learns how strongly each input relates to winning. Regularization discourages overly large weights that can fit past noise. Its setting, C = 0.01, was selected using earlier validation seasons.</p>
+<p>For each team, adjusted win rate is <code>(wins + 0.5 × ties + 15) / (games + 30)</code>. Adjusted run differential is <code>(runs scored − runs allowed) / (games + 30)</code>. These are the two summaries compared between teams.</p>
+<p>The model calculates <code>z = intercept + win-rate weight × win-rate difference + run-differential weight × run-differential difference</code>, then <code>home-win probability = 1 / (1 + exp(−z))</code>. The result is limited to 1–99%; away-win probability is its complement.</p>
+<p>Input scaling is learned from the training data only and folded into the published weights. The deployment model is fitted on 2016–2025 games; verified 2026 totals supply the inputs for 2027.</p>
+<p><a href="/api/model">Download the model evidence and fitted weights</a>.</p>
+</details>
+<details class="method-copy guide-detail"><summary>How we test it on unseen games</summary>
+<p>Model choices used chronological validation: train through 2022 and validate on 2023, then train through 2023 and validate on 2024. The selected approach was fitted through 2024 before its original test on the held-out 2025 season.</p>
+<p>Results shows the saved test metrics and charts alongside a baseline that uses the home team’s historical win frequency. The deployment refit includes 2025, so its own training games are not an independent test. Now that 2025 results have been inspected, further experiments cannot treat that season as a fresh unseen test.</p>
+<dl><dt>Accuracy</dt><dd>How often the more likely team won.</dd><dt>Log loss and Brier score</dt><dd>How good the probabilities were, including the cost of confident mistakes. Lower is better.</dd><dt>Calibration</dt><dd>Whether groups of forecasts win about as often as their predicted chances suggest. Small groups carry more uncertainty.</dd></dl>
+<p>Historical performance does not establish 2027 accuracy or betting profitability. Recorded forecasts and their later results provide the prospective check.</p>
+</details>
+<details class="method-copy guide-detail"><summary>Daily models and projected runs: what is experimental?</summary>
+<p><strong>Daily historical model:</strong> uses Elo team ratings, season win rate, season run differential, last-20-game run differential and rest. Each game uses information from earlier dates only. Its saved state ends in 2025; selecting it in Results or the historical Archive does not make it a current 2027 forecast.</p>
+<p><strong>T1 daily challenger:</strong> adds one seasonal run-differential adjustment to P0. It resets on opening day and requires verified results through the previous date. It remains an experimental shadow model, not the model behind the current Games estimates.</p>
+<p><strong>Projected runs:</strong> separate score-distribution studies use prior-year offense and defense. The published Poisson study and a negative-binomial trial have not passed the market-calibration checks. Run-line and total value picks are therefore withheld; any comparison arithmetic shown for those markets is research only. A win chance alone cannot tell us the chance of covering a run line or going over a total.</p>
+</details>
+<details class="method-copy guide-detail"><summary>Reading Picks, Vegas and the Archive</summary>
+<dl><dt>Picks</dt><dd>The winner selection is the eligible team with the highest model win chance. Run-line and total selections require their own validated model and available prices; unavailable picks are left empty.</dd>
+<dt>Vegas</dt><dd>Compares saved FanDuel and DraftKings quotes. Check the snapshot time: a displayed price may no longer be available. Best-price comparisons match the same game, market, side and exact line.</dd>
+<dt>Break-even probability</dt><dd>The win chance needed to cover the quoted price, conditional on no push. With decimal odds D, it is 1 / D.</dd>
+<dt>Book no-vig probability</dt><dd>The two sides’ implied chances normalized to add to 100%, removing the quoted margin. This is a price-based estimate, not the bookmaker’s disclosed forecast.</dd>
+<dt>Model EV / expected net per $100</dt><dd>Estimated average net return at that price: <code>100 × [P(win) × (D − 1) − P(loss)]</code>. A push refunds the stake. A positive value depends on the model being accurate; it is not a promise of profit.</dd>
+<dt>Recorded Archive</dt><dd>Saved 2027 forecasts with their recording and publication evidence. An unrecorded preview is excluded from prospective scoring. Recording a forecast and verifying it was publicly available are separate events.</dd>
+<dt>Historical Archive</dt><dd>The reconstructed 2025 evaluation. These are retrospective predictions, not forecasts publicly issued before those games.</dd></dl>
+</details>
+</section>
 <noscript><p class="notice">Enable JavaScript to browse schedules. <a href="/api/model">Model evidence is also available as JSON.</a></p></noscript>
 </main>
 <footer class="wrap"><p>Independent research project. Not affiliated with Major League Baseball.</p><p>The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at <a href="https://www.retrosheet.org/">www.retrosheet.org</a>.</p><p>Team marks identify their respective clubs; trademarks belong to their owners. <a id="logo-source" href="https://www.mlb.com/">Team logos: MLB</a>.</p><p>Schedule source: <a href="https://www.mlb.com/">MLB</a>. Historical performance is not a promise of future results.</p></footer>

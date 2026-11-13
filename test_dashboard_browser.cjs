@@ -18,7 +18,27 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
   await page.goto(base);await page.locator('#games .game').waitFor();
   await page.waitForFunction(()=>[...document.querySelectorAll('#games .team-logo img')].every(image=>image.complete&&image.naturalWidth>0));
   assert.equal(await page.locator('#games .probability-bar').count(),1);
+  await page.locator('#tab-guide').focus();await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#guide').isVisible(),true);
+  assert.equal(await page.locator('main>section:visible').count(),1);
+  assert.equal(await page.locator('#tab-guide').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('#guide').innerText(),/Recent form, rest and 2027 game results do not update P0/);
+  const guideSummary=page.locator('#guide summary').first();
+  await guideSummary.focus();await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#guide details').first().getAttribute('open'),'');
+  assert.equal((await context.request.get(new URL(await page.locator('#guide a').first().getAttribute('href'),base).href)).status(),200);
+  await page.screenshot({path:'/tmp/mlb-guide-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#guide details').evaluateAll(nodes=>nodes.forEach(node=>node.open=true));
+  for(const size of ['100%','200%']){
+   await page.evaluate(size=>document.documentElement.style.fontSize=size,size);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
+  await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+  await page.screenshot({path:'/tmp/mlb-guide-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
   await page.locator('#tab-method').click();
+  assert.equal(await page.locator('#guide').isHidden(),true);
   for(const track of ['preseason','daily']){
    await page.locator('#evidence-track').selectOption(track);
    const points=await page.locator('#model-results circle[data-mean]').evaluateAll(nodes=>nodes.map(node=>({mean:Number(node.dataset.mean),observed:Number(node.dataset.observed),n:Number(node.dataset.count)})));
