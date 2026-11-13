@@ -249,6 +249,41 @@ def forecast_days(archive, memberships, receipts):
     return result
 
 
+def recorded_archive(report, archive, shadow):
+    """Expose the evaluator's eligible selection; never grade a replacement preview."""
+    forecasts = {row['event_id']: row for row in archive['forecasts'] +
+                 [row['paired_p0'] for row in shadow['forecasts']]}
+    outcomes = {row['event_id']: row for row in archive['outcomes']}
+    games = []
+    for game in report['games']:
+        selected = game['selected'].get('preseason_prior')
+        forecast = forecasts.get(selected['event_id']) if selected else None
+        outcome = outcomes.get(game['outcome_event_id'])
+        if selected and forecast is None:
+            raise ValueError('Archive selection is missing its original forecast')
+        reason = game['exclusion_reason']
+        status = 'excluded' if reason else 'unavailable' if not selected else 'pending'
+        if selected and not reason and outcome is not None:
+            probability = selected['home_win_probability']
+            if probability == .5:
+                status, reason = 'excluded', 'no_favored_team'
+            else:
+                status = 'correct' if (probability > .5) == bool(outcome['home_win']) else 'incorrect'
+        row = pick(game, ('official_date', 'scheduled_start', 'home_team_id', 'away_team_id', 'state', 'outcome_event_id'))
+        row.update(game_id=int(game['game_id']), forecast_type='preseason_prior',
+                   home_win_probability=selected['home_win_probability'] if selected else None,
+                   forecast_event_id=selected['event_id'] if selected else None,
+                   verified_at=selected['verified_at'] if selected else None,
+                   issued_at=forecast['issued_at'] if forecast else None,
+                   model_version=forecast['model_version'] if forecast else None,
+                   home_score=outcome['home_score'] if outcome else None,
+                   away_score=outcome['away_score'] if outcome else None,
+                   score_status=status, reason=reason)
+        games.append(row)
+    return {'schema_version': 1, 'coverage_scope': report['coverage_scope'],
+            'updated_at': report['evaluated_as_of'], 'games': games}
+
+
 def export_prospective_lock(api):
     path = ROOT / 'prospective_lock.json'
     if not path.exists():
@@ -269,6 +304,12 @@ def build(output):
     validate_inputs(ROOT)
     for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs'):
         shutil.copyfile(ROOT / name, output / name)
+    from capture_forecasts import MLB_TEAM_IDS
+    for team_id in MLB_TEAM_IDS:
+        logo = Path('assets/team-logos') / f'{team_id}.svg'
+        if (ROOT / logo).is_file():
+            (output / logo).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / logo, output / logo)
     # Keep the local research server usable while exporting its browser-only counterpart.
     app = (output / 'app.mjs').read_text()
     replacements = {
@@ -313,6 +354,9 @@ def build(output):
     assert evidence['preseason_artifact']['projection_status'] == 'preseason_prior'
     def write(name, data):
         (api / name).write_text(json.dumps(data, separators=(',', ':'), allow_nan=False))
+    write('recorded-archive.json', recorded_archive(read('prospective_evaluation.json'), evidence['forecast_archive'],
+                                                  evidence['t1_forecast_archive']))
+    evidence['recorded_archive_sha256'] = hashlib.sha256((api / 'recorded-archive.json').read_bytes()).hexdigest()
     write('forecasts.json', evidence['forecast_archive'])
     write('publications.json', evidence['publication_receipts'])
     write('reset-research.json', evidence['experimental_research'])

@@ -145,6 +145,24 @@ export function validateForecastArchive(archive,evidence){
   return archive;
 }
 
+export function validateRecordedArchive(data){
+  requireValue(data?.schema_version===1&&data.coverage_scope==='selected_observed_dates'&&finite(Date.parse(data.updated_at))&&Array.isArray(data.games),'recorded archive');
+  const ids=new Set();
+  for(const row of data.games){
+    requireValue(Number.isSafeInteger(row.game_id)&&row.game_id>0&&!ids.has(row.game_id),'archive game identity');ids.add(row.game_id);
+    requireValue(validDate(row.official_date)&&row.official_date.startsWith('2027-')&&teams.has(row.home_team_id)&&teams.has(row.away_team_id)&&row.home_team_id!==row.away_team_id,'archive game');
+    requireValue(['correct','incorrect','pending','excluded','unavailable'].includes(row.score_status)&&row.forecast_type==='preseason_prior','archive grading status');
+    requireValue(row.scheduled_start===null||finite(Date.parse(row.scheduled_start)),'archive start');
+    requireValue(row.home_win_probability===null||probability(row.home_win_probability),'archive probability');
+    for(const key of ['home_score','away_score'])requireValue(row[key]===null||(Number.isSafeInteger(row[key])&&row[key]>=0),'archive score');
+    if(row.forecast_event_id!==null){
+      requireValue(/^[a-f0-9]{64}$/.test(row.forecast_event_id)&&probability(row.home_win_probability)&&finite(Date.parse(row.issued_at))&&finite(Date.parse(row.verified_at))&&Date.parse(row.issued_at)<=Date.parse(row.verified_at)&&Date.parse(row.verified_at)<=Date.parse(row.scheduled_start)-3600000,'archive timely forecast');
+    }else requireValue(row.home_win_probability===null&&row.issued_at===null&&row.verified_at===null,'archive missing forecast');
+    if(['correct','incorrect'].includes(row.score_status))requireValue(row.forecast_event_id!==null&&row.outcome_event_id!==null&&row.home_score!==null&&row.away_score!==null&&row.home_score!==row.away_score&&row.reason===null,'archive resolved selection');
+  }
+  return data;
+}
+
 export function validateReplay(rows,track,evidence){
   requireValue(['daily','preseason'].includes(track)&&Array.isArray(rows)&&rows.length>0,'replay track/rows');
   const m=track==='preseason'?evidence.preseason_metrics:evidence.metrics;
@@ -172,6 +190,11 @@ if(typeof process!=='undefined'&&process.argv[1]?.split(/[\\/]/).at(-1)==='publi
   const evidence=validateEvidence(await read('model.json'));
   validateEvidence({...evidence,forecast_archive:await read('forecasts.json'),t1_forecast_archive:await read('t1-forecasts.json'),publication_receipts:await read('publications.json'),publication_membership:await read('publication-membership.json')});
   const {createHash}=await import('node:crypto');
+  if(evidence.recorded_archive_sha256){
+    const text=await readFile(`${folder}/recorded-archive.json`,'utf8');
+    requireValue(createHash('sha256').update(text).digest('hex')===evidence.recorded_archive_sha256,'recorded archive identity');
+    validateRecordedArchive(JSON.parse(text));
+  }
   for(const [day,hash] of Object.entries(evidence.archive_files??{})){
     requireValue(validDate(day)&&day.startsWith('2027-'),'forecast file date');
     const text=await readFile(`${folder}/forecast-days/${day}.json`,'utf8');
