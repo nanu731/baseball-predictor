@@ -30,3 +30,23 @@ Categories overlap and must not be summed. Witness reads account for **43.6%** o
 The archive validator already reads and validates witness rows before constructing its prefix map. Reuse those rows only within that invocation through a private reconstruction helper. Keep the public `verified_state` signature and fresh ledger validation for normal issuance/direct callers. Retain every selected-source byte/hash, event, cutoff, coverage, saved-state, prefix and numerical check and the existing state-group key. No global cache or sharing across independent builds is supported by this evidence. Additional source caches are not justified as the first repair.
 
 Targeted checks should establish one checked witness read for multiple archive state groups, a fresh read on the next invocation, rejection of changed/invalid/duplicate/incomplete witness evidence, preserved different-cutoff and selection behavior, later raw-source corruption rejection, unchanged issuance behavior and byte-identical immutable exports for the same source snapshot. Root owns assignment, unpublished lock revision and any subsequent bounded profile or hosted measurement.
+
+## One bounded after-profile — 2147956
+
+Profiled candidate `2147956e5ddc8ae825ebbe73ef1e9622f10141d2`, `capture_shadow.py` SHA-256 `44ab408264b188f878725ea3970d729831fec505d7400a36162d44afa8024ca6`, with the same interpreter, synthetic clock and committed fixture state above. The candidate module was loaded directly from its project path through `importlib`; the fixture's code and data files were not replaced. Reconstruction timing moved from the public wrapper to the new private helper, while all other timing wrappers and the whole-call timer remained the same. No full transaction or additional profile was run.
+
+[After-profile JSON](/private/tmp/mlb-shadow-single-profile-after.json) SHA-256: `67f2f4fd81d34ef2eef3a66c81901cbb9f768d6fe26c8ed0574de16e8a13f3a7`.
+
+| Category | Before calls / seconds | After calls / seconds |
+| --- | ---: | ---: |
+| Whole validation | 1 / 41.0703 | 1 / 22.2902 |
+| Canonical witness-ledger read/validation | 171 / 17.8963 | 1 / 0.1328 |
+| Reconstruction, inclusive | public 170 / 38.0087 | private 170 / 19.7235 |
+| Public `verified_state` in archive validation | 170 / 38.0087 | 0 / 0 |
+| Selected source batch reconstruction | 28,901 / 1.3807 | 28,901 / 1.4458 |
+| Source/state digests | 94,021 / 0.1406 | 94,021 / 0.1395 |
+| Other ledger read | 1 / 0.1466 | 1 / 0.1470 |
+
+The additional start/end witness-byte stability reads are included in the whole-call timer; they are not calls to the canonical ledger-validation wrapper. All 2,438 forecasts validated with the same artifact identity. All five ledger hashes matched before and after; the unchanged selected-source and digest call counts show that these checks still execute.
+
+Observed whole-call reduction: 18.7801 seconds, or 45.7%, in these two local single-call samples. Reconstruction categories have different boundaries after moving the ledger read, overlap other categories and must not be summed. This is neither a statistical performance estimate nor a prediction of full-transaction or hosted improvement. Root's independent fixed-candidate tests and hosted repeat remain required.
