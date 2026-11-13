@@ -307,7 +307,7 @@
       "to": "history/reviews/AUDIT_ROUND_3.md",
       "original_sha256": "af3cbc9da1c3c98026b001c4991a88b37e455337dd7a0db8c1a48f7046678ba3",
       "current_sha256": "25084bf9a915d495d938cb2c8106dce7df09ff1692a075c395771dc21a90da0e",
-      "link_edits": false
+      "link_edits": true
     },
     {
       "from": "R2_IMPLEMENTATION_CHECKS.md",
