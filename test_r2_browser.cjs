@@ -18,6 +18,17 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
   await page.goto(base);
   await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/));
   await page.locator('#tab-method').click();
+  assert.equal(await page.locator('#evidence-track').inputValue(),'preseason');
+  assert.equal(await page.locator('#replay-track').inputValue(),'preseason');
+  assert.match(await page.locator('#method-inputs').innerText(),/previous full season/);
+  assert.match(await page.locator('#replay-download').getAttribute('href'),/replay-preseason/);
+  assert.match(await page.locator('#freshness').innerText(),/includes manual selected-date captures/);
+  assert.match(await page.locator('#operation-status').innerText(),/Activation and service availability are not confirmed/);
+  await page.setViewportSize({width:390,height:844});
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.screenshot({path:'/tmp/mlb-r3-default-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});
+  await page.screenshot({path:'/tmp/mlb-r3-default-desktop.png',fullPage:true});
   for(const track of ['daily','preseason']){
    await page.locator('#evidence-track').selectOption(track);
    const groups=await page.locator('#model-results .evidence > div').allInnerTexts();

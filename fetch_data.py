@@ -6,7 +6,6 @@ import hashlib
 import io
 import json
 import os
-import re
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +24,7 @@ MLB_TEAM_IDS = {
     137: "SFN", 138: "SLN", 139: "TBA", 140: "TEX", 141: "TOR", 142: "MIN",
     143: "PHI", 144: "ATL", 145: "CHA", 146: "MIA", 147: "NYA", 158: "MIL",
 }
+KNOWN_TEAM_IDS = frozenset(MLB_TEAM_IDS.values())
 TOTAL_FIELDS = [
     "season", "team_id", "wins", "losses", "ties", "games_played",
     "runs_scored", "runs_allowed", "source", "source_fetched_at",
@@ -50,6 +50,13 @@ ATTRIBUTION = (
     "The information used here was obtained free of charge from and is copyrighted "
     'by Retrosheet. Interested parties may contact Retrosheet at "www.retrosheet.org".'
 )
+
+
+def canonical_team_id(team_id):
+    canonical = TEAM_ALIASES.get(team_id, team_id) if isinstance(team_id, str) else None
+    if canonical not in KNOWN_TEAM_IDS:
+        raise ValueError(f"Unknown MLB team ID: {team_id!r}")
+    return canonical
 
 
 def atomic_write(path, content):
@@ -121,8 +128,8 @@ def parse_season(content, season, fetched_at, *, preseason=False):
                     if played.year != season or played > date.today():
                         raise ValueError("date outside requested historical season")
                     away, home = values[3], values[6]
-                    if (not re.fullmatch(r"[A-Z]{3}", away) or
-                            not re.fullmatch(r"[A-Z]{3}", home) or away == home):
+                    canonical_away, canonical_home = canonical_team_id(away), canonical_team_id(home)
+                    if canonical_away == canonical_home:
                         raise ValueError("invalid team IDs")
                     number = values[1]
                     if number not in {"0", "1", "2", "3", "A", "B"}:
@@ -151,7 +158,7 @@ def parse_season(content, season, fetched_at, *, preseason=False):
                 game_id = f"{home}{values[0]}{number}"
                 row = dict(zip(FIELDS, [
                     game_id, season, "R", played.isoformat(), "",
-                    TEAM_ALIASES.get(home, home), TEAM_ALIASES.get(away, away),
+                    canonical_home, canonical_away,
                     home_score, away_score,
                     "" if home_score == away_score else int(home_score > away_score), "Final",
                     number, "N" if number == "0" else "Y", values[16], values[12],

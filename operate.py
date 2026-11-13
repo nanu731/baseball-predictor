@@ -2,11 +2,13 @@
 import argparse
 from datetime import date, datetime, timedelta, timezone
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import tarfile
 import tempfile
 import urllib.request
 
@@ -19,6 +21,7 @@ STATE_FILES = (
     "t1_forecast_ledger.jsonl", "t1_capture_status.json", "prospective_evaluation.json",
     "publication_receipts.jsonl", "operation_journal.jsonl", "operation_status.json",
     "season_calendar_witnesses.jsonl", "cache/prospective/primary_checkpoint.json",
+    "correction_reconciliation.json",
 )
 
 
@@ -126,23 +129,31 @@ def collection_open():
     return now().date() < date(2027, 10, 4)
 
 
-def collection_dates(moment, witnesses):
-    """Bound catch-up work; unavailable dates stay missing rather than being certified."""
+def collection_dates(moment, witnesses, attempts=(), season_end=None):
+    """Share bounded collection between recent games, missing dates and older corrections."""
     yesterday = moment.date() - timedelta(days=1)
-    latest = {}
+    end = min(yesterday, date.fromisoformat(season_end)) if season_end else yesterday
+    latest, visited = {}, {}
     for row in witnesses:
-        latest[row["batch"]["official_date"]] = row["batch"]
-    missing = []
-    day = date(2027, 1, 1)
-    while day <= yesterday:
-        batch = latest.get(day.isoformat())
-        if not batch or batch.get("batch_complete") is not True:
-            missing.append(day.isoformat())
-        day += timedelta(days=1)
-    # shortcut: seven source dates per attempt; catch-up never creates past forecasts.
-    selected = missing[:7]
-    if yesterday.isoformat() not in selected and len(selected) < 7:
-        selected.append(yesterday.isoformat())
+        day = row["batch"]["official_date"]
+        latest[day] = row["batch"]
+        observed = datetime.fromisoformat(row["recorded_at"])
+        visited[day] = max(visited.get(day, observed), observed)
+    for row in attempts:
+        if row["kind"] == "collect_day_attempt":
+            attempted = datetime.fromisoformat(row["recorded_at"])
+            visited[row["date"]] = max(visited.get(row["date"], attempted), attempted)
+    start = date(2027, 1, 1)
+    days = [(start + timedelta(days=i)).isoformat() for i in range((end-start).days + 1)]
+    order = lambda day: (visited.get(day, datetime.min.replace(tzinfo=timezone.utc)), day)
+    missing = sorted((day for day in days if latest.get(day, {}).get("batch_complete") is not True), key=order)
+    selected = [yesterday.isoformat()] if yesterday.isoformat() in days else []
+    next_missing = next((day for day in missing if day not in selected), None)
+    if next_missing:
+        selected.append(next_missing)
+    # shortcut: bounded polling can miss corrections after the last successful visit.
+    selected.extend(day for day in sorted(days, key=order) if day not in selected)
+    selected = selected[:7]
     return selected, len(missing)
 
 
@@ -164,11 +175,18 @@ def collect(root=ROOT):
     except (ValueError, OSError):
         attempts.append({"action": "calendar", "status": "source_unavailable"})
     calendar = calendar_as_of(root, now().isoformat())
-    days, backlog = collection_dates(moment, read_ledger(Path(root) / "cache/t1/day_witnesses.jsonl", "verified_day"))
+    pending_intent(root)
+    journal = Path(root) / "operation_journal.jsonl"
+    history = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+    season_end = calendar["witness"]["regular_season_end"] if calendar["status"] == "verified" else None
+    days, backlog = collection_dates(moment, read_ledger(Path(root) / "cache/t1/day_witnesses.jsonl", "verified_day"),
+                                     history, season_end)
     for day in days:
         if not collection_open():
             break
+        intent = append_event("collect_day_attempt", root, date=day)
         result = run("collect-day", day, root)
+        append_event("collect_day_result", root, date=day, attempt_id=intent["event_id"], result=result)
         attempts.append({"action": "collect_day", "date": day, "status": result["status"]})
     if (calendar["status"] == "verified"
             and moment.date() <= date.fromisoformat(calendar["witness"]["regular_season_end"])):
@@ -205,6 +223,115 @@ def evaluate_current(root=ROOT):
     from evaluate_prospective import evaluate_root
     result = evaluate_root(root)
     (Path(root) / "prospective_evaluation.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    write_reconciliation(root)
+
+
+def reconciliation_report(root, as_of, evidence_commit, acknowledged_at=None):
+    """Describe successful refreshes in a committed snapshot, never inferred from attempts."""
+    from capture_forecasts import read_ledger, timestamp
+    from capture_shadow import complete_day_batch, source_url
+    from season_calendar import calendar_as_of
+    root = Path(root)
+    final = timestamp(as_of) >= timestamp("2027-10-04T00:00:00Z")
+    calendar = calendar_as_of(root, as_of, require_final=final)
+    durable = bool(acknowledged_at and timestamp(acknowledged_at) <= timestamp(as_of)
+                   and timestamp(acknowledged_at) < timestamp("2027-10-04T00:00:00Z"))
+    report = {"schema_version": 1, "evidence_commit": evidence_commit, "evidence_as_of": as_of,
+              "window_start": "2027-09-20T00:00:00Z", "window_end": "2027-10-04T00:00:00Z",
+              "durability_basis": "actual_successful_push_acknowledgment", "acknowledged_at": acknowledged_at,
+              "durability_verified_by_cutoff": durable, "final_calendar_attested": calendar.get("final_date_attested", False),
+              "status": "calendar_unavailable", "dates": [], "exhaustive_correction_discovery": False}
+    if calendar["status"] != "verified":
+        return report
+    pending_intent(root)
+    path = root / "operation_journal.jsonl"
+    journal = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    latest, successful, attempts, failures = {}, {}, {}, {}
+    for row in journal:
+        if timestamp(row["recorded_at"]) > timestamp(as_of):
+            continue
+        if row["kind"] == "collect_day_attempt":
+            attempts[row["date"]] = row["recorded_at"]
+        elif row["kind"] == "collect_day_result" and row["result"]["status"] != "day_complete":
+            failures[row["date"]] = failures.get(row["date"], 0) + 1
+    for witness in read_ledger(root / "cache/t1/day_witnesses.jsonl", "verified_day"):
+        if timestamp(witness["recorded_at"]) > timestamp(as_of):
+            continue
+        batch = witness["batch"]
+        day = batch["official_date"]
+        raw = (root / "cache/t1" / (batch["source_sha256"] + ".json")).read_bytes()
+        rebuilt = complete_day_batch(raw, day, witness["recorded_at"])
+        if (witness["source_url"] != source_url(day) or encoded(rebuilt) != encoded(batch)
+                or hashlib.sha256(encoded(batch)).hexdigest() != witness["batch_sha256"]):
+            raise ValueError("Reconciliation witness differs from its archived source")
+        latest[day] = witness
+        if batch["batch_complete"]:
+            successful[day] = witness
+    end = date.fromisoformat(calendar["witness"]["regular_season_end"])
+    start = date(2027, 1, 1)
+    for i in range((end-start).days + 1):
+        day = (start + timedelta(days=i)).isoformat()
+        success, last = successful.get(day), latest.get(day)
+        refreshed = bool(success and timestamp(report["window_start"]) <= timestamp(success["recorded_at"]) < timestamp(report["window_end"]))
+        complete = bool(last and last["batch"]["batch_complete"])
+        report["dates"].append({"official_date": day, "last_attempt_at": attempts.get(day),
+            "last_success_at": success["recorded_at"] if success else None,
+            "witness_event_id": success["event_id"] if success else None,
+            "source_sha256": success["batch"]["source_sha256"] if success else None,
+            "failed_or_incomplete_results": failures.get(day, 0), "latest_witness_complete": complete,
+            "refreshed_in_final_window": refreshed, "outstanding": not (refreshed and complete and durable)})
+    report["status"] = ("complete" if calendar.get("final_date_attested") else "provisionally_complete") if all(
+        not row["outstanding"] for row in report["dates"]) else "incomplete"
+    return report
+
+
+def write_reconciliation(root=ROOT):
+    from prospective_endpoint import CUTOFF, fixed_evidence_commit
+    moment = min(now(), datetime.fromisoformat(CUTOFF.replace("Z", "+00:00")))
+    source = fixed_evidence_commit(root)
+    with tempfile.TemporaryDirectory(prefix="mlb-reconciliation-") as folder:
+        snapshot = Path(folder)
+        content = subprocess.check_output(["git", "archive", source], cwd=root)
+        with tarfile.open(fileobj=io.BytesIO(content)) as archive:
+            archive.extractall(snapshot, filter="data")
+        pending_intent(snapshot)
+        journal = snapshot / "operation_journal.jsonl"
+        rows = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+        acknowledgments = [row for row in rows if row["kind"] == "capture_durable"
+                           and datetime.fromisoformat(row["recorded_at"]) <= moment
+                           and datetime.fromisoformat(row["recorded_at"]) < datetime.fromisoformat(CUTOFF.replace("Z", "+00:00"))]
+        acknowledged_at, acknowledged_source = None, None
+        evidence_changed = False
+        if acknowledgments:
+            acknowledgment = max(acknowledgments, key=lambda row: datetime.fromisoformat(row["recorded_at"]))
+            acknowledged_source = acknowledgment["source_commit"]
+            if not re.fullmatch(r"[a-f0-9]{40}", acknowledged_source):
+                raise ValueError("Capture acknowledgment requires an immutable commit")
+            subprocess.run(["git", "merge-base", "--is-ancestor", acknowledged_source, source], cwd=root, check=True)
+            acknowledged = Path(folder) / "acknowledged"
+            acknowledged.mkdir()
+            content = subprocess.check_output(["git", "archive", acknowledged_source], cwd=root)
+            with tarfile.open(fileobj=io.BytesIO(content)) as archive:
+                archive.extractall(acknowledged, filter="data")
+            evidence_changed = capture_evidence(acknowledged) != capture_evidence(snapshot)
+            if not evidence_changed:
+                acknowledged_at = acknowledgment["recorded_at"]
+        report = reconciliation_report(snapshot, moment.isoformat(), source, acknowledged_at)
+        report.update(acknowledged_source_commit=acknowledged_source,
+                      evidence_changed_since_acknowledgment=evidence_changed)
+    (Path(root) / "correction_reconciliation.json").write_bytes(encoded(report) + b"\n")
+
+
+def capture_evidence(root):
+    """Do not hide a later failed/unacknowledged capture behind an older successful snapshot."""
+    root = Path(root)
+    files = ("cache/t1/day_witnesses.jsonl", "season_calendar_witnesses.jsonl")
+    result = {name: (root / name).read_bytes() if (root / name).exists() else b"" for name in files}
+    journal = root / "operation_journal.jsonl"
+    rows = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+    result["capture_events"] = [row["event_id"] for row in rows if row["kind"] in
+                                ("collect_day_attempt", "collect_day_result", "capture_attempt")]
+    return result
 
 
 def build_source(source_commit, output, root=ROOT):
@@ -303,7 +430,10 @@ def main():
         if result["status"] == "outside_operating_window":
             print(json.dumps(result))
             return
-    commit_state("Preserve observed evidence before derived evaluation")
+    captured_source = commit_state("Preserve observed evidence before derived evaluation")
+    if args.mode == "operate":
+        append_event("capture_durable", source_commit=captured_source)
+        commit_state("Preserve the actual capture push acknowledgment")
     if args.mode == "operate" and result["status"] == "checkpoint_only":
         finalize_current()
         commit_state("Preserve the single fixed-cutoff prospective checkpoint")

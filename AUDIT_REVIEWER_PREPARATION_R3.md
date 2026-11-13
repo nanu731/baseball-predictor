@@ -30,3 +30,27 @@ Audit owns reports only: no runtime edits, model fitting, promotion, publishing,
 Preserve all five complete reports and compute their unrounded arithmetic mean without score negotiation. Preserve every earlier round. Do not start a subsequent scored round or final UX gate merely because preparation is complete.
 
 Direct outbound chat routing remains unavailable under the earlier approval rejection pending direct authorization. The coordinator may read this report locally; this document does not claim a message was delivered.
+
+## Execution update — November 12, 2026 America/New_York
+
+The final selected source is `d76716fca7a7b529d4f44561808c2213d3090875`, with separate receipt evidence `d99dc023e9d23fc264f0993c4db51a9fb6b0c9fe`. The initial preparation HEAD above was not used for scoring. Independent entry verification is recorded in `AUDIT_RELEASE_R3.md`.
+
+All five new agents were started with fresh contexts and supplied their own rubrics before inspection:
+
+| Agent | Independently declared categories and weights |
+| --- | --- |
+| `review_baseball_r3` | Out-of-sample usefulness/calibration 30; baseball/pregame information/timing 25; operational readiness/coverage 20; probability communication 15; reproducibility/free sustainability 10 |
+| `review_statistics_r3` | Chronology/leakage 25; out-of-sample usefulness/baselines 25; probability scoring/calibration/uncertainty 20; prospective integrity/reproducibility 20; applicability/communication 10 |
+| `review_ml_r3` | Leakage/temporal validity 25; usefulness/selection discipline 25; parity/reproducibility 20; prospective governance 15; delivered honesty/freshness/free access 15 |
+| `review_data_r3` | Provenance/reproducibility 20; temporal integrity 20; game identity/completeness/corrections 20; parity/failure handling 15; prospective operation/coverage 15; practical usefulness/limitations 10 |
+| `review_release_r3` | Probability usefulness/evaluation 25; runtime correctness/failures 20; reproducibility/provenance 15; privacy/security 10; free operation/recovery 15; accessibility/communication 10; full-objective readiness 5 |
+
+No prompt supplied earlier grades, the requested numerical threshold or another reviewer's findings. However, **strict score blindness was not achieved**: permitted technical documents embedded coordination information that should have been excluded from the reading packet.
+
+- Baseball and statistics reviewers independently confirmed exposure after fixing their rubrics to the 95-point target in `RESET_MODEL_REPORT.md:7` and `MODEL_RESET_PLAN.md:138`, and the earlier 82.6 aggregate in `RESET_MODEL_REPORT.md:12`. They reported not reading previous audit reports or individual reviewers' findings. Their completed reports, findings and scores were preserved unchanged.
+- ML disclosed exposure to both earlier averages and the target in `README.md:9–12`, plus the target in `MODEL_RESET_PLAN.md:138`. It did not follow the prior-report links. Its completed report and score were preserved unchanged.
+- Data and release reviewers were asked to disclose any incidental exposure. Their final disclosures will be preserved with the round result. Release was additionally warned to avoid README and coordination passages in technical reports; no numeric target or previous score was given in that warning.
+
+The reviewers state that these numbers were not used to set scores, but the coordinating auditor cannot prove absence of influence. Fresh contexts and independently fixed rubrics remain true; describing the round as fully blinded would be false. This is a process limitation, not grounds to remove an inconvenient grade, negotiate scores or silently rerun reviewers. Any future review should exclude coordination/score passages from its neutral reading packet while retaining the unmodified pinned source for verification.
+
+Final disclosure: Data encountered no numerical previous score or target; Release encountered the target in `OPERATIONS_RUNBOOK.md:123` after rubric declaration and most inspections, but no earlier score. All five reviews completed and were preserved unchanged. Exact scores, evidence and the exposure limitation are consolidated in `AUDIT_ROUND_3.md`; no subsequent round or UX gate was started.

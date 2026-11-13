@@ -1,5 +1,6 @@
 """Empty shadow publication must work without training dependencies or private CSVs."""
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -8,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from datetime import datetime, timezone
 
 from capture_forecasts import ROOT, encoded, event
 
@@ -21,9 +23,9 @@ class EmptyShadowExportTests(unittest.TestCase):
         self.commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
         self.artifact_commit = subprocess.check_output(["git", "log", "-1", "--format=%H", self.commit,
                                                        "--", "reset_artifact.json"], cwd=ROOT, text=True).strip()
-        for name in ("capture_shadow.py", "capture_forecasts.py", "fetch_data.py", "reset_artifact.json",
-                     "train_reset.py", "t1_forecast_ledger.jsonl"):
+        for name in ("capture_shadow.py", "capture_forecasts.py", "fetch_data.py", "reset_artifact.json", "train_reset.py"):
             shutil.copyfile(ROOT / name, self.snapshot / name)
+        (self.snapshot / "t1_forecast_ledger.jsonl").write_bytes(b"")
 
     def validate(self, extra="", context=None):
         script = """import sys
@@ -71,14 +73,45 @@ assert not any(name in sys.modules for name in ('numpy','pandas','sklearn','trai
     def test_clean_static_export_after_empty_validation_uses_system_python(self):
         content = subprocess.check_output(["git", "archive", self.commit], cwd=ROOT)
         with tarfile.open(fileobj=io.BytesIO(content)) as archive:
-            archive.extractall(self.snapshot)
+            # Construct the source-only fixture without extracting private operational inputs.
+            private_or_operational = {"data", "cache", "forecast_ledger.jsonl", "t1_forecast_ledger.jsonl",
+                                      "game_observations.jsonl", "outcome_ledger.jsonl", "publication_receipts.jsonl",
+                                      "operation_status.json", "operation_journal.jsonl", "prospective_lock.json",
+                                      "prospective_evaluation.json", "t1_capture_status.json"}
+            members = [member for member in archive.getmembers()
+                       if member.name.split("/", 1)[0] not in private_or_operational]
+            archive.extractall(self.snapshot, members=members)
         # Exercise the candidate change before commit; every other input is from immutable HEAD.
         shutil.copyfile(ROOT / "capture_shadow.py", self.snapshot / "capture_shadow.py")
         self.assertFalse((self.snapshot / "data").exists())
+        self.assertFalse((self.snapshot / "cache").exists())
+        for name in ("forecast_ledger.jsonl", "t1_forecast_ledger.jsonl", "game_observations.jsonl",
+                     "outcome_ledger.jsonl", "publication_receipts.jsonl"):
+            (self.snapshot / name).write_bytes(b"")
+        artifact_bytes = (self.snapshot / "reset_artifact.json").read_bytes()
+        artifact = json.loads(artifact_bytes)
+        from capture_forecasts import digest
+        (self.snapshot / "t1_capture_status.json").write_bytes(encoded({
+            "schema_version": 1, "status": "not_ready", "reason": "synthetic_empty_export_fixture",
+            "capture_mode": "manual_selected_date", "model_version": artifact["model_version"],
+            "checked_at": datetime.now(timezone.utc).isoformat(), "attempted_date": "2027-04-01",
+            "artifact_sha256": digest(artifact_bytes), "processed_through_date": None,
+            "recorded_shadow_forecasts": 0, "publication_verified": False}))
         result = self.validate("""from pathlib import Path
+import json
+from datetime import datetime, timezone
+from evaluate_prospective import evaluate_root
+report = evaluate_root(Path.cwd(), datetime.now(timezone.utc).isoformat())
+Path('prospective_evaluation.json').write_text(json.dumps(report))
 from build_static import build
-output = build(Path('public-export'))
+import subprocess
+try:
+    output = build(Path('public-export'))
+except subprocess.CalledProcessError as error:
+    raise AssertionError(error.stderr) from error
 assert (output / 'api/model.json').is_file()
+shadow = json.loads((output / 'api/t1-forecasts.json').read_text())
+assert shadow['forecasts'] == [] and shadow['capture_status']['recorded_shadow_forecasts'] == 0
 assert not any(name in sys.modules for name in ('numpy','pandas','sklearn','train_reset','train_preseason'))
 """)
         self.assertEqual(result.returncode, 0, result.stderr)

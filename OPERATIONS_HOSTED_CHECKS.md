@@ -64,3 +64,12 @@ Independent release acceptance remains outstanding. There are still five actual
 P0 forecasts, zero T1 forecasts and zero 2027 outcomes. Prior review scores
 remain unchanged. No quota was deliberately exhausted, and no real production
 outage or credential failure was forced during these rehearsals.
+
+## R3 remediation pause
+
+After the third independent review (mean 84/100), the Brain set
+`MLB_AUTOMATION_ENABLED=false` while the runtime fixes, full release checks,
+season-scale rehearsal and a superseding pre-2027 lock are prepared. This is a
+later configuration change; it does not alter the successful historical runs
+above. The original live release remains available. No revised release,
+re-enabled schedule or higher review score is established by this note.

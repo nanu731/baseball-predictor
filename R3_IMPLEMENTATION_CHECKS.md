@@ -1,0 +1,12 @@
+# R3 app and export remediation
+
+Checked November 12, 2026 (Eastern). No model, forecast, outcome, publication receipt or protocol lock changed in this step.
+
+- Model evidence and historical replay default to the served preseason model. The separate daily research option remains selectable with its own method and download.
+- Public operation status reports configured scheduling separately from observed attempts. It makes no activation, uptime or healthy-service claim from configuration. A last attempt is exposed only when the actual status matches the latest capture event in the identity-validated journal, has a valid operating-window timestamp and is not future-dated. Missing, mismatched or invalid paired evidence reports unavailable. A valid publication-only journal reports no scheduled attempt recorded. Only time and outcome leave the private evidence; no journal, action payload or private status fields are exported.
+- The archive notice retains manual capture provenance for the original five P0 forecasts. Experimental and prospective text no longer permanently describes the entire system as manual or unscheduled.
+- The exact export allowlist includes a lock only when present and checks its original bytes. Record counts and date files follow the actual validated archives. The five original manual event IDs and earliest public membership times remain explicit assertions; the test accepts later real records without weakening privacy or file allowlisting.
+
+Verification: eight export tests passed in an explicitly unlocked temporary candidate snapshot. The two formerly failing export/publisher tests also passed against the unchanged locked operations source `d99dc023e9d23fc264f0993c4db51a9fb6b0c9fe`. Focused browser checks passed for preseason defaults, the matching replay download, manual provenance, operation-status wording, 390px layout without document overflow, both research tracks, timer expiration and failed refresh. Desktop/mobile captures were inspected. The design detector reported only an existing season-label color advisory; no styling changed.
+
+The combined modified runtime intentionally fails the existing lock's frozen-source check. Brain must revise the lock and rerun the full integrated release check before publishing. The local browser preview deliberately omitted the lock in an isolated temporary snapshot; the actual committed lock was neither edited nor removed. Future 2027 operation, uptime and prospective performance remain unproven.

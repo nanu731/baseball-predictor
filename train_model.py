@@ -19,6 +19,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
+from fetch_data import KNOWN_TEAM_IDS
+
 FEATURES = ["elo_difference", "season_win_pct_difference", "season_run_diff_difference",
             "recent_run_diff_difference", "rest_days_difference"]
 SEED = 42
@@ -72,6 +74,8 @@ def validate_data(frame):
         raise ValueError("Missing game rows or required columns")
     if frame[required].isna().any().any() or frame.game_id.duplicated().any():
         raise ValueError("Null required values or duplicate game IDs")
+    if not frame[["home_team_id", "away_team_id"]].isin(KNOWN_TEAM_IDS).all().all():
+        raise ValueError("Game teams must be known canonical franchises")
     if (frame.home_team_id == frame.away_team_id).any():
         raise ValueError("A team cannot play itself")
     for column in ["season", "home_score", "away_score"]:

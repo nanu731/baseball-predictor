@@ -1,0 +1,563 @@
+{
+  "status": "secondary_development_only_not_primary_evidence",
+  "plan_commit": "62ea1a8939082df63820bead55b35fb89115478a",
+  "input_sha256": "d243fa99cc4e5d3f644a76fbb5a8e04a1242e7d447d69f8f15bdc8e8b73af05e",
+  "plan_sha256": "0546fa5e70e877b58c3deb8c991a6fb33785315d563850ae606089155503667d",
+  "script_sha256": "4e1726896de87d4963a93d1d75bddcf8c7568a0f44d50400b82a476e7daa5d95",
+  "numpy_version": "2.5.4",
+  "settings": {
+    "cohort_n": 1000,
+    "block_days": 14,
+    "bootstrap_draws": 10000,
+    "bootstrap_seed": 20261112,
+    "replicates": 2000,
+    "innovation_seed_base": 20261113,
+    "rhos": [
+      0.0,
+      0.5
+    ],
+    "true_means": [
+      0.0,
+      -0.001,
+      -0.005
+    ],
+    "batch_size": 50
+  },
+  "development_designs": [
+    {
+      "season": 2023,
+      "n": 1000,
+      "first_date": "2023-03-30",
+      "last_date": "2023-06-13",
+      "calendar_blocks": 6,
+      "occupied_blocks": 6,
+      "games_per_block": [
+        185,
+        187,
+        187,
+        185,
+        183,
+        73
+      ],
+      "count_concentration_effective_blocks": 5.643149780481473,
+      "paired_log_loss_difference": -0.0042808424884548954,
+      "interval_95": [
+        -0.007058256117430399,
+        -0.0015375706248668384
+      ],
+      "interval_width": 0.005520685492563561,
+      "valid_bootstrap_fraction": 1.0,
+      "calibrated_block_mean_sd": 0.003828267622832116,
+      "calibration_note": "Sample SD of a few development block means; parameter uncertainty is not simulated"
+    },
+    {
+      "season": 2024,
+      "n": 1000,
+      "first_date": "2024-03-20",
+      "last_date": "2024-06-11",
+      "calendar_blocks": 6,
+      "occupied_blocks": 6,
+      "games_per_block": [
+        82,
+        182,
+        188,
+        186,
+        183,
+        179
+      ],
+      "count_concentration_effective_blocks": 5.703920875209619,
+      "paired_log_loss_difference": -0.007051576861821439,
+      "interval_95": [
+        -0.01191119078168498,
+        -0.002671900407300247
+      ],
+      "interval_width": 0.009239290374384732,
+      "valid_bootstrap_fraction": 1.0,
+      "calibrated_block_mean_sd": 0.006490889680881592,
+      "calibration_note": "Sample SD of a few development block means; parameter uncertainty is not simulated"
+    }
+  ],
+  "scenarios": [
+    {
+      "season": 2023,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": 0.0,
+      "interval_coverage": {
+        "count": 1708,
+        "replicates": 2000,
+        "rate": 0.854,
+        "monte_carlo_se": 0.007895695029571494,
+        "wilson_95": [
+          0.8378460407642953,
+          0.8687966897605776
+        ]
+      },
+      "negative_interval": {
+        "count": 147,
+        "replicates": 2000,
+        "rate": 0.0735,
+        "monte_carlo_se": 0.005835141386461857,
+        "wilson_95": [
+          0.06286270425155069,
+          0.08577253707935806
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 145,
+        "replicates": 2000,
+        "rate": 0.0725,
+        "monte_carlo_se": 0.005798437289477226,
+        "wilson_95": [
+          0.06193616869555324,
+          0.08470290672991801
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.002578777793285784,
+        0.005166610766335604,
+        0.008402314092858522
+      ]
+    },
+    {
+      "season": 2023,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": -0.001,
+      "interval_coverage": {
+        "count": 1708,
+        "replicates": 2000,
+        "rate": 0.854,
+        "monte_carlo_se": 0.007895695029571494,
+        "wilson_95": [
+          0.8378460407642953,
+          0.8687966897605776
+        ]
+      },
+      "negative_interval": {
+        "count": 385,
+        "replicates": 2000,
+        "rate": 0.1925,
+        "monte_carlo_se": 0.008816001077586141,
+        "wilson_95": [
+          0.17581695547977405,
+          0.21036202859819647
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 383,
+        "replicates": 2000,
+        "rate": 0.1915,
+        "monte_carlo_se": 0.00879851549978745,
+        "wilson_95": [
+          0.1748530251159714,
+          0.20932979305656163
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.002578777793285784,
+        0.005166610766335604,
+        0.008402314092858522
+      ]
+    },
+    {
+      "season": 2023,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": -0.005,
+      "interval_coverage": {
+        "count": 1708,
+        "replicates": 2000,
+        "rate": 0.854,
+        "monte_carlo_se": 0.007895695029571494,
+        "wilson_95": [
+          0.8378460407642953,
+          0.8687966897605776
+        ]
+      },
+      "negative_interval": {
+        "count": 1814,
+        "replicates": 2000,
+        "rate": 0.907,
+        "monte_carlo_se": 0.006494266702253611,
+        "wilson_95": [
+          0.8934795252227157,
+          0.9189599982903445
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 1814,
+        "replicates": 2000,
+        "rate": 0.907,
+        "monte_carlo_se": 0.006494266702253611,
+        "wilson_95": [
+          0.8934795252227157,
+          0.9189599982903445
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.002578777793285784,
+        0.005166610766335604,
+        0.008402314092858522
+      ]
+    },
+    {
+      "season": 2023,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": 0.0,
+      "interval_coverage": {
+        "count": 1220,
+        "replicates": 2000,
+        "rate": 0.61,
+        "monte_carlo_se": 0.01090642012761291,
+        "wilson_95": [
+          0.5884323924516162,
+          0.6311458571465081
+        ]
+      },
+      "negative_interval": {
+        "count": 403,
+        "replicates": 2000,
+        "rate": 0.2015,
+        "monte_carlo_se": 0.008969329685099104,
+        "wilson_95": [
+          0.18450021393705596,
+          0.21964426328985204
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 401,
+        "replicates": 2000,
+        "rate": 0.2005,
+        "monte_carlo_se": 0.008952646256833787,
+        "wilson_95": [
+          0.18353471853619274,
+          0.21861359278527775
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.00205765509801558,
+        0.004293375020300376,
+        0.007451992340426849
+      ]
+    },
+    {
+      "season": 2023,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": -0.001,
+      "interval_coverage": {
+        "count": 1220,
+        "replicates": 2000,
+        "rate": 0.61,
+        "monte_carlo_se": 0.01090642012761291,
+        "wilson_95": [
+          0.5884323924516162,
+          0.6311458571465081
+        ]
+      },
+      "negative_interval": {
+        "count": 635,
+        "replicates": 2000,
+        "rate": 0.3175,
+        "monte_carlo_se": 0.010408980497627998,
+        "wilson_95": [
+          0.2974651961300736,
+          0.33823452612758365
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 634,
+        "replicates": 2000,
+        "rate": 0.317,
+        "monte_carlo_se": 0.010404590333117398,
+        "wilson_95": [
+          0.29697473321910545,
+          0.33772690608583306
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.00205765509801558,
+        0.004293375020300376,
+        0.007451992340426849
+      ]
+    },
+    {
+      "season": 2023,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": -0.005,
+      "interval_coverage": {
+        "count": 1220,
+        "replicates": 2000,
+        "rate": 0.61,
+        "monte_carlo_se": 0.01090642012761291,
+        "wilson_95": [
+          0.5884323924516162,
+          0.6311458571465081
+        ]
+      },
+      "negative_interval": {
+        "count": 1716,
+        "replicates": 2000,
+        "rate": 0.858,
+        "monte_carlo_se": 0.00780499839846236,
+        "wilson_95": [
+          0.8420154493218232,
+          0.8726119448247996
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 1716,
+        "replicates": 2000,
+        "rate": 0.858,
+        "monte_carlo_se": 0.00780499839846236,
+        "wilson_95": [
+          0.8420154493218232,
+          0.8726119448247996
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.00205765509801558,
+        0.004293375020300376,
+        0.007451992340426849
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": 0.0,
+      "interval_coverage": {
+        "count": 1726,
+        "replicates": 2000,
+        "rate": 0.863,
+        "monte_carlo_se": 0.007688660481514319,
+        "wilson_95": [
+          0.8472329911935903,
+          0.87737523248022
+        ]
+      },
+      "negative_interval": {
+        "count": 141,
+        "replicates": 2000,
+        "rate": 0.0705,
+        "monte_carlo_se": 0.0057240610583745525,
+        "wilson_95": [
+          0.060084974670173194,
+          0.08256176894442306
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 141,
+        "replicates": 2000,
+        "rate": 0.0705,
+        "monte_carlo_se": 0.0057240610583745525,
+        "wilson_95": [
+          0.060084974670173194,
+          0.08256176894442306
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.004485586121324371,
+        0.008856028318067397,
+        0.014346179618408632
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": -0.001,
+      "interval_coverage": {
+        "count": 1726,
+        "replicates": 2000,
+        "rate": 0.863,
+        "monte_carlo_se": 0.007688660481514319,
+        "wilson_95": [
+          0.8472329911935903,
+          0.87737523248022
+        ]
+      },
+      "negative_interval": {
+        "count": 246,
+        "replicates": 2000,
+        "rate": 0.123,
+        "monte_carlo_se": 0.007344079247938437,
+        "wilson_95": [
+          0.10932424977571716,
+          0.13812120387434756
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 245,
+        "replicates": 2000,
+        "rate": 0.1225,
+        "monte_carlo_se": 0.007331226022978693,
+        "wilson_95": [
+          0.10885029598940679,
+          0.13759707470793917
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.004485586121324371,
+        0.008856028318067397,
+        0.014346179618408632
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.0,
+      "true_mean_assumption": -0.005,
+      "interval_coverage": {
+        "count": 1726,
+        "replicates": 2000,
+        "rate": 0.863,
+        "monte_carlo_se": 0.007688660481514319,
+        "wilson_95": [
+          0.8472329911935903,
+          0.87737523248022
+        ]
+      },
+      "negative_interval": {
+        "count": 1081,
+        "replicates": 2000,
+        "rate": 0.5405,
+        "monte_carlo_se": 0.011143602424709884,
+        "wilson_95": [
+          0.5186021072597079,
+          0.5622426119105105
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 1081,
+        "replicates": 2000,
+        "rate": 0.5405,
+        "monte_carlo_se": 0.011143602424709884,
+        "wilson_95": [
+          0.5186021072597079,
+          0.5622426119105105
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.004485586121324371,
+        0.008856028318067397,
+        0.014346179618408632
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": 0.0,
+      "interval_coverage": {
+        "count": 1217,
+        "replicates": 2000,
+        "rate": 0.6085,
+        "monte_carlo_se": 0.010913930318634071,
+        "wilson_95": [
+          0.5869205913312101,
+          0.6296634094087581
+        ]
+      },
+      "negative_interval": {
+        "count": 368,
+        "replicates": 2000,
+        "rate": 0.184,
+        "monte_carlo_se": 0.008664409962599876,
+        "wilson_95": [
+          0.16762932898245075,
+          0.20158224489930104
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 367,
+        "replicates": 2000,
+        "rate": 0.1835,
+        "monte_carlo_se": 0.00865528018032923,
+        "wilson_95": [
+          0.16714811872611415,
+          0.2010653722029189
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.0036051853835992144,
+        0.007224021757261035,
+        0.01232587479368645
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": -0.001,
+      "interval_coverage": {
+        "count": 1217,
+        "replicates": 2000,
+        "rate": 0.6085,
+        "monte_carlo_se": 0.010913930318634071,
+        "wilson_95": [
+          0.5869205913312101,
+          0.6296634094087581
+        ]
+      },
+      "negative_interval": {
+        "count": 497,
+        "replicates": 2000,
+        "rate": 0.2485,
+        "monte_carlo_se": 0.00966301583357908,
+        "wilson_95": [
+          0.23005499490004985,
+          0.2679092798824203
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 496,
+        "replicates": 2000,
+        "rate": 0.248,
+        "monte_carlo_se": 0.009656500401284102,
+        "wilson_95": [
+          0.22956868258991328,
+          0.2673975092398382
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.0036051853835992144,
+        0.007224021757261035,
+        0.01232587479368645
+      ]
+    },
+    {
+      "season": 2024,
+      "rho_assumption": 0.5,
+      "true_mean_assumption": -0.005,
+      "interval_coverage": {
+        "count": 1217,
+        "replicates": 2000,
+        "rate": 0.6085,
+        "monte_carlo_se": 0.010913930318634071,
+        "wilson_95": [
+          0.5869205913312101,
+          0.6296634094087581
+        ]
+      },
+      "negative_interval": {
+        "count": 1182,
+        "replicates": 2000,
+        "rate": 0.591,
+        "monte_carlo_se": 0.010993611781393775,
+        "wilson_95": [
+          0.5692984219724071,
+          0.6123526754224047
+        ]
+      },
+      "both_log_loss_conditions": {
+        "count": 1182,
+        "replicates": 2000,
+        "rate": 0.591,
+        "monte_carlo_se": 0.010993611781393775,
+        "wilson_95": [
+          0.5692984219724071,
+          0.6123526754224047
+        ]
+      },
+      "interval_width_p05_median_p95": [
+        0.0036051853835992144,
+        0.007224021757261035,
+        0.01232587479368645
+      ]
+    }
+  ],
+  "protected_files_unchanged": true
+}

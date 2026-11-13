@@ -72,17 +72,29 @@ records the small official season-metadata response. Forecast issuance uses its
 verified regular-season end, including source-backed extensions known before
 cutoff. Scores never change the cutoff or the selected cohort.
 
-Each attempt catches up at most seven missing/incomplete source dates. A gap
-remains a gap until genuine source evidence is observed. Yesterday is rechecked
-when the bounded catch-up batch has room. Older corrections can be collected
-explicitly through the existing collector under the same writer policy; this
-cadence is not a guarantee of discovering every later official correction.
+Each attempt selects at most seven historical source dates: yesterday if eligible,
+one missing/incomplete date, then the least recently attempted remaining dates.
+Never-attempted dates come first; ties use official date. This revisits completed
+dates as well as gaps and prevents a failing date from monopolizing collection.
+Every fetch has a local journal intent and result; only a committed/pushed attempt
+advances durable restart history. Genuine observations retain their actual times.
+The policy is recorded in `CORRECTION_DISCOVERY_DECISION.md`; bounded polling
+cannot guarantee discovering corrections after a date's final visit.
+
+The private `correction_reconciliation.json` reports each date's successful
+refresh, source/witness identity, failures and outstanding status for September
+20 through the fixed cutoff. It compares retained capture evidence with the
+snapshot whose push was actually acknowledged before cutoff. Later unacknowledged
+evidence cannot be hidden by an older successful snapshot. Missing/late acknowledgments
+cannot certify reconciliation; final status also requires post-end calendar
+attestation. This operational report creates no new numerical promotion gate.
 
 ## Durable publication sequence
 
 1. Recover any unfinished publication intent before collecting more evidence.
 2. Collect and durably commit/push actual observations/forecasts before running
    the read-only evaluator. A scoring error cannot discard observed evidence.
+   Record the real successful-push acknowledgment, then commit/push that evidence.
 3. Commit and push the derived evaluation. Let this source be A.
 4. Rebuild A, hash every export file, then commit/push its publication intent.
 5. Publish that exact static export, with no Worker script or bindings.
