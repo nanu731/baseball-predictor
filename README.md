@@ -16,17 +16,22 @@ tracked separately and publication alone does not mean those gates have passed.
 The [first independent review round](history/reviews/AUDIT_ROUND_1.md) averaged **82.6/100**;
 the [second independent round](history/reviews/AUDIT_ROUND_2.md) averaged **82.8/100**;
 the [third independent round](history/reviews/AUDIT_ROUND_3.md) averaged **84.0/100**.
-The [retained-reviewer follow-up](history/reviews/AUDIT_R3_FOLLOWUP.md) averaged **86.8/100**
-under the original rubrics. It is not a fresh or blinded review round, and the
-original reports remain unchanged. The requested 95-point gate remains unmet;
-final UX review has not started.
+The earlier [retained-reviewer follow-up](history/reviews/AUDIT_R3_FOLLOWUP.md)
+averaged **86.8/100**. The same five reviewers' [final remediation review](history/reviews/AUDIT_R3_STAGE2_FINAL.md)
+averages **87.4/100**: baseball 79, statistics 87, ML 90, data 87, release 94.
+The original rubrics and prior reports remain preserved; this is not a fresh or
+blinded round. The requested 95-point gate remains unmet; final UX review has not started.
 
-The follow-up supports bounded, best-effort research collection under the
-existing safeguards. The operator [recorded restoring the enabled setting](OPERATIONS_HOSTED_CHECKS.md)
-at 2026-11-13 03:22:47 UTC; this is configuration evidence, not an observed
-scheduled run. Complete production runtime, free-capacity coverage and actual
-2027 performance remain unproven. The blocking $0 billing cap is operator-reported,
-not independently inspected by audit.
+The review supports bounded, best-effort research collection under the existing
+safeguards. The [published repairs](history/reviews/IMMUTABLE_HISTORY_FIX.md)
+preserve the model weights and original integrity anchor. A complete hosted
+recovery-plus-publication rehearsal passed in 369.267 seconds before external
+services; the [capacity report](history/reviews/MONTHLY_CAPACITY.md) includes both
+passing and over-limit network scenarios. Audit independently observed the
+account's blocking $0 billing control. The operator's [enabled setting](OPERATIONS_HOSTED_CHECKS.md)
+is configuration evidence, not an actual scheduled 2027 run. Season-sized real
+network completion, fixed-cutoff execution, sustained coverage and 2027 predictive
+performance remain unverified. No new predictive model was trained in this remediation.
 
 ## Develop locally
 
