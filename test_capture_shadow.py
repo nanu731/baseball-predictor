@@ -118,6 +118,19 @@ class ShadowTests(unittest.TestCase):
             rebuild.reset_mock()
             self.assertEqual(validate_shadow_archive(self.root)["validated_forecasts"], 3)
             self.assertEqual(rebuild.call_count, 2)
+            original = (self.root / T1_LEDGER).read_bytes()
+            rows = read_ledger(self.root / T1_LEDGER, "forecast")
+            state = dict(self.initial, processed_through_date="2027-01-02")
+            changed = encoded(state)
+            (self.cache / (digest(changed) + ".state.json")).write_bytes(changed)
+            for overrides in ({"state_sha256": digest(changed)}, {"witness_ids": []}):
+                fields = {k: v for k, v in rows[1].items() if k not in {"event_id", "kind", "schema_version"}}
+                altered = [rows[0], event("forecast", {**fields, **overrides}), *rows[2:]]
+                (self.root / T1_LEDGER).write_bytes(b"".join(encoded(row) + b"\n" for row in altered))
+                with self.subTest(overrides=overrides):
+                    with self.assertRaises(ValueError):
+                        validate_shadow_archive(self.root)
+            (self.root / T1_LEDGER).write_bytes(original)
             witness = read_ledger(self.cache / "day_witnesses.jsonl", "verified_day")[0]
             (self.cache / (witness["batch"]["source_sha256"] + ".json")).write_bytes(b"changed")
             with self.assertRaisesRegex(ValueError, "checksum mismatch"):
