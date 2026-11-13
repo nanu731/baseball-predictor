@@ -4,6 +4,11 @@ Experimental probabilities for individual MLB games, targeting the 2027 season.
 Python produces portable model artifacts; a static website displays matchups,
 historical predictions, data freshness and evaluation evidence.
 
+The dashboard includes team logos, probability and performance charts, a searchable
+forecast archive, daily selections and dated DraftKings comparisons. Missing prices
+remain unavailable. Score-distribution studies currently fail market calibration,
+so run-line and total value picks are withheld; winner selections use P0.
+
 **[Live website](https://mlbpredictions.happybuddha1008.workers.dev/)** ·
 [Documentation](docs/README.md) · [Codebase map](CODEBASE.md)
 
@@ -64,7 +69,7 @@ subsequently refitted through 2025 and must not regenerate the held-out replay.
 
 ```sh
 .venv/bin/python -m unittest discover -p 'test_*.py' -q
-node --test test_app.mjs test_static_schedule.mjs test_audit_schedule.mjs test_public_contract.mjs test_publication_verification.cjs
+node --test test_app.mjs test_static_schedule.mjs test_audit_schedule.mjs test_public_contract.mjs test_dashboard_contract.mjs test_publication_verification.cjs
 ```
 
 Some export checks need the private snapshots and full history. Separate browser

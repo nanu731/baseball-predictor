@@ -14,6 +14,10 @@ tests remain colocated; published evidence also binds historical source paths.
 | Original daily model | [train_model.py](train_model.py) | [Models](docs/model.md), [original results](docs/model-results.md), [test_model.py](test_model.py) |
 | Preseason reference P0 | [train_preseason.py](train_preseason.py) | `preseason_artifact.json`, [test_preseason.py](test_preseason.py) |
 | Seasonal-reset challenger T1 | [train_reset.py](train_reset.py) | [Challenger results](docs/daily-challenger-results.md), [test_reset.py](test_reset.py) |
+| Score-distribution research | [run_distribution.py](run_distribution.py), [run_distribution_nb.py](run_distribution_nb.py) | [Poisson results](RUN_DISTRIBUTION_REPORT.md), [negative-binomial results](RUN_DISTRIBUTION_R1_REPORT.md); separate research artifacts |
+| Private bookmaker quotes | [capture_markets.py](capture_markets.py) | Bounded free collection and verified raw evidence in `cache/markets/`; [test_capture_markets.py](test_capture_markets.py) |
+| Saved daily selections | [daily_picks.py](daily_picks.py) | Price comparisons, first-game cutoff and private snapshots in `cache/picks/`; [test_daily_picks.py](test_daily_picks.py) |
+| Original experiment documents | [frozen_documents.py](frozen_documents.py) | Fixed historical source and hashes; no deleted document is recreated |
 | Capture schedules, P0 forecasts and outcomes | [capture_forecasts.py](capture_forecasts.py) | Append-only `forecast_ledger.jsonl`, `game_observations.jsonl`, `outcome_ledger.jsonl` |
 | Capture T1 and prior-date witnesses | [capture_shadow.py](capture_shadow.py) | `t1_forecast_ledger.jsonl`, private `cache/t1/`, [test_capture_shadow.py](test_capture_shadow.py) |
 | Verify expected games and calendar | [expected_schedule.py](expected_schedule.py), [season_calendar.py](season_calendar.py) | [Data contract](docs/data-contract.md), corresponding tests |
