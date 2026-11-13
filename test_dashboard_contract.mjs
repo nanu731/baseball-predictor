@@ -44,12 +44,12 @@ test('multiple bookmakers retain their own paired lines, prices and timestamps',
   validatePicksDay(d);
   for(const change of [
     x=>x.games[0].comparisons[2].bookmaker='DraftKings',
-    x=>x.games[0].comparisons[3].bookmaker_key='fanatics',
+    x=>x.games[0].comparisons[3].bookmaker_key='unsupported',
     x=>x.games[0].comparisons[2].quote_updated_at='2027-04-01T10:00:00Z',
     x=>x.games[0].comparisons[3].quote_updated_at='2027-04-01T11:57:00Z',
     x=>x.games[0].comparisons.push({...x.games[0].comparisons[0]}),
     x=>x.picks.total.bookmaker='FanDuel',
     x=>x.games[0].comparisons[2].expected_return=99,
   ]){const modified=structuredClone(d);change(modified);assert.throws(()=>validatePicksDay(modified));}
-  validateMarketsIndex({schema_version:2,status:'not_started',bookmakers:['DraftKings','FanDuel','Fanatics'],run_model_passed:false,run_model_version:'synthetic',checked_at:null,days:{}});
+  validateMarketsIndex({schema_version:2,status:'not_started',bookmakers:['DraftKings','FanDuel'],run_model_passed:false,run_model_version:'synthetic',checked_at:null,days:{}});
 });

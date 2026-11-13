@@ -37,12 +37,10 @@ stops the transaction before the next external action.
 Sportsbook collection uses the encrypted `ODDS_API_KEY` and
 `MLB_ODDS_FREE_PLAN_VERIFIED=true`. One US-region request covers three full-game
 markets, reserving three credits per attempt, at most four attempts per UTC day
-and 372 per month. DraftKings and FanDuel are supported on the free plan;
-[Fanatics requires a paid plan](https://the-odds-api.com/sports-odds-data/bookmaker-apis.html).
+and 372 per month. [DraftKings and FanDuel are supported on the free plan](https://the-odds-api.com/sports-odds-data/bookmaker-apis.html).
 No paid fallback is configured. Missing, stale or ambiguous book quotes remain
 unavailable independently, without discarding another book's valid prices.
 Private raw quote snapshots and capture ledgers support replay verification.
-Manual Fanatics calculations are never collected, stored or selected as daily picks.
 
 The workflow is registered on the default branch, checks out the operations
 branch with full Git history, and uses ordinary Ubuntu hosted runners. It has

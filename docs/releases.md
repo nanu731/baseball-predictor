@@ -8,8 +8,7 @@ use the exact source named in a receipt when reproducing a published release.
 
 Compare each sportsbook's paired moneyline, run line and total independently.
 DraftKings and FanDuel use the existing free regional request without increasing
-its credit reservation. Fanatics is unavailable through that free feed; manual
-inputs are labeled unverified, remain in the browser and never enter saved picks.
+its credit reservation. Missing quotes remain unavailable for the affected book.
 Expected net return uses win probability times net payout minus loss probability;
 pushes return the stake. Positive model value is an estimate, not demonstrated
 profitability. Failed run-model checks still withhold spread and total value picks.

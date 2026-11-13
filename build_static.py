@@ -357,7 +357,7 @@ def export_markets(api, write, runs):
         raise ValueError('Invalid public market status')
     result = {'schema_version': 2, 'status': state,
               'reason': public_reason(status.get('reason')), 'checked_at': status.get('checked_at'),
-              'bookmakers': ['DraftKings','FanDuel','Fanatics'],
+              'bookmakers': ['DraftKings','FanDuel'],
               'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}

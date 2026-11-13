@@ -61,7 +61,7 @@ def build_day(record, preseason, runs):
     run_pairs = {(r['home_team_id'],r['away_team_id']):r for r in runs['matchups']}
     if record['quotes']['status'] not in ('available','unavailable') or (record['quotes']['status']=='unavailable' and record['quotes']['games']):
         raise ValueError('Unavailable quote capture cannot contain prices')
-    books = {'draftkings':'DraftKings','fanduel':'FanDuel','fanatics':'Fanatics'}
+    books = {'draftkings':'DraftKings','fanduel':'FanDuel'}
     quotes = {}
     for quote in record['quotes']['games']:
         key = quote.get('bookmaker_key','draftkings')

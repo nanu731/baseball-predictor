@@ -147,7 +147,7 @@ export function validateForecastArchive(archive,evidence){
 
 export function validateMarketsIndex(data){
   requireValue([1,2].includes(data?.schema_version)&&typeof data.status==='string'&&typeof data.run_model_passed==='boolean'&&typeof data.run_model_version==='string'&&data.days&&typeof data.days==='object'&&!Array.isArray(data.days),'market index');
-  requireValue(data.schema_version===1?data.bookmaker==='DraftKings':JSON.stringify(data.bookmakers)===JSON.stringify(['DraftKings','FanDuel','Fanatics']),'market bookmakers');
+  requireValue(data.schema_version===1?data.bookmaker==='DraftKings':JSON.stringify(data.bookmakers)===JSON.stringify(['DraftKings','FanDuel']),'market bookmakers');
   requireValue(data.checked_at===null||finite(Date.parse(data.checked_at)),'market collection time');
   for(const [day,row] of Object.entries(data.days))requireValue(validDate(day)&&day.startsWith('2027-')&&/^[a-f0-9]{64}$/.test(row.sha256)&&finite(Date.parse(row.issued_at))&&Date.parse(row.issued_at)<Date.parse(row.first_start),'daily snapshot identity');
   return data;

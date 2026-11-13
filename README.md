@@ -6,10 +6,8 @@ historical predictions, data freshness and evaluation evidence.
 
 The dashboard includes team logos, probability and performance charts, a searchable
 forecast archive, daily selections and sportsbook comparisons. DraftKings and FanDuel
-use the free odds feed; Fanatics lines can be entered manually because its automated
-feed requires a paid plan. Each comparison shows the model probability, offered price,
+use the free odds feed. Each comparison shows the model probability, offered price,
 break-even probability and estimated net return per $100, including pushes.
-Manual entries are unverified and never enter the forecast archive or daily picks.
 Missing prices remain unavailable. Score-distribution studies currently fail market calibration,
 so run-line and total value picks are withheld; winner selections use P0.
 
