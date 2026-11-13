@@ -1,31 +1,31 @@
 ---
 name: MLB Match Predictor
-description: Serif headings, ruled panels and a green palette for baseball matchup research.
+description: Serif headings, ruled panels and a blue palette for baseball matchup research.
 colors:
-  canvas: "#f7f5f0"
-  surface: "#fffefa"
-  ink: "#173c2d"
-  muted: "#52665b"
-  line: "#cbd3ce"
-  accent: "#206349"
-  control-line: "#75897e"
+  canvas: "#f5f8fc"
+  surface: "#ffffff"
+  ink: "#1e3554"
+  muted: "#52657d"
+  line: "#ced9e7"
+  accent: "#245fa6"
+  control-line: "#7488a1"
   warning: "#795319"
-  soft: "#e9eee9"
-  probability-other: "#b4c5ba"
-  dark-ink: "#e6f0e9"
-  dark-muted: "#adbfaf"
-  dark-canvas: "#111f19"
-  dark-surface: "#1b2b22"
-  dark-line: "#496353"
-  dark-control-line: "#8ca995"
-  dark-accent: "#99d4ad"
+  soft: "#e7eff9"
+  probability-other: "#a5bad5"
+  dark-ink: "#edf3fc"
+  dark-muted: "#b9c9df"
+  dark-canvas: "#1c293b"
+  dark-surface: "#26364b"
+  dark-line: "#526780"
+  dark-control-line: "#90a6c1"
+  dark-accent: "#91c2ff"
   dark-warning: "#f2c18a"
-  dark-soft: "#2a4032"
-  dark-probability-other: "#668371"
-  contrast-muted: "#274b39"
-  contrast-line: "#52665b"
-  dark-contrast-muted: "#e2efe7"
-  dark-contrast-line: "#a6beaf"
+  dark-soft: "#30455f"
+  dark-probability-other: "#7191b8"
+  contrast-muted: "#2b4668"
+  contrast-line: "#52657d"
+  dark-contrast-muted: "#e6effc"
+  dark-contrast-line: "#adc4e1"
 typography:
   headline:
     fontFamily: 'ui-serif, Georgia, "Times New Roman", serif'
@@ -93,30 +93,30 @@ components:
 
 ## Overview
 
-**Creative North Star: "A shared format, in green"**
+**Creative North Star: "A shared format, in blue"**
 
-Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark green ink and restrained green accents on the same cream canvas and warm surface in light mode. Dark mode keeps the green palette with a deep green canvas and pale text.
+Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark blue ink and restrained blue accents on a pale blue-white canvas and white surfaces in light mode. Dark mode uses a lighter slate-blue canvas, raised blue-gray surfaces and pale text.
 
 **Key Characteristics:**
 - Serif page and section headings with system sans body text.
 - Compact ruled header and horizontal underlined tabs.
 - Square matchup panels with aligned tabular probabilities.
-- Green interaction states and explicit written availability messages.
+- Blue interaction states and explicit written availability messages.
 
 ## Colors
 
 The frontmatter records the implemented palette.
 
 ### Primary
-- **Green ink:** headings, principal text, structural rules and favored-team probabilities.
-- **Accent green:** selected-tab underline, focus outlines, chart marks and positive values.
+- **Blue ink:** headings, principal text, structural rules and favored-team probabilities.
+- **Accent blue:** selected-tab underline, focus outlines, chart marks and positive values.
 
 ### Neutral
-- **Cream canvas and warm surface:** page background and matchup or control surfaces.
-- **Muted green:** supporting text, labels and secondary matchup values.
+- **Blue-white canvas and white surface:** page background and matchup or control surfaces.
+- **Muted blue:** supporting text, labels and secondary matchup values.
 - **Soft line:** dividers and table rows.
 - **Control line:** visible control boundaries and scrollbars.
-- **Soft green:** tab hover fill.
+- **Soft blue:** tab hover fill.
 - **Probability other:** the lighter segment of matchup probability bars.
 
 ### Status
@@ -126,7 +126,7 @@ The frontmatter records the implemented palette.
 
 Light mode uses the unprefixed palette; dark mode uses the `dark-` equivalents. The Appearance selector offers Light, Dark and System, with System as the default. System follows the operating system preference. The selected appearance persists when browser storage is available and synchronizes across tabs. Invalid or unavailable stored preferences fall back to System.
 
-Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a cream backing with dark green ink in dark mode. Preserve the strong header rule in both appearances.
+Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a blue-white backing with dark blue ink in dark mode. Preserve the strong header rule in both appearances.
 
 ## Typography
 
@@ -154,23 +154,23 @@ Interactive elements transition background color, text color and brightness over
 
 ## Shapes
 
-Controls use subtly rounded corners; game panels, chart panels and tabs remain square. Game panels have a (2px) top ink rule and a (1px) bottom divider, without side borders. Chart panels have a (1px) border and a (3px) top ink rule. Metadata labels have no badge background or rounded enclosure. In dark mode only, brand and team marks have a cream backing with (4px) corners.
+Controls use subtly rounded corners; game panels, chart panels and tabs remain square. Game panels have a (2px) top ink rule and a (1px) bottom divider, without side borders. Chart panels have a (1px) border and a (3px) top ink rule. Metadata labels have no badge background or rounded enclosure. In dark mode only, brand and team marks have a blue-white backing with (4px) corners.
 
 ## Components
 
 ### Header and navigation
 
-Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks of the Day, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) green inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
+Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks of the Day, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) blue inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
 
 Use tablist, tab and tabpanel semantics with `aria-selected`, linked labels and one selected tab in the tab order. Left and right arrows wrap through tabs; Home and End select the first and last tab. Keyboard selection moves focus and displays the matching panel.
 
 ### Buttons and fields
 
-Native controls use visible borders, the control radius and a minimum height of (44px). Buttons use weight (650) and half opacity when disabled. Date and select fields retain native behavior and visible labels. Refresh uses a transparent background and an ink border. Keyboard focus uses a (3px) green outline with a (3px) offset.
+Native controls use visible borders, the control radius and a minimum height of (44px). Buttons use weight (650) and half opacity when disabled. Date and select fields retain native behavior and visible labels. Refresh uses a transparent background and an ink border. Keyboard focus uses a (3px) blue outline with a (3px) offset.
 
 ### Game panels
 
-Use square warm surfaces, token padding and top/bottom rules. At the narrow breakpoint, padding becomes (.85rem 1rem). Align each team logo, name and probability in a row. Weight and color emphasize the favored team. Probability bars are (12px) high and include a midpoint marker. Supporting notes use dividers; disclosures retain a minimum height of (44px).
+Use square white surfaces, token padding and top/bottom rules. At the narrow breakpoint, padding becomes (.85rem 1rem). Align each team logo, name and probability in a row. Weight and color emphasize the favored team. Probability bars are (12px) high and include a midpoint marker. Supporting notes use dividers; disclosures retain a minimum height of (44px).
 
 ### Notices and empty states
 
@@ -183,7 +183,7 @@ Evidence summaries wrap. Tables use transparent backgrounds, aligned tabular val
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve the reference typography, spacing and ruled geometry with the green palette.
+- **Do** preserve the reference typography, spacing and ruled geometry with the blue palette.
 - **Do** retain visible keyboard focus, keyboard tab navigation and controls at least 44px high.
 - **Do** align numerical comparisons with tabular numerals and emphasize favored teams with weight as well as color.
 - **Do** express freshness, unavailable forecasts and historical replay in words.
