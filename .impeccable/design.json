@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-12T18:12:43.202960+00:00",
+  "generatedAt": "2026-11-13T13:57:31.899801+00:00",
   "title": "Design System: MLB Match Predictor",
   "extensions": {
     "colorMeta": {
@@ -8,70 +8,70 @@
         "role": "neutral",
         "displayName": "Canvas",
         "tonalRamp": [
-          "oklch(0.15 0.00541 95.10)",
-          "oklch(0.26 0.00541 95.10)",
-          "oklch(0.38 0.00541 95.10)",
-          "oklch(0.49 0.00541 95.10)",
-          "oklch(0.61 0.00541 95.10)",
-          "oklch(0.72 0.00541 95.10)",
-          "oklch(0.84 0.00541 95.10)",
-          "oklch(0.95 0.00541 95.10)"
+          "oklch(0.15 0.00697 88.64)",
+          "oklch(0.26 0.00697 88.64)",
+          "oklch(0.38 0.00697 88.64)",
+          "oklch(0.49 0.00697 88.64)",
+          "oklch(0.61 0.00697 88.64)",
+          "oklch(0.72 0.00697 88.64)",
+          "oklch(0.84 0.00697 88.64)",
+          "oklch(0.95 0.00697 88.64)"
         ]
       },
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
         "tonalRamp": [
-          "oklch(0.15 0.00000 89.88)",
-          "oklch(0.26 0.00000 89.88)",
-          "oklch(0.38 0.00000 89.88)",
-          "oklch(0.49 0.00000 89.88)",
-          "oklch(0.61 0.00000 89.88)",
-          "oklch(0.72 0.00000 89.88)",
-          "oklch(0.84 0.00000 89.88)",
-          "oklch(0.95 0.00000 89.88)"
+          "oklch(0.15 0.00537 95.10)",
+          "oklch(0.26 0.00537 95.10)",
+          "oklch(0.38 0.00537 95.10)",
+          "oklch(0.49 0.00537 95.10)",
+          "oklch(0.61 0.00537 95.10)",
+          "oklch(0.72 0.00537 95.10)",
+          "oklch(0.84 0.00537 95.10)",
+          "oklch(0.95 0.00537 95.10)"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
         "tonalRamp": [
-          "oklch(0.15 0.04233 247.08)",
-          "oklch(0.26 0.04233 247.08)",
-          "oklch(0.38 0.04233 247.08)",
-          "oklch(0.49 0.04233 247.08)",
-          "oklch(0.61 0.04233 247.08)",
-          "oklch(0.72 0.04233 247.08)",
-          "oklch(0.84 0.04233 247.08)",
-          "oklch(0.95 0.04233 247.08)"
+          "oklch(0.15 0.05068 164.38)",
+          "oklch(0.26 0.05068 164.38)",
+          "oklch(0.38 0.05068 164.38)",
+          "oklch(0.49 0.05068 164.38)",
+          "oklch(0.61 0.05068 164.38)",
+          "oklch(0.72 0.05068 164.38)",
+          "oklch(0.84 0.05068 164.38)",
+          "oklch(0.95 0.05068 164.38)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
         "tonalRamp": [
-          "oklch(0.15 0.03173 250.16)",
-          "oklch(0.26 0.03173 250.16)",
-          "oklch(0.38 0.03173 250.16)",
-          "oklch(0.49 0.03173 250.16)",
-          "oklch(0.61 0.03173 250.16)",
-          "oklch(0.72 0.03173 250.16)",
-          "oklch(0.84 0.03173 250.16)",
-          "oklch(0.95 0.03173 250.16)"
+          "oklch(0.15 0.02980 161.02)",
+          "oklch(0.26 0.02980 161.02)",
+          "oklch(0.38 0.02980 161.02)",
+          "oklch(0.49 0.02980 161.02)",
+          "oklch(0.61 0.02980 161.02)",
+          "oklch(0.72 0.02980 161.02)",
+          "oklch(0.84 0.02980 161.02)",
+          "oklch(0.95 0.02980 161.02)"
         ]
       },
       "line": {
         "role": "neutral",
         "displayName": "Line",
         "tonalRamp": [
-          "oklch(0.15 0.00673 160.06)",
-          "oklch(0.26 0.00673 160.06)",
-          "oklch(0.38 0.00673 160.06)",
-          "oklch(0.49 0.00673 160.06)",
-          "oklch(0.61 0.00673 160.06)",
-          "oklch(0.72 0.00673 160.06)",
-          "oklch(0.84 0.00673 160.06)",
-          "oklch(0.95 0.00673 160.06)"
+          "oklch(0.15 0.01104 158.81)",
+          "oklch(0.26 0.01104 158.81)",
+          "oklch(0.38 0.01104 158.81)",
+          "oklch(0.49 0.01104 158.81)",
+          "oklch(0.61 0.01104 158.81)",
+          "oklch(0.72 0.01104 158.81)",
+          "oklch(0.84 0.01104 158.81)",
+          "oklch(0.95 0.01104 158.81)"
         ]
       },
       "accent": {
@@ -88,6 +88,20 @@
           "oklch(0.95 0.08007 163.88)"
         ]
       },
+      "control-line": {
+        "role": "neutral",
+        "displayName": "Control Line",
+        "tonalRamp": [
+          "oklch(0.15 0.02839 161.42)",
+          "oklch(0.26 0.02839 161.42)",
+          "oklch(0.38 0.02839 161.42)",
+          "oklch(0.49 0.02839 161.42)",
+          "oklch(0.61 0.02839 161.42)",
+          "oklch(0.72 0.02839 161.42)",
+          "oklch(0.84 0.02839 161.42)",
+          "oklch(0.95 0.02839 161.42)"
+        ]
+      },
       "warning": {
         "role": "neutral",
         "displayName": "Warning",
@@ -102,104 +116,266 @@
           "oklch(0.95 0.08786 73.46)"
         ]
       },
-      "control-hover": {
+      "soft": {
         "role": "neutral",
-        "displayName": "Control Hover",
+        "displayName": "Soft",
         "tonalRamp": [
-          "oklch(0.15 0.00921 150.69)",
-          "oklch(0.26 0.00921 150.69)",
-          "oklch(0.38 0.00921 150.69)",
-          "oklch(0.49 0.00921 150.69)",
-          "oklch(0.61 0.00921 150.69)",
-          "oklch(0.72 0.00921 150.69)",
-          "oklch(0.84 0.00921 150.69)",
-          "oklch(0.95 0.00921 150.69)"
+          "oklch(0.15 0.00850 145.51)",
+          "oklch(0.26 0.00850 145.51)",
+          "oklch(0.38 0.00850 145.51)",
+          "oklch(0.49 0.00850 145.51)",
+          "oklch(0.61 0.00850 145.51)",
+          "oklch(0.72 0.00850 145.51)",
+          "oklch(0.84 0.00850 145.51)",
+          "oklch(0.95 0.00850 145.51)"
         ]
       },
-      "control-active": {
+      "probability-other": {
         "role": "neutral",
-        "displayName": "Control Active",
+        "displayName": "Probability Other",
         "tonalRamp": [
-          "oklch(0.15 0.01503 158.23)",
-          "oklch(0.26 0.01503 158.23)",
-          "oklch(0.38 0.01503 158.23)",
-          "oklch(0.49 0.01503 158.23)",
-          "oklch(0.61 0.01503 158.23)",
-          "oklch(0.72 0.01503 158.23)",
-          "oklch(0.84 0.01503 158.23)",
-          "oklch(0.95 0.01503 158.23)"
+          "oklch(0.15 0.02405 157.47)",
+          "oklch(0.26 0.02405 157.47)",
+          "oklch(0.38 0.02405 157.47)",
+          "oklch(0.49 0.02405 157.47)",
+          "oklch(0.61 0.02405 157.47)",
+          "oklch(0.72 0.02405 157.47)",
+          "oklch(0.84 0.02405 157.47)",
+          "oklch(0.95 0.02405 157.47)"
         ]
       },
-      "notice": {
+      "dark-ink": {
         "role": "neutral",
-        "displayName": "Notice",
+        "displayName": "Dark Ink",
         "tonalRamp": [
-          "oklch(0.15 0.01564 86.43)",
-          "oklch(0.26 0.01564 86.43)",
-          "oklch(0.38 0.01564 86.43)",
-          "oklch(0.49 0.01564 86.43)",
-          "oklch(0.61 0.01564 86.43)",
-          "oklch(0.72 0.01564 86.43)",
-          "oklch(0.84 0.01564 86.43)",
-          "oklch(0.95 0.01564 86.43)"
+          "oklch(0.15 0.01410 155.58)",
+          "oklch(0.26 0.01410 155.58)",
+          "oklch(0.38 0.01410 155.58)",
+          "oklch(0.49 0.01410 155.58)",
+          "oklch(0.61 0.01410 155.58)",
+          "oklch(0.72 0.01410 155.58)",
+          "oklch(0.84 0.01410 155.58)",
+          "oklch(0.95 0.01410 155.58)"
         ]
       },
-      "notice-copy": {
+      "dark-muted": {
         "role": "neutral",
-        "displayName": "Notice Copy",
+        "displayName": "Dark Muted",
         "tonalRamp": [
-          "oklch(0.15 0.06735 72.52)",
-          "oklch(0.26 0.06735 72.52)",
-          "oklch(0.38 0.06735 72.52)",
-          "oklch(0.49 0.06735 72.52)",
-          "oklch(0.61 0.06735 72.52)",
-          "oklch(0.72 0.06735 72.52)",
-          "oklch(0.84 0.06735 72.52)",
-          "oklch(0.95 0.06735 72.52)"
+          "oklch(0.15 0.02982 148.50)",
+          "oklch(0.26 0.02982 148.50)",
+          "oklch(0.38 0.02982 148.50)",
+          "oklch(0.49 0.02982 148.50)",
+          "oklch(0.61 0.02982 148.50)",
+          "oklch(0.72 0.02982 148.50)",
+          "oklch(0.84 0.02982 148.50)",
+          "oklch(0.95 0.02982 148.50)"
         ]
       },
-      "tag": {
+      "dark-canvas": {
         "role": "neutral",
-        "displayName": "Tag",
+        "displayName": "Dark Canvas",
         "tonalRamp": [
-          "oklch(0.15 0.00501 165.01)",
-          "oklch(0.26 0.00501 165.01)",
-          "oklch(0.38 0.00501 165.01)",
-          "oklch(0.49 0.00501 165.01)",
-          "oklch(0.61 0.00501 165.01)",
-          "oklch(0.72 0.00501 165.01)",
-          "oklch(0.84 0.00501 165.01)",
-          "oklch(0.95 0.00501 165.01)"
+          "oklch(0.15 0.02281 165.70)",
+          "oklch(0.26 0.02281 165.70)",
+          "oklch(0.38 0.02281 165.70)",
+          "oklch(0.49 0.02281 165.70)",
+          "oklch(0.61 0.02281 165.70)",
+          "oklch(0.72 0.02281 165.70)",
+          "oklch(0.84 0.02281 165.70)",
+          "oklch(0.95 0.02281 165.70)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "tonalRamp": [
+          "oklch(0.15 0.02729 159.27)",
+          "oklch(0.26 0.02729 159.27)",
+          "oklch(0.38 0.02729 159.27)",
+          "oklch(0.49 0.02729 159.27)",
+          "oklch(0.61 0.02729 159.27)",
+          "oklch(0.72 0.02729 159.27)",
+          "oklch(0.84 0.02729 159.27)",
+          "oklch(0.95 0.02729 159.27)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "tonalRamp": [
+          "oklch(0.15 0.04034 157.45)",
+          "oklch(0.26 0.04034 157.45)",
+          "oklch(0.38 0.04034 157.45)",
+          "oklch(0.49 0.04034 157.45)",
+          "oklch(0.61 0.04034 157.45)",
+          "oklch(0.72 0.04034 157.45)",
+          "oklch(0.84 0.04034 157.45)",
+          "oklch(0.95 0.04034 157.45)"
+        ]
+      },
+      "dark-control-line": {
+        "role": "neutral",
+        "displayName": "Dark Control Line",
+        "tonalRamp": [
+          "oklch(0.15 0.04317 155.05)",
+          "oklch(0.26 0.04317 155.05)",
+          "oklch(0.38 0.04317 155.05)",
+          "oklch(0.49 0.04317 155.05)",
+          "oklch(0.61 0.04317 155.05)",
+          "oklch(0.72 0.04317 155.05)",
+          "oklch(0.84 0.04317 155.05)",
+          "oklch(0.95 0.04317 155.05)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Accent",
+        "tonalRamp": [
+          "oklch(0.15 0.08180 155.24)",
+          "oklch(0.26 0.08180 155.24)",
+          "oklch(0.38 0.08180 155.24)",
+          "oklch(0.49 0.08180 155.24)",
+          "oklch(0.61 0.08180 155.24)",
+          "oklch(0.72 0.08180 155.24)",
+          "oklch(0.84 0.08180 155.24)",
+          "oklch(0.95 0.08180 155.24)"
+        ]
+      },
+      "dark-warning": {
+        "role": "neutral",
+        "displayName": "Dark Warning",
+        "tonalRamp": [
+          "oklch(0.15 0.09045 69.33)",
+          "oklch(0.26 0.09045 69.33)",
+          "oklch(0.38 0.09045 69.33)",
+          "oklch(0.49 0.09045 69.33)",
+          "oklch(0.61 0.09045 69.33)",
+          "oklch(0.72 0.09045 69.33)",
+          "oklch(0.84 0.09045 69.33)",
+          "oklch(0.95 0.09045 69.33)"
+        ]
+      },
+      "dark-soft": {
+        "role": "neutral",
+        "displayName": "Dark Soft",
+        "tonalRamp": [
+          "oklch(0.15 0.03701 156.03)",
+          "oklch(0.26 0.03701 156.03)",
+          "oklch(0.38 0.03701 156.03)",
+          "oklch(0.49 0.03701 156.03)",
+          "oklch(0.61 0.03701 156.03)",
+          "oklch(0.72 0.03701 156.03)",
+          "oklch(0.84 0.03701 156.03)",
+          "oklch(0.95 0.03701 156.03)"
+        ]
+      },
+      "dark-probability-other": {
+        "role": "neutral",
+        "displayName": "Dark Probability Other",
+        "tonalRamp": [
+          "oklch(0.15 0.04310 157.52)",
+          "oklch(0.26 0.04310 157.52)",
+          "oklch(0.38 0.04310 157.52)",
+          "oklch(0.49 0.04310 157.52)",
+          "oklch(0.61 0.04310 157.52)",
+          "oklch(0.72 0.04310 157.52)",
+          "oklch(0.84 0.04310 157.52)",
+          "oklch(0.95 0.04310 157.52)"
+        ]
+      },
+      "contrast-muted": {
+        "role": "neutral",
+        "displayName": "Contrast Muted",
+        "tonalRamp": [
+          "oklch(0.15 0.05239 160.71)",
+          "oklch(0.26 0.05239 160.71)",
+          "oklch(0.38 0.05239 160.71)",
+          "oklch(0.49 0.05239 160.71)",
+          "oklch(0.61 0.05239 160.71)",
+          "oklch(0.72 0.05239 160.71)",
+          "oklch(0.84 0.05239 160.71)",
+          "oklch(0.95 0.05239 160.71)"
+        ]
+      },
+      "contrast-line": {
+        "role": "neutral",
+        "displayName": "Contrast Line",
+        "tonalRamp": [
+          "oklch(0.15 0.02980 161.02)",
+          "oklch(0.26 0.02980 161.02)",
+          "oklch(0.38 0.02980 161.02)",
+          "oklch(0.49 0.02980 161.02)",
+          "oklch(0.61 0.02980 161.02)",
+          "oklch(0.72 0.02980 161.02)",
+          "oklch(0.84 0.02980 161.02)",
+          "oklch(0.95 0.02980 161.02)"
+        ]
+      },
+      "dark-contrast-muted": {
+        "role": "neutral",
+        "displayName": "Dark Contrast Muted",
+        "tonalRamp": [
+          "oklch(0.15 0.01741 159.11)",
+          "oklch(0.26 0.01741 159.11)",
+          "oklch(0.38 0.01741 159.11)",
+          "oklch(0.49 0.01741 159.11)",
+          "oklch(0.61 0.01741 159.11)",
+          "oklch(0.72 0.01741 159.11)",
+          "oklch(0.84 0.01741 159.11)",
+          "oklch(0.95 0.01741 159.11)"
+        ]
+      },
+      "dark-contrast-line": {
+        "role": "neutral",
+        "displayName": "Dark Contrast Line",
+        "tonalRamp": [
+          "oklch(0.15 0.03364 158.11)",
+          "oklch(0.26 0.03364 158.11)",
+          "oklch(0.38 0.03364 158.11)",
+          "oklch(0.49 0.03364 158.11)",
+          "oklch(0.61 0.03364 158.11)",
+          "oklch(0.72 0.03364 158.11)",
+          "oklch(0.84 0.03364 158.11)",
+          "oklch(0.95 0.03364 158.11)"
         ]
       }
     },
     "typographyMeta": {
       "headline": {
-        "displayName": "Main heading",
-        "purpose": "Page heading; reduced to 1.65rem on narrow screens."
+        "displayName": "Masthead heading",
+        "purpose": "Serif page heading; 1.25rem at and below 700px."
       },
       "title": {
-        "displayName": "Section title",
-        "purpose": "Section headings."
+        "displayName": "Section heading",
+        "purpose": "Serif section headings; 1.65rem at and below 700px."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Readable descriptive text."
+        "purpose": "System sans text with tabular numerals and a 74ch paragraph measure."
       },
       "label": {
         "displayName": "Field label",
-        "purpose": "Visible labels above native controls."
+        "purpose": "Visible labels for native controls."
+      },
+      "metadata": {
+        "displayName": "Metadata",
+        "purpose": "Status, supporting notes and compact labels."
       }
     },
     "shadows": [],
     "motion": [
       {
-        "name": "button-state",
-        "value": "background .15s, color .15s",
-        "purpose": "Ordinary button feedback; disabled for reduced motion."
+        "name": "interaction-state",
+        "value": "background-color 160ms ease, color 160ms ease, filter 160ms ease, transform 150ms ease",
+        "purpose": "Hover brightness .87; active brightness .8 and scale .97. Transitions and scaling are disabled for reduced motion."
       }
     ],
     "breakpoints": [
+      {
+        "name": "medium",
+        "value": "900px"
+      },
       {
         "name": "narrow",
         "value": "700px"
@@ -211,68 +387,76 @@
       "name": "Button",
       "kind": "button",
       "refersTo": "button",
-      "description": "Ordinary refresh or retry action.",
-      "html": "<button class=\"ds-button\">Refresh data</button>",
-      "css": ".ds-button{font:600 1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:1px solid var(--line,#d9dedb);border-radius:7px;background:var(--surface,#fff);color:var(--ink,#172b3d);padding:9px 14px;cursor:pointer;transition:background .15s,color .15s}.ds-button:hover{background:#e8eee9}.ds-button:active{background:#dbe6df}.ds-button:disabled{opacity:.5;cursor:not-allowed}.ds-button:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}"
+      "description": "Native bordered action with compact corners.",
+      "html": "<button class=\"ds-button\">Refresh</button>",
+      "css": ".ds-button{font:650 1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:1px solid #75897e;border-radius:3px;background:#fffefa;color:#173c2d;padding:.6rem .75rem;cursor:pointer}.ds-button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid #206349;outline-offset:3px}:where(button:enabled,a[href],summary,select:enabled,input:enabled){touch-action:manipulation;transition:background-color 160ms ease,color 160ms ease,filter 160ms ease,transform 150ms ease}:where(button:enabled,a[href],summary,select:enabled,input:enabled):active{transform:scale(.97);filter:brightness(.8)}@media(hover:hover){:where(button:enabled,a[href],summary,select:enabled,input:enabled):hover{filter:brightness(.87)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}:where(button,a[href],summary,select,input):active{transform:none}}"
     },
     {
       "name": "Date field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Visible label and familiar native date input.",
+      "description": "Visible label and native date input.",
       "html": "<label class=\"ds-label\" for=\"ds-date\">Game date</label><input class=\"ds-field\" id=\"ds-date\" type=\"date\" min=\"2027-01-01\" max=\"2027-12-31\" value=\"2027-04-01\">",
-      "css": ".ds-label{display:block;font:600 .8125rem/1.55 system-ui;color:var(--muted,#526171);margin-bottom:6px}.ds-field{font:1rem/1.55 system-ui;min-height:44px;border:1px solid var(--line,#d9dedb);border-radius:7px;background:var(--surface,#fff);color:var(--ink,#172b3d);padding:9px 14px;}.ds-field:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}"
+      "css": ".ds-label{display:block;font:.875rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#173c2d;margin-bottom:.3rem}.ds-field{box-sizing:border-box;font:1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;max-width:100%;border:1px solid #75897e;border-radius:3px;background:#fffefa;color:#173c2d;padding:.6rem .75rem;caret-color:#206349}:focus-visible{outline:3px solid #206349;outline-offset:3px}:where(button:enabled,a[href],summary,select:enabled,input:enabled){touch-action:manipulation;transition:background-color 160ms ease,color 160ms ease,filter 160ms ease,transform 150ms ease}:where(button:enabled,a[href],summary,select:enabled,input:enabled):active{transform:scale(.97);filter:brightness(.8)}@media(hover:hover){:where(button:enabled,a[href],summary,select:enabled,input:enabled):hover{filter:brightness(.87)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}:where(button,a[href],summary,select,input):active{transform:none}}"
+    },
+    {
+      "name": "Appearance selector",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Light, Dark or System appearance; System follows the operating system preference. Label and field wrap to accommodate enlarged text.",
+      "html": "<label class=\"ds-appearance\" for=\"ds-appearance\">Appearance<select class=\"ds-field\" id=\"ds-appearance\"><option>Light</option><option>Dark</option><option selected>System</option></select></label>",
+      "css": ".ds-label{display:block;font:.875rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#173c2d;margin-bottom:.3rem}.ds-field{box-sizing:border-box;font:1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;max-width:100%;border:1px solid #75897e;border-radius:3px;background:#fffefa;color:#173c2d;padding:.6rem .75rem;caret-color:#206349}:focus-visible{outline:3px solid #206349;outline-offset:3px}:where(button:enabled,a[href],summary,select:enabled,input:enabled){touch-action:manipulation;transition:background-color 160ms ease,color 160ms ease,filter 160ms ease,transform 150ms ease}:where(button:enabled,a[href],summary,select:enabled,input:enabled):active{transform:scale(.97);filter:brightness(.8)}@media(hover:hover){:where(button:enabled,a[href],summary,select:enabled,input:enabled):hover{filter:brightness(.87)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}:where(button,a[href],summary,select,input):active{transform:none}}.ds-appearance{display:flex;align-items:center;flex-wrap:wrap;min-width:0;gap:.5rem;color:#52665b;font:.875rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}.ds-appearance select{width:auto;font-size:inherit}"
     },
     {
       "name": "Section navigation",
       "kind": "nav",
-      "description": "Underlined selected section with horizontal overflow.",
-      "html": "<nav class=\"ds-tabs\" aria-label=\"Predictor sections\"><button aria-pressed=\"true\">2027 schedule</button><button aria-pressed=\"false\">Historical replay</button><button aria-pressed=\"false\">Model &amp; results</button></nav>",
-      "css": ".ds-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line,#d9dedb);overflow-x:auto}.ds-tabs button{font:600 1rem/1.55 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;padding:12px 0;white-space:nowrap;color:var(--muted,#526171);cursor:pointer}.ds-tabs button[aria-pressed=true]{border-color:var(--accent,#206349);color:var(--accent,#206349)}.ds-tabs button:hover{background:transparent}.ds-tabs button:focus-visible{outline:3px solid var(--accent,#206349);outline-offset:3px}@media(max-width:700px){.ds-tabs{gap:22px}.ds-tabs button{font-size:.875rem}}"
+      "refersTo": "tab",
+      "description": "Horizontal tabs with an underlined selected state. Live navigation supports arrow, Home and End keys.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Predictor sections\"><button role=\"tab\" aria-selected=\"true\" tabindex=\"0\">Games</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Picks of the Day</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Archive</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Vegas</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Results</button><button role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Guide</button></div>",
+      "css": ".ds-tabs{display:flex;gap:1rem;border-bottom:1px solid #173c2d;overflow-x:auto}.ds-tabs button{flex-shrink:0;font:600 1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;min-height:44px;border:0;border-radius:0;background:transparent;padding:.75rem 1rem;white-space:nowrap;color:#52665b;cursor:pointer}.ds-tabs button[aria-selected=true]{box-shadow:inset 0 -3px #206349;color:#173c2d}.ds-tabs button:hover{background:#e9eee9}@media(max-width:700px){.ds-tabs{gap:0}.ds-tabs button{flex:1 0 auto;padding:.7rem .5rem;font-size:.8125rem}}:focus-visible{outline:3px solid #206349;outline-offset:3px}:where(button:enabled,a[href],summary,select:enabled,input:enabled){touch-action:manipulation;transition:background-color 160ms ease,color 160ms ease,filter 160ms ease,transform 150ms ease}:where(button:enabled,a[href],summary,select:enabled,input:enabled):active{transform:scale(.97);filter:brightness(.8)}@media(hover:hover){:where(button:enabled,a[href],summary,select:enabled,input:enabled):hover{filter:brightness(.87)}}@media(prefers-reduced-motion:reduce){*{transition:none!important}:where(button,a[href],summary,select,input):active{transform:none}}"
     },
     {
-      "name": "Metadata tag",
+      "name": "Metadata label",
       "kind": "chip",
-      "refersTo": "tag",
-      "description": "Quiet non-interactive metadata label.",
+      "description": "Plain metadata without a badge enclosure.",
       "html": "<span class=\"ds-tag\">2027 season</span>",
-      "css": ".ds-tag{font:650 .75rem/1.55 system-ui;border-radius:4px;background:#edf1ef;padding:4px 7px;color:var(--muted,#526171)}"
+      "css": ".ds-tag{font:700 .8125rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;letter-spacing:.06em;color:#52665b}"
     },
     {
       "name": "Game panel",
       "kind": "card",
       "refersTo": "game",
-      "description": "Flat matchup surface; preview uses only existing unavailable-state copy.",
+      "description": "Square matchup surface with strong top and light bottom rules.",
       "html": "<article class=\"ds-game\"><strong>Current forecasts unavailable</strong><p>A published schedule does not confirm starting pitchers.</p></article>",
-      "css": ".ds-game{font:1rem/1.55 system-ui;color:var(--ink,#172b3d);background:var(--surface,#fff);border:1px solid var(--line,#d9dedb);border-radius:12px;padding:24px;min-width:0}.ds-game p{color:var(--muted,#526171);margin:12px 0 0}@media(max-width:700px){.ds-game{padding:20px}}"
+      "css": ".ds-game{box-sizing:border-box;font:1rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;color:#173c2d;background:#fffefa;border-top:2px solid #173c2d;border-bottom:1px solid #cbd3ce;border-radius:0;padding:1rem 1.25rem;min-width:0}.ds-game p{color:#52665b;max-width:74ch;margin:.75rem 0 0}@media(max-width:700px){.ds-game{padding:.85rem 1rem}}"
     },
     {
       "name": "Freshness notice",
       "kind": "custom",
-      "refersTo": "notice",
-      "description": "Written unavailable-state explanation on a warm surface.",
+      "description": "Compact availability text on the page canvas.",
       "html": "<aside class=\"ds-notice\"><strong>Current forecasts unavailable</strong><p>A published schedule does not confirm starting pitchers.</p></aside>",
-      "css": ".ds-notice{font:1rem/1.55 system-ui;padding:20px 24px;background:#eee9de;border-radius:10px;color:var(--warning,#795319)}.ds-notice p{color:#684b24;margin:6px 0 0;max-width:88ch}@media(max-width:700px){.ds-notice{padding:18px}}"
+      "css": ".ds-notice{font:.8125rem/1.5 system-ui,-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;margin:.8rem 0 1rem;color:#173c2d}.ds-notice strong{font-weight:650}.ds-notice p{color:#52665b;margin:.3rem 0;max-width:74ch}"
     }
   ],
   "narrative": {
-    "northStar": "Scorebook character",
-    "overview": "The existing identity combines a warm paper canvas, navy masthead and restrained green interaction states. System sans type and tabular numeric values keep matchup information readable without decorating the data. Preserve the visual relationship to the owner's NBA app while retaining the baseball context.",
+    "northStar": "A shared format, in green",
+    "overview": "Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark green ink and restrained green accents on the same cream canvas and warm surface in light mode. Dark mode keeps the green palette with a deep green canvas and pale text.",
     "keyCharacteristics": [
-      "Warm canvas and flat white game panels.",
-      "Restrained green for navigation, links and focus.",
-      "Readable system typography with aligned numerical values.",
-      "Compact summaries with expandable matchup detail."
+      "Serif page and section headings with system sans body text.",
+      "Compact ruled header and horizontal underlined tabs.",
+      "Square matchup panels with aligned tabular probabilities.",
+      "Green interaction states and explicit written availability messages."
     ],
     "rules": [],
     "dos": [
-      "**Do** preserve the warm canvas, navy masthead and restrained green interaction states.",
-      "**Do** retain visible keyboard focus and controls at least 44px high.",
-      "**Do** keep numerical comparisons aligned with tabular numerals.",
+      "**Do** preserve the reference typography, spacing and ruled geometry with the green palette.",
+      "**Do** retain visible keyboard focus, keyboard tab navigation and controls at least 44px high.",
+      "**Do** align numerical comparisons with tabular numerals and emphasize favored teams with weight as well as color.",
       "**Do** express freshness, unavailable forecasts and historical replay in words."
     ],
     "donts": [
-      "**Don't** add decorative shadows or decorative motion to the established flat system.",
+      "**Don't** replace square game panels with rounded cards or add elevation shadows.",
+      "**Don't** expand the compact header into a separate filled masthead.",
       "**Don't** encode unknown starters or stale projections only in color.",
       "**Don't** populate design previews with invented player names, scores or model results."
     ]

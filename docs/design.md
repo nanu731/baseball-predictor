@@ -1,171 +1,195 @@
 ---
 name: MLB Match Predictor
-description: A readable scorebook character for baseball matchup research.
+description: Serif headings, ruled panels and a green palette for baseball matchup research.
 colors:
-  canvas: "#f6f5f1"
-  surface: "#fff"
-  ink: "#172b3d"
-  muted: "#526171"
-  line: "#d9dedb"
+  canvas: "#f7f5f0"
+  surface: "#fffefa"
+  ink: "#173c2d"
+  muted: "#52665b"
+  line: "#cbd3ce"
   accent: "#206349"
+  control-line: "#75897e"
   warning: "#795319"
-  control-hover: "#e8eee9"
-  control-active: "#dbe6df"
-  notice: "#eee9de"
-  notice-copy: "#684b24"
-  tag: "#edf1ef"
+  soft: "#e9eee9"
+  probability-other: "#b4c5ba"
+  dark-ink: "#e6f0e9"
+  dark-muted: "#adbfaf"
+  dark-canvas: "#111f19"
+  dark-surface: "#1b2b22"
+  dark-line: "#496353"
+  dark-control-line: "#8ca995"
+  dark-accent: "#99d4ad"
+  dark-warning: "#f2c18a"
+  dark-soft: "#2a4032"
+  dark-probability-other: "#668371"
+  contrast-muted: "#274b39"
+  contrast-line: "#52665b"
+  dark-contrast-muted: "#e2efe7"
+  dark-contrast-line: "#a6beaf"
 typography:
   headline:
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-    fontSize: "2rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-.025em"
+    fontFamily: 'ui-serif, Georgia, "Times New Roman", serif'
+    fontSize: "clamp(1.7rem, 4vw, 3rem)"
+    fontWeight: 750
+    lineHeight: 1.05
+    letterSpacing: "-.035em"
   title:
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
-    fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-.02em"
+    fontFamily: 'ui-serif, Georgia, "Times New Roman", serif'
+    fontSize: "2rem"
+    fontWeight: 500
+    lineHeight: 1.15
   body:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.5
   label:
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    fontSize: ".875rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  metadata:
+    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
     fontSize: ".8125rem"
-    fontWeight: 600
-    lineHeight: 1.55
+    lineHeight: 1.5
 rounded:
-  tag: "4px"
-  control: "7px"
-  notice: "10px"
-  game: "12px"
+  control: "3px"
+  panel: "0"
 spacing:
-  xs: "4px"
-  sm: "8px"
-  compact: "12px"
-  md: "16px"
-  grid: "20px"
-  lg: "24px"
-  gutter: "28px"
-  xl: "32px"
-  section: "40px"
-  empty: "48px"
+  xs: ".3rem"
+  sm: ".5rem"
+  compact: ".75rem"
+  md: "1rem"
+  lg: "1.25rem"
+  section: "1.5rem"
+  gutter: "2rem"
 components:
   button:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "9px 14px"
-  button-hover:
-    backgroundColor: "{colors.control-hover}"
-  button-active:
-    backgroundColor: "{colors.control-active}"
+    padding: ".6rem .75rem"
   field:
     backgroundColor: "{colors.surface}"
     textColor: "{colors.ink}"
     rounded: "{rounded.control}"
-    padding: "9px 14px"
+    padding: ".6rem .75rem"
   game:
     backgroundColor: "{colors.surface}"
-    rounded: "{rounded.game}"
-    padding: "24px"
-  notice:
-    backgroundColor: "{colors.notice}"
-    textColor: "{colors.warning}"
-    rounded: "{rounded.notice}"
-    padding: "20px 24px"
-  tag:
-    backgroundColor: "{colors.tag}"
+    rounded: "{rounded.panel}"
+    padding: "1rem 1.25rem"
+  tab:
+    backgroundColor: "transparent"
     textColor: "{colors.muted}"
-    rounded: "{rounded.tag}"
-    padding: "4px 7px"
+    rounded: "{rounded.panel}"
+    padding: ".75rem 1rem"
+  tab-selected:
+    textColor: "{colors.ink}"
+  tab-hover:
+    backgroundColor: "{colors.soft}"
 ---
 
 # Design System: MLB Match Predictor
 
 ## Overview
 
-**Creative North Star: "Scorebook character"**
+**Creative North Star: "A shared format, in green"**
 
-The existing identity combines a warm paper canvas, navy masthead and restrained green interaction states. System sans type and tabular numeric values keep matchup information readable without decorating the data. Preserve the visual relationship to the owner's NBA app while retaining the baseball context.
+Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark green ink and restrained green accents on the same cream canvas and warm surface in light mode. Dark mode keeps the green palette with a deep green canvas and pale text.
 
 **Key Characteristics:**
-- Warm canvas and flat white game panels.
-- Restrained green for navigation, links and focus.
-- Readable system typography with aligned numerical values.
-- Compact summaries with expandable matchup detail.
+- Serif page and section headings with system sans body text.
+- Compact ruled header and horizontal underlined tabs.
+- Square matchup panels with aligned tabular probabilities.
+- Green interaction states and explicit written availability messages.
 
 ## Colors
 
-The frontmatter records the implemented palette; color names describe their roles rather than creating a new identity.
+The frontmatter records the implemented palette.
 
 ### Primary
-- **Accent green:** selected navigation, links, focus outlines and matchup disclosure controls.
+- **Green ink:** headings, principal text, structural rules and favored-team probabilities.
+- **Accent green:** selected-tab underline, focus outlines, chart marks and positive values.
 
 ### Neutral
-- **Warm canvas:** page background.
-- **White surface:** controls, game panels and results table.
-- **Navy ink:** masthead background and principal text.
-- **Muted slate:** descriptions, metadata and labels.
-- **Soft line:** panel borders, separators and table rows.
-- **Control hover and active:** subtle state feedback on ordinary buttons.
-- **Tag surface:** quiet metadata labels.
+- **Cream canvas and warm surface:** page background and matchup or control surfaces.
+- **Muted green:** supporting text, labels and secondary matchup values.
+- **Soft line:** dividers and table rows.
+- **Control line:** visible control boundaries and scrollbars.
+- **Soft green:** tab hover fill.
+- **Probability other:** the lighter segment of matchup probability bars.
 
 ### Status
-- **Warning ink and notice copy:** explanatory text inside the warm notice surface. Status meaning also appears in words.
+- **Warning:** unavailable market values and designated chart results. Status meaning also appears in words.
+
+### Appearance
+
+Light mode uses the unprefixed palette; dark mode uses the `dark-` equivalents. The Appearance selector offers Light, Dark and System, with System as the default. System follows the operating system preference. The selected appearance persists when browser storage is available and synchronizes across tabs. Invalid or unavailable stored preferences fall back to System.
+
+Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a cream backing with dark green ink in dark mode. Preserve the strong header rule in both appearances.
 
 ## Typography
 
-Use the system sans stack in the tokens. Headings use modest scale and tight tracking; body text keeps a comfortable line height. Supporting text ranges from (.75rem) tags and team-side labels to (.875rem) notes. Game team names use (1.125rem) at weight (650). Probability values use (1.5rem) at weight (650), with tabular numerals; on narrow screens they use (1.25rem). Main headings reduce to (1.65rem) on narrow screens.
+Page and section headings use the serif stack; body text, controls, third-level headings and numerical values use the system sans stack. Body text has tabular numerals. Third-level headings use (1.2rem) at weight (700). Supporting details use (.875rem); metadata uses (.8125rem).
+
+Team names use (1rem) at weight (550), increasing to (750) for the favored team. Probabilities use `clamp(1.8rem, 3.5vw, 2.7rem)`, line height (1), weight (500) and tracking (-.04em); favored probabilities use weight (800). Favored emphasis therefore remains visible beyond color.
+
+At and below (700px), the masthead heading becomes (1.25rem), section headings (1.65rem), team names (.95rem) and probabilities (2rem).
 
 ## Layout
 
-The outer container has a maximum width of (1256px), including side gutters of (28px), leaving a (1200px) content area. At and below (700px), gutters become (20px). The game grid uses two equal columns with a (20px) gap, then one column at that breakpoint. Panels have zero minimum width so long content can fit their grid tracks.
+The centered outer container has a maximum width of (1240px), including side gutters of (2rem). Header, navigation, content and footer share these edges. The header uses (1.25rem) top and (1rem) bottom padding with a (3px) ink rule. The brand mark is (2.7rem) square.
 
-Toolbars wrap with grouped date controls and visible field labels. Navigation remains a single horizontally scrollable row on small screens. Results tables have their own horizontal scroll container. Explanatory copy uses readable measures around (74–75ch), with notices allowing longer lines. Preserve shared container edges and the implemented spacing rhythm.
+Games use two equal columns with a (1rem) gap. Charts use two columns; market summaries use three. Archive filters use four columns. At and below (900px), charts become one column and archive filters become two.
+
+At and below (700px), gutters become (.9rem), games and market summaries become one column, and game gaps become (.75rem). The header uses (.9rem) top and (.7rem) bottom padding with a (1.75rem) brand mark. Header actions wrap onto a full-width row, with Appearance and Refresh at opposite ends when space permits. Date arrows each retain (44px) of width, with the field filling the space between them. The team filter fills its row.
+
+Navigation stays in one horizontally scrollable row. Tables and charts scroll within their own containers. Market comparison tables become labeled, two-column rows on narrow screens. Guide content and ordinary paragraphs use a maximum measure of (74ch); Guide factors remain a single text column.
 
 ## Elevation & Depth
 
-The interface has no shadows. White surfaces, quiet borders and the navy masthead provide separation. There is no decorative motion: ordinary buttons transition background and text color over (.15s); reduced-motion preference disables transitions and smooth scrolling.
+Surfaces are flat. Ink rules, light dividers and contrasting surfaces establish hierarchy without elevation shadows. The selected-tab inset shadow serves only as an underline.
+
+Interactive elements transition background color, text color and brightness over (160ms), and scale over (150ms). Hover-capable pointers receive brightness feedback; active controls scale to (.97) and darken. Reduced-motion preference removes transitions, animation, active scaling and smooth scrolling.
 
 ## Shapes
 
-Game panels and empty states use the game radius; controls have smaller, gently curved corners. Notices and tags have their own restrained radius tokens. Game panels and controls use a (1px) solid border; empty states use a dashed border. Navigation buttons have square corners and an active bottom border of (3px).
+Controls use subtly rounded corners; game panels, chart panels and tabs remain square. Game panels have a (2px) top ink rule and a (1px) bottom divider, without side borders. Chart panels have a (1px) border and a (3px) top ink rule. Metadata labels have no badge background or rounded enclosure. In dark mode only, brand and team marks have a cream backing with (4px) corners.
 
 ## Components
 
+### Header and navigation
+
+Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks of the Day, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) green inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
+
+Use tablist, tab and tabpanel semantics with `aria-selected`, linked labels and one selected tab in the tab order. Left and right arrows wrap through tabs; Home and End select the first and last tab. Keyboard selection moves focus and displays the matching panel.
+
 ### Buttons and fields
 
-White native controls use the control radius, token padding and a minimum height of (44px). Buttons use weight (600), subtle hover/active fills and half opacity when disabled. Fields retain familiar native date and select behavior. All keyboard-focusable elements use a green outline of (3px) with a (3px) offset. Date arrows remain separately labeled controls.
-
-### Navigation
-
-Muted labels sit above a shared divider. The selected section uses green text and a green bottom border; selected state also uses `aria-pressed`. Tabs use (24px) gaps, reduced to (22px) on narrow screens. Retain horizontal scrolling when the labels cannot fit.
+Native controls use visible borders, the control radius and a minimum height of (44px). Buttons use weight (650) and half opacity when disabled. Date and select fields retain native behavior and visible labels. Refresh uses a transparent background and an ink border. Keyboard focus uses a (3px) green outline with a (3px) offset.
 
 ### Game panels
 
-Use flat white panels with quiet borders and game radius. Padding reduces from (24px) to (20px) at the narrow breakpoint. Team names and tabular probabilities align across each row. Metadata tags remain quiet. Matchup disclosures have a minimum height of (44px); dividers separate supporting notes from the central matchup.
+Use square warm surfaces, token padding and top/bottom rules. At the narrow breakpoint, padding becomes (.85rem 1rem). Align each team logo, name and probability in a row. Weight and color emphasize the favored team. Probability bars are (12px) high and include a midpoint marker. Supporting notes use dividers; disclosures retain a minimum height of (44px).
 
 ### Notices and empty states
 
-Notices use the warm notice surface with warning text, plus a written explanation. Empty states span the game grid, use centered copy, a dashed border and generous padding. Preserve explicit unavailable and freshness messages; do not imply a forecast through styling alone.
+Availability notices are compact text on the page canvas, with supporting details in muted ink. Season notes sit between light horizontal rules. Empty states span the game grid and use left-aligned text with (1rem) vertical padding. Keep unavailable forecasts, freshness and historical replay explicit in words.
 
-### Results
+### Results and Guide
 
-Evidence summaries wrap; metrics use tabular numerals, right-aligned numeric columns and left-aligned first columns. The surrounding scroll container keeps wide tables within the page.
+Evidence summaries wrap. Tables use transparent backgrounds, aligned tabular values and light row dividers; numeric columns align right and first columns align left. Charts use ruled square panels. Guide sections use the readable text measure, plain headings, lists and disclosures; factor descriptions have no panel enclosure.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** preserve the warm canvas, navy masthead and restrained green interaction states.
-- **Do** retain visible keyboard focus and controls at least 44px high.
-- **Do** keep numerical comparisons aligned with tabular numerals.
+- **Do** preserve the reference typography, spacing and ruled geometry with the green palette.
+- **Do** retain visible keyboard focus, keyboard tab navigation and controls at least 44px high.
+- **Do** align numerical comparisons with tabular numerals and emphasize favored teams with weight as well as color.
 - **Do** express freshness, unavailable forecasts and historical replay in words.
 
 ### Don't:
-- **Don't** add decorative shadows or decorative motion to the established flat system.
+- **Don't** replace square game panels with rounded cards or add elevation shadows.
+- **Don't** expand the compact header into a separate filled masthead.
 - **Don't** encode unknown starters or stale projections only in color.
 - **Don't** populate design previews with invented player names, scores or model results.

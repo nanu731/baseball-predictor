@@ -2,6 +2,20 @@ import {validateEvidence,validateReplay,validateRecordedArchive,validateMarketsI
 import {evidenceSha256} from './evidence_identity.mjs';
 import {TEAM_IDS} from './static_schedule.mjs';
 const $ = id => document.getElementById(id);
+const appearance=$('appearance'),themeChoices=['light','dark','system'],systemTheme=matchMedia('(prefers-color-scheme: dark)');
+let themeChoice='system';
+try{const saved=localStorage.getItem('mlb-appearance');if(themeChoices.includes(saved))themeChoice=saved;}catch{}
+function applyAppearance(){
+  const dark=themeChoice==='dark'||(themeChoice==='system'&&systemTheme.matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#111f19':'#f7f5f0';
+  appearance.value=themeChoice;
+}
+applyAppearance();
+appearance.addEventListener('change',()=>{themeChoice=themeChoices.includes(appearance.value)?appearance.value:'system';applyAppearance();try{localStorage.setItem('mlb-appearance',themeChoice);}catch{}});
+systemTheme.addEventListener('change',()=>{if(themeChoice==='system')applyAppearance();});
+window.addEventListener('storage',event=>{if(event.key==='mlb-appearance'||event.key===null){themeChoice=themeChoices.includes(event.newValue)?event.newValue:'system';applyAppearance();}});
+
 const names = {ANA:'Los Angeles Angels',ARI:'Arizona Diamondbacks',ATL:'Atlanta Braves',BAL:'Baltimore Orioles',BOS:'Boston Red Sox',CHA:'Chicago White Sox',CHN:'Chicago Cubs',CIN:'Cincinnati Reds',CLE:'Cleveland Guardians',COL:'Colorado Rockies',DET:'Detroit Tigers',HOU:'Houston Astros',KCA:'Kansas City Royals',LAN:'Los Angeles Dodgers',MIA:'Miami Marlins',MIL:'Milwaukee Brewers',MIN:'Minnesota Twins',NYA:'New York Yankees',NYN:'New York Mets',ATH:'Athletics',PHI:'Philadelphia Phillies',PIT:'Pittsburgh Pirates',SDN:'San Diego Padres',SEA:'Seattle Mariners',SFN:'San Francisco Giants',SLN:'St. Louis Cardinals',TBA:'Tampa Bay Rays',TEX:'Texas Rangers',TOR:'Toronto Blue Jays',WAS:'Washington Nationals'};
 const featureLabels = {elo_difference:'Team strength (Elo difference)',season_win_pct_difference:'Season win percentage difference',season_run_diff_difference:'Runs per game difference',recent_run_diff_difference:'Recent form difference',rest_days_difference:'Rest days difference',prior_win_pct_difference:'Prior-season win percentage difference',prior_run_diff_difference:'Prior-season runs per game difference'};
 let evidence = null, replay = null, schedule = null, scheduleRequest = 0, replayRequest = 0, replayLoading = false, scheduleExpiryTimer = null;
@@ -30,10 +44,10 @@ function teamLogo(code){
   if(id){const image=el('img');image.alt='';image.width=40;image.height=40;image.loading='lazy';image.decoding='async';image.src=`/assets/team-logos/${id}.svg`;image.addEventListener('error',()=>image.remove());badge.append(image);}
   return badge;
 }
-function teamRow(name,side,probability,code){const row=el('div',undefined,'team-row'),label=el('div',name,'team-name');label.append(el('span',side,'team-side'));row.append(teamLogo(code),label,el('span',probability,'probability'));return row;}
+function teamRow(name,side,probability,code,favored=false){const row=el('div',undefined,`team-row${favored?' is-favored':''}`),label=el('div',name,'team-name');label.prepend(el('span',`${side}${favored?' · Favored':''}`,'team-side'));row.append(teamLogo(code),label,el('span',probability,'probability'));return row;}
 function probabilityBar(homeProbability){
-  const bar=svg('svg',{viewBox:'0 0 100 5','aria-hidden':'true',class:'probability-bar'});
-  bar.append(svg('rect',{width:100,height:5,class:'probability-away'}),svg('rect',{width:100*homeProbability,height:5,class:'probability-home'}),svg('line',{x1:50,x2:50,y1:0,y2:5,class:'probability-midpoint'}));
+  const bar=svg('svg',{viewBox:'0 0 100 5',preserveAspectRatio:'none','aria-hidden':'true',class:'probability-bar'});
+  bar.append(svg('rect',{width:100,height:5,class:`probability-away${homeProbability<.5?' is-favored':''}`}),svg('rect',{width:100*homeProbability,height:5,class:`probability-home${homeProbability>.5?' is-favored':''}`}),svg('line',{x1:50,x2:50,y1:0,y2:5,class:'probability-midpoint'}));
   return bar;
 }
 function currentGame(game){
@@ -78,8 +92,8 @@ function card(game,historical=false){
   if(!historical){article.dataset.gameId=String(game.id);article.dataset.forecastStatus=recorded?'recorded':preview?'unrecorded_preview':'unavailable';}
   if(recorded)article.dataset.forecastId=recorded.event_id;
   const probability=historical?game.home_win_probability:recorded?.home_win_probability??preview?.home_win_probability;const hasProbability=Number.isFinite(probability)&&probability>=0&&probability<=1;
-  article.append(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id));
-  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Home win chance'),el('span','Away win chance'));article.append(legend,probabilityBar(probability));}
+  article.append(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id,hasProbability&&probability>.5));
+  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Home win chance'),el('span','50%'),el('span','Away win chance'));article.append(legend,probabilityBar(probability));}
   const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt(recorded)?`public availability verified ${new Date(publicationReceipt(recorded).verified_at).toLocaleString()}`:'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
   article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:forecastNote,'game-note'));
   const detail=el('details'),summary=el('summary','See matchup details');detail.append(summary);
@@ -167,7 +181,7 @@ function recordedCard(row){
   const top=el('div',undefined,'game-top'),status={correct:'Correct',incorrect:'Incorrect',pending:'Awaiting result',excluded:'Not graded',unavailable:'No eligible recorded forecast'};
   top.append(el('span',row.official_date),el('span',status[row.score_status]??'Unavailable','tag'));article.append(top);
   const hasProbability=Number.isFinite(row.home_win_probability);
-  article.append(teamRow(names[row.away_team_id],'Away',hasProbability?pct(1-row.home_win_probability):'—',row.away_team_id),teamRow(names[row.home_team_id],'Home',hasProbability?pct(row.home_win_probability):'—',row.home_team_id));
+  article.append(teamRow(names[row.away_team_id],'Away',hasProbability?pct(1-row.home_win_probability):'—',row.away_team_id,hasProbability&&row.home_win_probability<.5),teamRow(names[row.home_team_id],'Home',hasProbability?pct(row.home_win_probability):'—',row.home_team_id,hasProbability&&row.home_win_probability>.5));
   if(hasProbability)article.append(probabilityBar(row.home_win_probability));
   if(row.home_score!==null&&row.away_score!==null)article.append(el('p',`Final: ${names[row.away_team_id]} ${row.away_score}, ${names[row.home_team_id]} ${row.home_score}.`,'game-note'));
   else article.append(el('p','No final result recorded. This game does not count as a win or loss.','game-note'));
@@ -366,7 +380,7 @@ function renderMarketGames(data){
   const root=$('market-comparison');root.replaceChildren();
   for(const game of data.games){
     const box=el('article',undefined,'game market-game');box.append(el('h3',`${names[game.away_team_id]} at ${names[game.home_team_id]}`));
-    box.append(teamRow(names[game.away_team_id],'Away · preseason model',pct(1-game.home_win_probability),game.away_team_id),teamRow(names[game.home_team_id],'Home · preseason model',pct(game.home_win_probability),game.home_team_id),probabilityBar(game.home_win_probability));
+    box.append(teamRow(names[game.away_team_id],'Away · preseason model',pct(1-game.home_win_probability),game.away_team_id,game.home_win_probability<.5),teamRow(names[game.home_team_id],'Home · preseason model',pct(game.home_win_probability),game.home_team_id,game.home_win_probability>.5),probabilityBar(game.home_win_probability));
     box.append(el('p',`Research run projection: ${names[game.away_team_id]} ${game.expected_away_runs.toFixed(2)}, ${names[game.home_team_id]} ${game.expected_home_runs.toFixed(2)}. ${data.run_model_passed?'Experimental model; no demonstrated betting return.':'Offline checks not passed; run-line and total value picks are withheld.'}`,'game-note'));
     const comparisons=game.comparisons.map(item=>({...item,bookmaker:item.bookmaker??game.bookmaker,quote_updated_at:item.quote_updated_at??game.quote_updated_at}));
     box.append(bookAvailability(comparisons),el('p','Named bookmakers, not a market consensus. Quotes may have different update times. Best saved price compares only the same side and exact line.','source'));
@@ -422,7 +436,7 @@ async function loadMarketView(view){
   finally{if(request===marketRequest)root.setAttribute('aria-busy','false');}
 }
 function show(view){
-  for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-pressed',String(id===view));}
+  for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
   if(view==='replay')loadArchive();
   else if(view==='schedule')$('status').textContent=$('games').getAttribute('aria-busy')==='true'?'Loading schedule…':scheduleSummary();
   else if(['picks','markets'].includes(view)){loadMarketView(view);setStatus(view,view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.');}
@@ -431,7 +445,15 @@ function show(view){
 }
 document.addEventListener('visibilitychange',activateSchedule);
 window.addEventListener('focus',activateSchedule);
-for(const button of document.querySelectorAll('[data-view]'))button.addEventListener('click',()=>show(button.dataset.view));
+const tabs=[...document.querySelectorAll('[data-view]')];
+for(const [index,button] of tabs.entries()){
+  button.addEventListener('click',()=>show(button.dataset.view));
+  button.addEventListener('keydown',event=>{
+    const next={ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if(next===undefined)return;
+    event.preventDefault();tabs[next].focus();show(tabs[next].dataset.view);
+  });
+}
 $('schedule-date').addEventListener('change',loadSchedule);$('team').addEventListener('change',renderSchedule);
 $('replay-date').addEventListener('change',()=>{$('archive-range').value='date';archivePage=0;renderReplay();});
 $('archive-date').addEventListener('change',()=>{$('archive-range').value='date';archivePage=0;renderArchive();});

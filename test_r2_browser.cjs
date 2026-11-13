@@ -18,7 +18,7 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
   await page.goto(base);
   await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/));
   await page.locator('#tab-method').click();
-  await page.locator('.method-copy > summary').click();
+  await page.locator('#method .method-copy > summary').click();
   assert.equal(await page.locator('#evidence-track').inputValue(),'preseason');
   assert.equal(await page.locator('#replay-track').inputValue(),'preseason');
   assert.match(await page.locator('#method-inputs').innerText(),/previous full season/);
