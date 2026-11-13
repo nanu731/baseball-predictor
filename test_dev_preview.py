@@ -6,6 +6,7 @@ import re
 import selectors
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 from urllib.error import HTTPError
@@ -69,6 +70,15 @@ class PreviewTests(unittest.TestCase):
         result = subprocess.run(['node', str(ROOT / 'dev_app.mjs'), '65536'], capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Usage:', result.stderr)
+
+    def test_missing_interpreter_reports_failure_and_removes_temporary_export(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result = subprocess.run(
+                ['node', str(ROOT / 'dev_app.mjs')], capture_output=True, text=True, timeout=10,
+                env={**os.environ, 'MLB_PYTHON': str(Path(folder) / 'missing-python'), 'TMPDIR': folder})
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('Preview failed:', result.stderr)
+            self.assertEqual(list(Path(folder).iterdir()), [])
 
 
 if __name__ == '__main__':
