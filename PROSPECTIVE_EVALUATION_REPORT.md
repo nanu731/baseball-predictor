@@ -91,43 +91,65 @@ doubleheaders, missing-source identities, invalid events/labels, future input,
 observed-start rejection and paired public membership. Their scores are not
 included in the actual report.
 
-## Primary endpoint machinery and explicit policy blockers
+## Approved primary endpoint and immutable checkpoint
 
-`prospective_endpoint.py` now supplies read-only lock verification, complete
-calendar-date checks, explicit-order first-1,000 cohort selection independent
-of forecast availability, immutable checkpoint/input binding, repeat-checkpoint
-refusal, and the already-frozen numerical gates. It reuses `block_sums` with
-14 calendar days, 10,000 draws and seed 20261112, and reports sparse calibration
-bins with Wilson intervals. Passing synthetic gates enables independent review
-only; it never promotes a model.
+Council resolved the operational choices in `PROSPECTIVE_COUNCIL_DECISION.md`.
+`prospective_endpoint_policy.json` implements that exact decision: public lock
+before January 1, 2027; fixed evidence cutoff October 4, 2027 at 00:00 UTC;
+resolved official date then ascending numeric game ID; joint timely P0/T1
+coverage; and integrity checks over every genuinely issued protocol record
+from lock publication through cutoff, including excluded and noncohort games.
+The former questions remain archived in `PROSPECTIVE_ENDPOINT_POLICY_GAPS.md`.
 
-This is **not yet an executable primary analysis**. The production adapter
-refuses inference until Council settles the operational choices recorded in
-[PROSPECTIVE_ENDPOINT_POLICY_GAPS.md](PROSPECTIVE_ENDPOINT_POLICY_GAPS.md): cohort
-ordering, the single checkpoint and correction cutoff, the coverage population,
-and the integrity-failure population. Even a supplied checkpoint currently
-returns `checkpoint_trigger_policy_not_implemented` after the prerequisite
-checks; no invented trigger opens inference. The single-checkpoint creation,
-immutable storage/publication, and trigger adapter must be implemented against
-that decision before the final source freeze. A read-only function cannot itself
-provide the persistent one-time analysis record.
+`prospective_endpoint.finalize_checkpoint(root)` is the idempotent operator
+entry point. It refuses to create a checkpoint before cutoff or without a
+verified lock. It reconstructs the latest retained first-parent Git commit
+made by cutoff, excluding uncommitted/later working-tree changes. Complete
+witnesses are required for every date from January 1 through the final verified
+regular-season date. Data's timestamped calendar verifier requires official
+source evidence attesting that final date after the season; unsupported or
+unfinished extensions, unknown eligibility and fewer than 1,000 eligible games
+remain insufficient evidence. No forecast-presence filter selects the cohort.
 
-There is no actual `prospective_lock.json`, approved endpoint policy, or primary
-checkpoint. Actual JSON therefore reports `missing_operational_lock`, the
-specific policy decisions required, and `promotion: false`. The lock verifier
-requires exact committed model/runtime/protocol/decision hashes and receipt
-membership for the lock bytes before the first pitch in archived opening-night
-schedule evidence. Runtime changes and missing/late publication proof refuse
-the lock. It never substitutes the March 25 metadata start for opening night.
+One atomic, exclusive write retains the private checkpoint, including raw-file
+hashes, complete witnesses and ledger prefixes through the evidence commit,
+lock/calendar identities, exact input-report hash, ordered cohort and selected
+forecast/outcome IDs, integrity scan and assessment. It never replaces a result.
+A retry returns the original checkpoint without rerunning the bootstrap.
+The operator must retain this file and the bound private Git history before
+publication. See `PROSPECTIVE_CHECKPOINT_CONTRACT.md` for exact paths and APIs.
+Trusted writer clocks and append-only Git history are operational assumptions;
+hashes alone are not external time attestations.
 
-The endpoint tests use explicit **synthetic-only** ordering/checkpoint choices;
-they do not adopt a prospective policy. Tests cover selection/missing forecasts,
-date gaps, unavailable completion-time evidence, ambiguous ties, bad snapshot
-binding, repeated analysis, incomplete samples, missing/changed/unpublished
-locks, paired interval/gate failures and passing gates without promotion. Git
-source lookups in the synthetic lock test are mocked; there is no actual
-pre-opening lock publication to test. All 43 checks passed for this extension:
-the earlier 31 checks, eight endpoint checks and four existing robustness checks.
+The production assessment uses the existing 14-calendar-day block routine,
+10,000 draws and seed 20261112. All original log-loss, Brier, ECE and coverage
+thresholds remain unchanged. Reports include P0/T1/joint coverage, month/team/
+status counts, P0 available-case scores, matched scores, sparse calibration bins
+and Wilson intervals. Passing only enables independent review, never automatic
+promotion. Invalid source provenance fails closed rather than certifying zero
+integrity failures. Late-but-prestart records miss timeliness without being
+classified as after-start issuance.
+
+Routine reports read the archived primary result. Later outcome corrections
+appear as audit differences without another significance test. Later integrity
+discoveries may withdraw review eligibility. A changed checkpoint or lock fails
+validation. The actual archive still has no operational lock, no primary
+checkpoint, no T1 forecasts and no resolved outcomes; it remains insufficient
+and unpromoted. No actual lock is created until the final runtime source freeze.
+
+Synthetic tests exercise fixed-cutoff refusal, ordering independent of forecasts,
+full calendar gaps, unfinished extensions, canonical lock identity and receipt
+rules, full-window violations, atomic/idempotent persistence, audit-only later
+corrections, review withdrawal and passing numerical gates without promotion.
+A real temporary Git archive test proves that uncommitted later input is not
+read into the frozen snapshot. All fixture forecasts, locks and checkpoints
+remain isolated from the actual archive.
+
+Validation: 78 integrated checks passed across endpoint, evaluator, expected
+schedule, publication membership, capture, robustness, calendar, operator and
+export suites. The final checkpoint retention safeguards also passed the
+13-test endpoint suite. Synthetic operator tests include an intentional rejected
+non-fast-forward push to a temporary local remote; no production push occurred.
 
 ## Remaining limits
 

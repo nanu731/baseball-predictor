@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "approved",
+  "decision_evidence_path": "PROSPECTIVE_COUNCIL_DECISION.md",
+  "public_lock_deadline": "2027-01-01T00:00:00Z",
+  "evidence_cutoff": "2027-10-04T00:00:00Z",
+  "coverage_start": "2027-01-01",
+  "initial_regular_season_end": "2027-09-26",
+  "cohort_order": ["official_date", "game_id"],
+  "required_completed_games": 1000,
+  "checkpoint_and_corrections": "single_fixed_cutoff_latest_durably_observed_corrections",
+  "coverage_population": "joint_pair",
+  "integrity_population": "all_issued_protocol_records_from_lock_publication_through_cutoff",
+  "later_corrections": "audit_only_no_new_primary_test",
+  "later_integrity_discoveries": "may_withdraw_review_eligibility",
+  "promotion": "independent_review_only_never_automatic"
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evaluated_as_of": "2026-11-12T23:20:38.685134+00:00",
+  "evaluated_as_of": "2026-11-13T00:56:32.793101+00:00",
   "status": "insufficient_evidence",
   "coverage_scope": "selected_observed_dates",
   "covered_dates": [
@@ -32,12 +32,8 @@
     "status": "insufficient_evidence",
     "promotion": false,
     "required_completed_games": 1000,
-    "policy_decisions_required": [
-      "cohort_order",
-      "checkpoint_and_corrections",
-      "coverage_population",
-      "integrity_population"
-    ],
+    "policy_decisions_required": [],
+    "evidence_cutoff": "2027-10-04T00:00:00Z",
     "reason": "missing_operational_lock"
   },
   "archive": {

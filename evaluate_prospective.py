@@ -213,7 +213,7 @@ def evaluate(manifest, observations, outcomes, p0, t1, memberships, identities, 
             "rejected_forecasts": rejected, "games": games}
 
 
-def evaluate_root(root=ROOT, as_of=None):
+def evaluate_root(root=ROOT, as_of=None, *, include_primary=True):
     from expected_schedule import expected_schedule_manifest
     from publication_membership import verified_membership
 
@@ -234,8 +234,9 @@ def evaluate_root(root=ROOT, as_of=None):
         raise ValueError("Inputs changed during evaluation; retry against a stable archive")
     result["input_sha256"] = {name: digest(content) for name, content in inputs.items()}
     result["model_identities"] = identities
-    from prospective_endpoint import read_primary_status
-    result["primary_endpoint"] = read_primary_status(result, root)
+    if include_primary:
+        from prospective_endpoint import read_primary_status
+        result["primary_endpoint"] = read_primary_status(result, root)
     return result
 
 
