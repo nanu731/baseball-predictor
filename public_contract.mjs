@@ -164,7 +164,7 @@ export function validatePicksDay(data){
     const quoteIds=new Set();
     for(const item of row.comparisons){
       if(data.schema_version===2){
-        requireValue(({draftkings:'DraftKings',fanduel:'FanDuel',fanatics:'Fanatics'})[item.bookmaker_key]===item.bookmaker&&typeof item.bookmaker==='string','named bookmaker');
+        requireValue(({draftkings:'DraftKings',fanduel:'FanDuel'})[item.bookmaker_key]===item.bookmaker&&typeof item.bookmaker==='string','named bookmaker');
         requireValue(finite(Date.parse(item.quote_updated_at))&&Date.parse(item.quote_updated_at)<=Date.parse(data.issued_at)&&Date.parse(data.issued_at)-Date.parse(item.quote_updated_at)<=3600000,'dated bookmaker quote');
       }
       const quoteId=JSON.stringify([item.bookmaker_key,item.market,item.side]);

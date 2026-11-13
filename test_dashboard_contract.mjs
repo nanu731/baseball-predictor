@@ -45,6 +45,7 @@ test('multiple bookmakers retain their own paired lines, prices and timestamps',
   for(const change of [
     x=>x.games[0].comparisons[2].bookmaker='DraftKings',
     x=>x.games[0].comparisons[3].bookmaker_key='unsupported',
+    x=>Object.assign(x.games[0].comparisons[2],{bookmaker_key:'fanatics',bookmaker:'Fanatics'}),
     x=>x.games[0].comparisons[2].quote_updated_at='2027-04-01T10:00:00Z',
     x=>x.games[0].comparisons[3].quote_updated_at='2027-04-01T11:57:00Z',
     x=>x.games[0].comparisons.push({...x.games[0].comparisons[0]}),
