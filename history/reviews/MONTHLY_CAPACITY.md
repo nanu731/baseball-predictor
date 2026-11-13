@@ -6,11 +6,13 @@ Observed 2026-11-13 UTC. Source configuration: `bee0133`, `.github/workflows/for
 
 The Brain inspected the authenticated GitHub billing UI at approximately 03:55–03:57 UTC. It displayed **GitHub Free, $0.00/month**, November gross metered usage **$0.65**, and included-usage discounts **$0.65**. The Actions budget row displayed **$0.00 spent / $0.00 budget, Usage blocked**. These are operator-observed account facts; independent reviewers did not necessarily inspect that screen. The total usage display is not a reservation of remaining capacity for this project, and can lag new runs.
 
+At approximately **04:14 UTC**, the fully loaded Actions panel specifically displayed **Compute: $0.59 used / $12.00 included**, **Actions storage: 0 GB used / 0.5 GB included**, and **$0 billable usage**. Displayed compute headroom was therefore **$11.41**, before any reporting lag or subsequent work. This uses the compute field, not the distinct $0.65 gross total. The retained release reviewer could not open IAB in their context; these observations remain attributed to the Brain unless separately inspected by audit.
+
 Current [GitHub included-usage documentation](https://docs.github.com/en/billing/reference/product-usage-included) specifies **$12/month included compute** for GitHub Free, shared with other eligible account compute, plus 500 MB Actions storage. Current [runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing) gives Linux two-core x64 **$0.006/minute**, rounding each job up to a whole minute. The monetary allowance is included usage, not authorization to spend cash. Other repositories, manual runs, failed jobs and retries compete for it. Recheck provider rules before 2027 operation; this report cannot freeze future pricing.
 
 ## Schedule accounting
 
-There are four scheduled job opportunities per UTC day. The guard runs before checkout/install: January 2–March 23 allows only the 12:17 job; March 24–October 4 allows all four. Outside that window, the scheduled job still executes its guard if automation remains enabled. October 4 is checkpoint-only, not ordinary collection. Delayed/dropped scheduling can reduce actual executions and coverage; the table does not assume all opportunities succeed.
+There are four scheduled job opportunities per UTC day. The guard runs before checkout/install: January 2–March 23 allows only the 12:17 job; March 24–October 4 allows all four. Outside that window, the scheduled job still executes its guard if automation remains enabled. Of October's 16 allowed jobs, **12 are collection opportunities and four are checkpoint-only**. Delayed/dropped scheduling can reduce actual executions and coverage; the table does not assume all opportunities succeed.
 
 | 2027 month | Scheduled opportunities | Allowed past window guard | Guard-only opportunities |
 | --- | ---: | ---: | ---: |
