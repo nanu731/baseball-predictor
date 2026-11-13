@@ -107,3 +107,37 @@ reconciliation work and primary-checkpoint bootstrap are separately excluded
 from that benchmark. Local reconciliation evidence and actual publication
 trials are separate measurements; their timings are not combined into a claimed
 hosted full-season observation. The original failed baseline remains preserved.
+
+## Actual revised-lock publication and recovery
+
+[Publication run 43356113726](https://github.com/nanu731/baseball-predictor/actions/runs/43356113726)
+passed the release suite but stopped at the strict served-byte check after
+deployment. At 03:02:22 UTC, `/api/model.json` still matched the earlier R3
+release instead of the intended source. Its durable intent and exact source
+`ce2ee255c365afd5fda5f49e63b87f16bd32af49` were preserved. No receipt was
+invented and no validation check was relaxed.
+
+[Recovery run 43356579265](https://github.com/nanu731/baseball-predictor/actions/runs/43356579265)
+passed at 03:05:27–03:06:52 UTC (85 seconds). It first verified the already
+deployed pending source against the same version
+`44195004-e158-4d26-a6e7-6222e0caf1d3`, without redeploying it, at
+`2026-11-13T03:06:28.998Z`. That is the first genuine verification of revised
+lock hash `713d260e13952ded34f7cc07a23f18dd3abf76bb76090f7a5731c07d455ce8e8`.
+The earlier unpublished draft `90a572ac...` remains in Git history; it was
+replaced before publication to bind the validation optimization.
+
+The same recovery run then published the report incorporating that receipt.
+The final live source is `0a328338f565166ab34c21e3aab5183605750002`, provider
+version `238db27e-df4f-4056-84d1-570112050f02`, deployment
+`970184f4-f503-4ad4-b108-1e4a09df8e4f`, verified at
+`2026-11-13T03:06:47.727Z`. The separate final receipt/evidence commit is
+`dbaf08397d59c8045a158ca4d2e1c7a4054ad720`. All 18 public assets and required
+headers matched their immutable source export; no pending intent remains.
+The exact publication instant remains unknown (`published_at: null`).
+
+The new lock binds 26 files from `f7e566af40d5c924870942ffdb6511a0eb519cc6`
+and preserves the original integrity anchor `2026-11-13T01:24:39.545Z`.
+`R3_REMEDIATION_RELEASE_MANIFEST.json` records the new release separately from
+the original R3 manifest. The report correctly remains `awaiting_fixed_cutoff`:
+five actual P0 forecasts, no T1 forecasts and no 2027 outcomes. Independent
+follow-up acceptance and the requested review-score gate remain separate.
