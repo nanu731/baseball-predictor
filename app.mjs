@@ -189,7 +189,7 @@ function renderArchive(){
 async function loadArchive(){
   const historical=$('archive-mode').value==='historical';$('recorded-controls').hidden=historical;$('replay-controls').hidden=!historical;$('archive-records').hidden=historical;$('replay-games').hidden=!historical;
   ++archiveRequest;
-  if(historical){archiveRange(replay?.map(row=>row.official_date)??[],'historical');await loadReplay();return;}
+  if(historical){if(replay)archiveRange(replay.map(row=>row.official_date),'historical');await loadReplay();return;}
   const request=archiveRequest;archiveReady=false;$('archive-chart').replaceChildren();empty($('archive-records'),'Loading recorded forecasts…','Checking the saved archive identity.');$('archive-records').setAttribute('aria-busy','true');
   try{
     if(!evidence?.recorded_archive_sha256)throw new Error('The recorded archive is unavailable in this release.');
