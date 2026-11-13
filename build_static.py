@@ -197,6 +197,42 @@ def public_evaluation():
                          'games', 'input_sha256', 'model_identities'))
 
 
+def public_operations():
+    from capture_forecasts import timestamp
+    from operate import pending_intent
+    workflow = ROOT / '.github/workflows/forecast.yml'
+    configured = workflow.is_file() and '\n  schedule:\n' in workflow.read_text()
+    result = {'schema_version': 1, 'schedule_configured': configured, 'activation': 'unverified',
+              'capture_status': 'unavailable', 'last_attempt': None, 'continuous_service_guaranteed': False}
+    journal = ROOT / 'operation_journal.jsonl'
+    status_path = ROOT / 'operation_status.json'
+    if not journal.is_file():
+        return result
+    try:
+        pending_intent(ROOT)  # Reuse the writer's journal identity and publication-order checks.
+        rows = [json.loads(line) for line in journal.read_text().splitlines()]
+        attempts = [row for row in rows if row['kind'] == 'capture_attempt']
+        if not attempts and not status_path.exists():
+            result['capture_status'] = 'no_attempt_recorded'
+            return result
+        status = json.loads(status_path.read_bytes())
+        moment = timestamp(status['attempted_at'])
+        if (not attempts or attempts[-1]['summary'] != status or status['schema_version'] != 1
+                or status['mode'] != 'scheduled_attempt' or moment > datetime.now(timezone.utc)
+                or not timestamp('2027-01-02T00:00:00Z') <= moment < timestamp('2027-10-05T00:00:00Z')
+                or timestamp(attempts[-1]['recorded_at']) < moment
+                or timestamp(attempts[-1]['recorded_at']) > datetime.now(timezone.utc)
+                or status['operating_window'] != ['2027-01-02', '2027-10-04']
+                or status['status'] not in ('observed', 'partial', 'checkpoint_only')
+                or status['continuous_service_guaranteed'] is not False):
+            raise ValueError('Operation evidence does not agree')
+        result.update(capture_status='attempt_recorded', last_attempt={
+            'attempted_at': status['attempted_at'], 'status': status['status']})
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        pass
+    return result
+
+
 def forecast_days(archive, memberships, receipts):
     rows = archive['forecasts'] + archive['observations'] + archive['outcomes']
     result = {}
@@ -268,6 +304,7 @@ def build(output):
         'experimental_research': public_research(),
         't1_forecast_archive': public_shadow(),
         'prospective_evaluation': public_evaluation(),
+        'operations': public_operations(),
     }
     from publication_membership import verified_membership
     evidence['publication_membership'] = verified_membership(ROOT)

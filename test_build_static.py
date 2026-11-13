@@ -1,5 +1,6 @@
 """Check the actual export and reject nested private provenance."""
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
@@ -9,8 +10,53 @@ import build_static
 import deploy_static
 import deploy_app
 
+# Original manual forecasts from frozen release 6b3634d; later archives may grow.
+ORIGINAL_MANUAL_IDS = {
+    '7b2502c6f0b82c0ec405b6ab5d37ca69f0dc09f3a192c59bc7cfc2f11f9b6f00',
+    'c453c69ff7ff10a807f9c72d36fc0ff2d4aca4c5f1b9b5d8f4965c397f1b6a2d',
+    'c11d73aadf1e6b6d65f054aec183dc26c42694fbc09069bc8ed12edb38390579',
+    '70ad811b35d4f5ac1fc9ccc6afcccbe74f24971c7fca905cbd84d1cbabf69f47',
+    '3cf3749c58a3ec4519f57bfd085cbcd0d87d6199962b013da9338dbc40535ed5',
+}
+
 
 class StaticExportTest(unittest.TestCase):
+    def test_public_operation_status_requires_matching_actual_attempt_evidence(self):
+        from operate import append_event, encoded
+        moment=datetime(2027,4,2,tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);workflow=root/'.github/workflows';workflow.mkdir(parents=True)
+            (workflow/'forecast.yml').write_text('on:\n  schedule:\n    - cron: synthetic\n')
+            with patch.object(build_static,'ROOT',root), patch.object(build_static,'datetime',wraps=datetime) as clock, patch('operate.now',return_value=moment):
+                clock.now.return_value=moment
+                result=build_static.public_operations()
+                self.assertTrue(result['schedule_configured'])
+                self.assertEqual(result['activation'],'unverified')
+                self.assertEqual(result['capture_status'],'unavailable')
+                append_event('publication_intent',root,source_commit='a'*40)
+                self.assertEqual(build_static.public_operations()['capture_status'],'no_attempt_recorded')
+                status={'schema_version':1,'mode':'scheduled_attempt','attempted_at':'2027-04-01T12:00:00Z',
+                        'operating_window':['2027-01-02','2027-10-04'],'status':'partial',
+                        'continuous_service_guaranteed':False,'private':'DO_NOT_EXPORT',
+                        'attempts':[{'private':'DO_NOT_EXPORT'}]}
+                (root/'operation_status.json').write_bytes(encoded(status))
+                self.assertEqual(build_static.public_operations()['capture_status'],'unavailable')
+                append_event('capture_attempt',root,summary=status)
+                result=build_static.public_operations()
+                self.assertEqual(result['capture_status'],'attempt_recorded')
+                self.assertEqual(result['last_attempt'],{'attempted_at':status['attempted_at'],'status':'partial'})
+                self.assertNotIn('DO_NOT_EXPORT',json.dumps(result))
+                self.assertFalse(result['continuous_service_guaranteed'])
+                (root/'operation_status.json').write_bytes(encoded({**status,'status':'observed'}))
+                self.assertEqual(build_static.public_operations()['capture_status'],'unavailable')
+                (root/'operation_status.json').write_bytes(encoded(status))
+                clock.now.return_value=datetime(2026,11,12,tzinfo=timezone.utc)
+                self.assertEqual(build_static.public_operations()['capture_status'],'unavailable')
+                clock.now.return_value=moment
+                journal=root/'operation_journal.jsonl'
+                journal.write_text(journal.read_text().replace('DO_NOT_EXPORT','changed'))
+                self.assertEqual(build_static.public_operations()['capture_status'],'unavailable')
+
     def test_optional_lock_is_absent_or_copied_as_exact_validated_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);api=root/'api';api.mkdir()
@@ -52,10 +98,19 @@ class StaticExportTest(unittest.TestCase):
     def test_export_is_static_and_has_real_both_model_results(self):
         with tempfile.TemporaryDirectory() as folder:
             output = build_static.build(folder)
+            read_ledger=lambda name:[json.loads(line) for line in (build_static.ROOT/name).read_text().splitlines()]
+            actual={key:read_ledger(name) for key,name in [('forecasts','forecast_ledger.jsonl'),
+                    ('observations','game_observations.jsonl'),('outcomes','outcome_ledger.jsonl')]}
             names = {str(path.relative_to(output)) for path in output.rglob('*') if path.is_file()}
-            self.assertEqual(names, {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs',
+            expected = {'index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs',
                                     'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/t1-forecasts.json', 'api/prospective-evaluation.json', 'api/publication-membership.json', 'api/replay-daily.json', 'api/replay-preseason.json',
-                                    '_headers', '404.html', 'api/forecast-days/2027-04-01.json'})
+                                    '_headers', '404.html'}
+            expected.update(f"api/forecast-days/{row['official_date']}.json" for rows in actual.values() for row in rows)
+            lock = build_static.ROOT / 'prospective_lock.json'
+            if lock.exists():
+                expected.add('api/prospective-lock.json')
+                self.assertEqual((output/'api/prospective-lock.json').read_bytes(), lock.read_bytes())
+            self.assertEqual(names, expected)
             data = json.loads((output / 'api/model.json').read_text())
             self.assertNotIn('/Users/', json.dumps(data))
             archive=json.loads((output / 'api/forecasts.json').read_text())
@@ -64,15 +119,19 @@ class StaticExportTest(unittest.TestCase):
             self.assertLess((output / 'api/model.json').stat().st_size, 512_000)
             self.assertNotIn('forecast_archive', data)
             self.assertNotIn('publication_receipts', data)
-            self.assertEqual(len(archive['forecasts']), 5)
-            self.assertEqual(len(archive['observations']), 8)
+            for key,rows in actual.items():
+                self.assertEqual([row['event_id'] for row in archive[key]], [row['event_id'] for row in rows])
             self.assertEqual(archive['capture_mode'], 'manual_selected_date')
-            self.assertEqual(shadow['forecasts'], [])
-            self.assertEqual(shadow['capture_status']['status'], 'not_ready')
-            self.assertEqual(len(members), 5)
-            self.assertTrue(all(row['verified_at']=='2026-11-12T18:54:53.229Z' for row in members))
-            self.assertEqual(data['prospective_evaluation']['archive']['resolved_game_outcomes'], 0)
-            self.assertIsNone(data['prospective_evaluation']['paired_scores']['preseason_prior'])
+            self.assertEqual([row['event_id'] for row in shadow['forecasts']], [row['event_id'] for row in read_ledger('t1_forecast_ledger.jsonl')])
+            actual_status=json.loads((build_static.ROOT/'t1_capture_status.json').read_text())
+            self.assertEqual(shadow['capture_status']['status'], actual_status['status'])
+            original=[row for row in members if row['forecast_event_id'] in ORIGINAL_MANUAL_IDS]
+            self.assertEqual({row['forecast_event_id'] for row in original}, ORIGINAL_MANUAL_IDS)
+            self.assertTrue(all(row['verified_at']=='2026-11-12T18:54:53.229Z' for row in original))
+            report=json.loads((build_static.ROOT/'prospective_evaluation.json').read_text())
+            self.assertEqual(data['prospective_evaluation']['archive'], report['archive'])
+            if not actual['outcomes']:
+                self.assertIsNone(data['prospective_evaluation']['paired_scores']['preseason_prior'])
             self.assertNotIn('team_state', data['artifact'])
             research=data['experimental_research']
             self.assertEqual(research['promotion'], 'none')
