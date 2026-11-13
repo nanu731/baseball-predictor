@@ -120,8 +120,21 @@ def schedule_games(payload, selected_date, *, allow_resumed=False):
 def load_artifact(root=ROOT):
     path = "preseason_artifact.json"
     content = (root / path).read_bytes()
-    commit = subprocess.check_output(["git", "log", "-1", "--format=%H", "--", path], cwd=root, text=True).strip()
-    tracked = subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=root)
+    history_path, source_commit = os.environ.get("MLB_HISTORY_REPOSITORY"), os.environ.get("MLB_SOURCE_COMMIT")
+    if bool(history_path) != bool(source_commit):
+        raise ValueError("Immutable preseason validation requires both history repository and source commit")
+    history = Path(history_path) if history_path else root
+    if source_commit:
+        if not re.fullmatch(r"(?:[a-f0-9]{40}|[a-f0-9]{64})", source_commit):
+            raise ValueError("Preseason source must be a full immutable commit")
+        resolved = subprocess.check_output(["git", "rev-parse", "--verify", f"{source_commit}^{{commit}}"],
+                                           cwd=history, text=True).strip()
+        if resolved != source_commit:
+            raise ValueError("Preseason source commit identity mismatch")
+    revision = [source_commit] if source_commit else []
+    commit = subprocess.check_output(["git", "log", "-1", "--format=%H", *revision, "--", path],
+                                     cwd=history, text=True).strip()
+    tracked = subprocess.check_output(["git", "show", f"{source_commit or commit}:{path}"], cwd=history)
     if not commit or tracked != content:
         raise ValueError("Capture requires the unchanged, committed preseason artifact")
     return json.loads(content), {"artifact_sha256": digest(content), "artifact_git_commit": commit,

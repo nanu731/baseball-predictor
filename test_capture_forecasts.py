@@ -1,6 +1,8 @@
 import copy
 import json
+import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -220,6 +222,45 @@ class CaptureTests(unittest.TestCase):
         with patch("capture_forecasts.subprocess.check_output", side_effect=["b" * 40, b"old model"]):
             with self.assertRaisesRegex(ValueError, "unchanged, committed"):
                 load_artifact(self.root)
+
+    def test_immutable_artifact_context_pins_source_and_original_artifact_commit(self):
+        history, snapshot = self.root / "history", self.root / "snapshot"
+        history.mkdir()
+        snapshot.mkdir()
+        def git(*args):
+            return subprocess.check_output(["git", "-c", "user.name=Synthetic Test", "-c",
+                "user.email=synthetic@example.invalid", "-c", "commit.gpgsign=false", *args],
+                cwd=history, stderr=subprocess.PIPE, text=True).strip()
+        git("init", "-q")
+        path = "preseason_artifact.json"
+        content = encoded(self.model)
+        (history / path).write_bytes(content)
+        git("add", path)
+        git("commit", "-qm", "Record synthetic artifact")
+        artifact_commit = git("rev-parse", "HEAD")
+        (history / "source-marker").write_text("synthetic source revision")
+        git("add", "source-marker")
+        git("commit", "-qm", "Record synthetic source revision")
+        source = git("rev-parse", "HEAD")
+        (history / path).write_bytes(encoded(artifact(.7)))
+        git("commit", "-qam", "Change later synthetic artifact")
+        (snapshot / path).write_bytes(content)
+        context = {"MLB_HISTORY_REPOSITORY": str(history), "MLB_SOURCE_COMMIT": source}
+        with patch.dict(os.environ, context):
+            loaded, identity = load_artifact(snapshot)
+            self.assertEqual(loaded, self.model)
+            self.assertEqual(identity["artifact_git_commit"], artifact_commit)
+            self.assertNotEqual(identity["artifact_git_commit"], source)
+            (snapshot / path).write_bytes((history / path).read_bytes())
+            with self.assertRaisesRegex(ValueError, "unchanged, committed"):
+                load_artifact(snapshot)
+        (snapshot / path).write_bytes(content)
+        for overrides in ({"MLB_SOURCE_COMMIT": ""}, {"MLB_HISTORY_REPOSITORY": ""},
+                          {"MLB_SOURCE_COMMIT": "HEAD"}, {"MLB_SOURCE_COMMIT": "a" * 41},
+                          {"MLB_SOURCE_COMMIT": "0" * 40}, {"MLB_HISTORY_REPOSITORY": str(snapshot)}):
+            with self.subTest(overrides=overrides), patch.dict(os.environ, {**context, **overrides}):
+                with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                    load_artifact(snapshot)
 
 
 if __name__ == "__main__":
