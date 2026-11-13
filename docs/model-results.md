@@ -80,10 +80,12 @@ underestimated it. No post-holdout calibration adjustment was made.
 
 ## What was selected before the test
 
-[MODEL_PLAN.md](../MODEL_PLAN.md) was committed as `45a4d69` before fitting.
+The original daily plan was committed as `45a4d69` before fitting; its
+[evaluation design](evaluation.md#original-2025-test) is summarized in the current guide.
 Daily validation selection was committed as `cde092f`.
-[MODEL_PRESEASON_PLAN.md](../MODEL_PRESEASON_PLAN.md) was committed as `3d6db03`
-before either test opened; preseason code/selection was committed as `5e32102`.
+The original preseason plan was committed as `3d6db03` before either test opened;
+preseason code/selection was committed as `5e32102`. Original plan bytes and
+hashes remain available in Git history.
 The additional track was frozen before 2025 evaluation.
 
 Daily candidate comparison: 17 configurations across home-frequency, Elo,

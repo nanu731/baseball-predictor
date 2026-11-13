@@ -12,8 +12,9 @@ plans, selections, coefficients, metrics and replay files remain unchanged.
 
 ## Frozen method and decision sequence
 
-Final plan [MODEL_RESET_PLAN.md](../MODEL_RESET_PLAN.md), commit `fca6aeb`, superseded
-an untrained five-feature/Elo draft. Only the final three-feature candidate was
+The [three-feature T1 specification](model.md#t1-seasonal-reset-daily-challenger)
+was frozen in commit `fca6aeb`, superseding an untrained five-feature/Elo draft.
+The original plan remains in Git history. Only the final three-feature candidate was
 fitted. Implementation commit `2c848e7` precedes the 2023/2024 fit; development
 results and criteria were committed as `1f6bdc3` before the exploratory 2025 run.
 No P1/P2, pitcher, Elo or hyperparameter tournament was performed.
@@ -182,8 +183,8 @@ completed outcomes and explicit exclusions, including genuine empty dates. Every
 outcome observation must precede its batch witness, which must precede the actual
 forecast cutoff. Missing/unknown/unsettled data yields unavailable daily scoring;
 App may issue the separately labeled P0 fallback. The model does not itself
-verify a remote source merely because a caller supplies a SHA-256 string: Data
-owns the archived-source/coverage witness validation.
+verify a remote source merely because a caller supplies a SHA-256 string:
+the collector validates archived sources and coverage witnesses.
 
 Postponement history is preserved but allows the same event ID to complete once
 when rescheduled. Suspended, cancelled, tied, forfeited and upheld-protest games
@@ -218,7 +219,7 @@ Files: `reset_development.json`, `reset_development_predictions.json`,
 `reset_exploratory_2025.json`, `reset_exploratory_predictions.json`,
 `reset_artifact.json`, `train_reset.py`, `test_reset.py`, and the frozen plan.
 The already-approved original-model uncertainty supplement remains separate in
-ROBUSTNESS_REPORT.md/robustness_metrics.json. New scripts reuse existing free
+[the uncertainty supplement](uncertainty.md) and `robustness_metrics.json`. New scripts reuse existing free
 Python dependencies; no paid data/services or packages were added.
 
 ## Prospective decision remains future work

@@ -2,6 +2,9 @@
 
 Discovered 2026-11-13 UTC during the requested full-transaction rehearsal. The earlier partial benchmarks exported inside a Git checkout; they did not exercise this failure in an immutable extracted source tree.
 
+This record describes the dated repair and publications below. See
+[release notes](releases.md) for subsequent changes.
+
 ## Reproduced failure
 
 The one-day synthetic fixture `/private/tmp/mlb-transaction-smoke-002` was prepared from source `dbb41e9f6c064fa01c902ddff5f9497c5e7cfa4e`, with 15 base games, actual frozen model scoring and 910 internally validated prior-date witnesses. Fixture construction reached the real `operate.build_source` → Node `rebuildExport` → extracted Python `build_static` path.
@@ -17,11 +20,21 @@ subprocess.CalledProcessError ... exit status 128
 
 The complete failed preparation log remains at `/private/tmp/mlb-transaction-smoke-002-transaction-support/preparation.log`. This is a genuine correctness defect in the prospective nonempty publication path, not an observed production outage: the actual public archive still has zero T1 forecasts. No synthetic row or receipt was published.
 
-## Required repair and acceptance
+## Implemented validation
 
-Use the existing immutable source/history context for the shared artifact loader, with a full immutable commit and exact byte/provenance verification. Preserve normal capture behavior and reject incomplete or invalid context, missing history and altered artifact bytes. Do not insert a fake `.git` directory, bypass validation or make the benchmark return constant success.
+The shared artifact loader uses the immutable source/history context, verifies a
+full immutable commit and exact artifact bytes, and preserves normal capture
+behavior. Incomplete or invalid context, missing history and altered bytes are
+rejected. Extracted source trees do not need a fabricated `.git` directory or a
+validation bypass.
 
-Data owns the minimal loader repair and regressions, including a genuinely nonempty archived-source build. Implementation owns the unchanged full-transaction harness. The repair changes a lock-bound runtime file; before production use, create a pre-2027 superseding lock with its own actual public receipt and preserved prior lineage. Keep both models, training artifacts, numerical policy, cohort, cutoff and original integrity anchor unchanged. The appended decision is in [the existing revision decision](../CORRECTION_DISCOVERY_DECISION.md).
+A nonempty archived-source regression exercises the loader; the full-transaction
+harness exercises extraction, publication and recovery with the real validators.
+The repaired runtime was bound into a pre-2027 superseding lock with its own
+public verification receipt and preserved lineage. Model artifacts, numerical
+policy, cohort, cutoff and original integrity anchor were unchanged. Current
+[publication and recovery rules](operations.md#durable-publication-sequence) and
+[evaluation policy](evaluation.md#prospective-2027-endpoint) describe the contract.
 
 Status at this initial record: repair and full-transaction rerun pending. This initial entry did not establish deployment; subsequent publication evidence is recorded below.
 

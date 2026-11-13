@@ -84,7 +84,12 @@ These are not hypothetical distinctions in public data: FiveThirtyEight explicit
 
 ### 3. Use seasons in order
 
-The current experiment follows the frozen [MODEL_PLAN.md](../MODEL_PLAN.md): the collector has verified Retrosheet game-log availability for 2015–2025, while 2026 logs are not yet released. The implemented experiment therefore uses **2025 as its final holdout**, not as another development season. This is a narrower, currently available version of the preferred eventual 2026 evaluation.
+The original daily plan was committed as `45a4d69` before fitting; the current
+[evaluation guide](evaluation.md#original-2025-test) summarizes its design.
+Retrosheet logs for 2015–2025 were available when that experiment was designed.
+It reserved **2025 for the original final test**. That test has since been opened,
+so later studies must treat 2025 as used data. The original plan bytes and hashes
+remain in Git history.
 
 | Stage | Proposed data use |
 |---|---|

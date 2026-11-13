@@ -1,11 +1,12 @@
 # Prospective checkpoint integration contract
 
-Approved policy is `prospective_endpoint_policy.json`, implementing
-`PROSPECTIVE_COUNCIL_DECISION.md`. The original real protocol lock was publicly
+The approved [machine-readable policy](../prospective_endpoint_policy.json)
+implements the [prospective evaluation contract](evaluation.md#prospective-2027-endpoint).
+The original real protocol lock was publicly
 verified at `2026-11-13T01:24:39.545Z`, with SHA-256
 `59fadc23f6941efb3c8f2c7a9b8011f609e283694972756ab9ff0fd29d84259a`.
 Its retained receipt binds release `8fd6e22ee511ccc098391390c739c24acbf6c6ab`;
-see `operations-evidence.md`. No actual primary checkpoint exists yet.
+see [recorded operations evidence](operations-evidence.md). No actual primary checkpoint exists yet.
 Later runtime changes require a new complete lock and timely receipt; the
 original publication does not attest changed working-tree bytes.
 
@@ -32,8 +33,8 @@ favorable earlier commit.
 
 All inputs must already be retained in that commit: source/runtime/lock files,
 forecast/outcome/observation/publication ledgers, complete-date witnesses and raw
-schedule/state caches. Add Data's `season_calendar_witnesses.jsonl` and
-`cache/season_calendar/<sha256>.json` to the private state retention list.
+schedule/state caches. Retain `season_calendar_witnesses.jsonl` and
+`cache/season_calendar/<sha256>.json` in the private state snapshot.
 The checkpoint records the evidence commit and every archived file hash;
 the raw evidence is reconstructable with `git archive <evidence_commit>`.
 Retain that commit's history. No separate tarball needs to be persisted.
@@ -52,17 +53,20 @@ requiring a receipt. It returns the raw lock dictionary. Bytes must equal
 `capture_forecasts.encoded(lock) + b"\n"`. The lock is a hash-identified event
 with kind `prospective_lock`, schema 1, `recorded_at`, full `source_commit`,
 `files_sha256`, exact approved `policy` object, and
-`regular_season_end: "2027-09-26"`. The file map must include all
-`prospective_endpoint.REQUIRED_LOCK_FILES`; committed and current bytes must
-match. Git lookups support `MLB_HISTORY_REPOSITORY` for extracted release trees.
+`regular_season_end: "2027-09-26"`. Documentation-layout 2 locks bind the current
+runtime and guides through `prospective_endpoint.REQUIRED_LOCK_FILES_V2` and
+retain original protocol identities in `frozen_protocol_documents_sha256`.
+Legacy locks are checked against their own committed sources. Required committed
+and current bytes must match. Git lookups support `MLB_HISTORY_REPOSITORY` for extracted release trees.
 Initial-state data are embedded in the bound reset artifact.
 
 Serve the **exact committed bytes** of root `prospective_lock.json` at
 `/api/prospective-lock.json`. A real publication receipt must bind route/hash,
 immutable release commit containing those bytes, and deployment identity, with
 `recorded_at <= verified_at < 2027-01-01T00:00:00Z`.
-`load_lock(root, as_of)` returns `{lock, receipt}` using the earliest qualifying
-receipt. Missing or changed proof fails closed. Subsequent releases may keep
+`load_lock(root, as_of)` returns `{lock, receipt, integrity_anchor, lineage}`,
+separating the current receipt from the original integrity-window anchor.
+Missing or changed proof fails closed. Subsequent releases may keep
 serving identical already-verified lock bytes after the deadline; they do not
 reset the original lock time. A new/revised lock needs new proof before the
 same deadline. Preserve earlier commits and receipts.

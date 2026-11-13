@@ -78,8 +78,10 @@ Never-attempted dates come first; ties use official date. This revisits complete
 dates as well as gaps and prevents a failing date from monopolizing collection.
 Every fetch has a local journal intent and result; only a committed/pushed attempt
 advances durable restart history. Genuine observations retain their actual times.
-The policy is recorded in `CORRECTION_DISCOVERY_DECISION.md`; bounded polling
-cannot guarantee discovering corrections after a date's final visit.
+The [evaluation contract](evaluation.md#prospective-2027-endpoint) fixes the
+cutoff and evidence rules; bounded polling cannot guarantee discovering
+corrections after a date's final visit. [Release notes](releases.md) record
+operational changes without changing the frozen numerical policy.
 
 The private `correction_reconciliation.json` reports each date's successful
 refresh, source/witness identity, failures and outstanding status for September
