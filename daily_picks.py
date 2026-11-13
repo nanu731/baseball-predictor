@@ -153,7 +153,7 @@ def save(path, value):
 
 
 def collect_daily_picks(root, moment):
-    from capture_markets import capture
+    from capture_markets import capture, verify_capture
     root = Path(root)
     day = moment.astimezone(ZoneInfo('America/New_York')).date().isoformat()
     status = dict(schema_version=1,checked_at=moment.isoformat(),official_date=day,status='unavailable',reason='schedule_unavailable')
@@ -186,6 +186,7 @@ def collect_daily_picks(root, moment):
                 status.update(status='locked' if path.exists() else 'unavailable',reason='missed_daily_cutoff')
                 save(root/'markets_status.json',status)
                 return status
+            verify_capture(root,quotes,games,issued.isoformat())
             record = dict(schema_version=1,official_date=day,issued_at=issued.isoformat(),
                           first_start=cutoff.isoformat(), raw_schedule=raw_schedule,schedule_sha256=digest(encoded(raw_schedule)),
                           schedule=games,quotes=quotes,artifact_sha256={name:sha(root/name) for name in

@@ -71,5 +71,31 @@ class DailyPicksTest(unittest.TestCase):
         record,p0,runs=self.fixture();record['quotes']['status']='unavailable'
         with self.assertRaisesRegex(ValueError,'Unavailable'): build_day(record,p0,runs)
 
+    def test_quote_expiring_during_capture_preserves_saved_day(self):
+        import os
+        import shutil
+        from capture_forecasts import encoded
+        from test_capture_forecasts import game, payload
+        from test_capture_markets import Clock, odds
+        moment=datetime(2027,4,1,12,tzinfo=timezone.utc)
+        Clock.current=moment
+        quote=odds(start='2027-04-01T12:00:03Z')
+        for market in quote['bookmakers'][0]['markets']:
+            market['last_update']='2027-04-01T11:00:01Z'
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);path=root/'cache/picks/2027-04-01.json';path.parent.mkdir(parents=True)
+            for name in ('preseason_artifact.json','run_distribution_artifact.json'):
+                shutil.copyfile(Path(__file__).parent/name,root/name)
+            original=b'{"first_start":"2027-04-01T12:00:03Z"}\n';path.write_bytes(original)
+            body=payload(game(start='2027-04-01T12:00:03Z'))
+            with patch.dict(os.environ,{'ODDS_API_KEY':'synthetic','MLB_ODDS_FREE_PLAN_VERIFIED':'true'}), \
+                 patch('daily_picks.urllib.request.urlopen',return_value=io.BytesIO(body)), \
+                 patch('capture_markets.fetch_odds',return_value=(encoded([quote]),{'x-requests-remaining':'497','x-requests-used':'3','x-requests-last':'3'})), \
+                 patch('capture_markets.datetime',Clock), patch('daily_picks.datetime') as clock:
+                clock.now.return_value=datetime(2027,4,1,12,0,2,tzinfo=timezone.utc)
+                result=collect_daily_picks(root,moment)
+            self.assertEqual((result['status'],result['reason']),('unavailable','capture_failed'))
+            self.assertEqual(path.read_bytes(),original)
+
 
 if __name__ == '__main__': unittest.main()
