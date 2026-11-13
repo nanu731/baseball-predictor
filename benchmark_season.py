@@ -73,6 +73,7 @@ def prepare(root, days):
     target = START + timedelta(days=days)
     write(root / MARKER, {"synthetic_only": True, "fixture_root": str(root), "source_commit": source,
                          "game_dates": days, "base_games": days * 15,
+                         "benchmark_script_sha256": digest(Path(__file__).read_bytes()),
                          "benchmark_at": target.isoformat() + "T16:00:00+00:00",
                          "no_publish": True, "no_network": True})
     (root / "synthetic-clock.cjs").write_text(
@@ -223,7 +224,11 @@ def worker(root, stage):
         except subprocess.CalledProcessError as error:
             print(error.stderr, file=sys.stderr)
             raise
-        detail = {"public_bytes": sum(p.stat().st_size for p in output.rglob("*") if p.is_file())}
+        archive = json.loads((output / "api/t1-forecasts.json").read_bytes())
+        count = len(read_ledger(root / "t1_forecast_ledger.jsonl", "forecast"))
+        assert len(archive["forecasts"]) == count and count >= info["base_games"]
+        detail = {"public_bytes": sum(p.stat().st_size for p in output.rglob("*") if p.is_file()),
+                  "validated_forecasts": count, "archive_validation": "build_static.public_shadow"}
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
     print(json.dumps({"stage": stage, "status": "passed", "wall_seconds": time.perf_counter()-started,
                       "peak_process_rss_bytes": rss, "detail": detail}), flush=True)
@@ -236,9 +241,10 @@ def measure(root, seconds):
     started = time.perf_counter()
     report = {"synthetic_only": True, "source_commit": info["source_commit"], "hardware": platform.platform(),
               "prepare_seconds": info.get("prepare_seconds"),
+              "benchmark_script_sha256": info.get("benchmark_script_sha256"),
               "python": sys.version, "validators_mocked": False, "injected": ["clock", "cached HTTP response"],
               "budget_seconds": seconds, "stages": [], "primary_checkpoint_and_network_publish_measured": False}
-    for stage in ("capture", "evaluate", "validate", "export"):
+    for stage in ("capture", "evaluate", "export"):
         remaining = seconds - (time.perf_counter()-started)
         log = root / ("benchmark_" + stage + ".log")
         phase = time.perf_counter()
@@ -277,7 +283,7 @@ def measure(root, seconds):
     report["projection_excludes"] = ["tool installation", "checkout/push", "network fetch", "publication", "checkpoint bootstrap"]
     write(root / "benchmark_report.json", report)
     print(json.dumps(report, indent=2))
-    if len(stages) != 4 or any(row["status"] != "passed" for row in stages.values()):
+    if len(stages) != 3 or any(row["status"] != "passed" for row in stages.values()):
         raise SystemExit(1)
 
 
