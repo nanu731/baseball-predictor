@@ -1,5 +1,32 @@
 # Isolated season benchmark
 
+## Current fixture coverage
+
+New preparations include repeated date refreshes, because the configured writer
+can revisit seven dates per attempt. The benchmark walks the existing schedule
+(daily before March 24, then four times daily), calls the actual
+`operate.collection_dates` selector with simulated successful visit history,
+and appends valid witnesses for the selected dates using their archived sources.
+It records attempt count, base/additional/total witnesses and ledger bytes.
+
+This is **cadence-derived witness-volume stress with compressed synthetic refresh
+timestamps**, not a chronological operator simulation. Refresh timestamps follow
+the latest original witness/forecast and precede the measured capture. Existing
+forecast bytes and witness-ledger prefixes remain unchanged. The real validators,
+next capture, evaluator and three export processes run without relaxed checks.
+Preparation is reported separately; no synthetic file is published or mixed with
+real observations. Old benchmark results below retain their original 250-witness
+scope and are not retroactively relabeled as repeated-refresh tests.
+
+The motivating read-only diagnostic passed 2,423 forecasts in 21.43 seconds with
+250 witnesses versus 59.25 seconds with 6,000 valid witnesses, on the same local
+machine. Both runs read the witness ledger 170 times. This identifies repeated
+work and a missing benchmark dimension; it does not establish a hosted timeout.
+The source runtime stays frozen unless an adequately scoped measurement shows
+it misses the budget and a reviewed protocol revision is warranted.
+
+## Commands and historical measurements
+
 Interface for the optional manual hosted check:
 
 ```

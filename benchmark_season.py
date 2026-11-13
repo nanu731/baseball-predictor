@@ -95,6 +95,53 @@ def environment(root):
     return env
 
 
+def add_refresh_witnesses(root):
+    """Stress scheduled witness volume without rewriting historical forecast proofs."""
+    from capture_forecasts import event
+    from capture_shadow import append_rows, complete_day_batch, source_url
+    from operate import collection_dates
+
+    info = marker(root)
+    cutoff = datetime.fromisoformat(info["benchmark_at"])
+    path = root / "cache/t1/day_witnesses.jsonl"
+    original = path.read_bytes()
+    witnesses = read_ledger(path, "verified_day")
+    sources = {row["batch"]["official_date"]: row["batch"]["source_sha256"] for row in witnesses}
+    forecasts = read_ledger(root / "t1_forecast_ledger.jsonl", "forecast")
+    observed = max(datetime.fromisoformat(row[key]) for rows, key in
+                   ((witnesses, "recorded_at"), (forecasts, "issued_at")) for row in rows)
+    visits, added = {}, []
+    day = date(2027, 1, 2)
+    attempts = 0
+    while day <= cutoff.date():
+        for hour in ([12] if day < date(2027, 3, 24) else [0, 6, 12, 18]):
+            moment = datetime(day.year, day.month, day.day, hour, 17, tzinfo=timezone.utc)
+            if moment >= cutoff:
+                continue
+            selected, _ = collection_dates(moment, visits.values())
+            attempts += 1
+            for selected_day in selected:
+                visits[selected_day] = {"recorded_at": moment.isoformat(),
+                                        "batch": {"official_date": selected_day, "batch_complete": True}}
+                observed += timedelta(microseconds=1)
+                if observed >= cutoff:
+                    raise ValueError("Refresh stress timestamps must precede measured capture")
+                raw = (root / "cache/t1" / (sources[selected_day] + ".json")).read_bytes()
+                batch = complete_day_batch(raw, selected_day, observed.isoformat())
+                added.append(event("verified_day", {"recorded_at": batch["observed_at"],
+                    "source_url": source_url(selected_day), "batch_sha256": digest(encoded(batch)), "batch": batch}))
+        day += timedelta(days=1)
+    append_rows(path, added)
+    assert path.read_bytes().startswith(original)
+    info["witness_stress"] = {
+        "mode": "cadence-derived volume; compressed refresh timestamps, not chronological operator simulation",
+        "planned_attempts": attempts, "base_witness_count": len(witnesses), "additional_refresh_count": len(added),
+        "total_witness_count": len(witnesses) + len(added), "witness_bytes": path.stat().st_size,
+        "original_prefix_sha256": digest(original), "original_forecasts_sha256": digest((root / "t1_forecast_ledger.jsonl").read_bytes()),
+        "refresh_observed_through": observed.isoformat()}
+    write(root / MARKER, info)
+
+
 def populate(root):
     from capture_forecasts import event, record_snapshot
     from capture_shadow import append_rows, load_shadow, shadow_events, save_day
@@ -192,6 +239,7 @@ def populate(root):
     for i, game in enumerate(next_games):
         game["teams"]["home"]["team"]["id"], game["teams"]["away"]["team"]["id"] = teams[i], teams[29-i]
     (root / "next-source.json").write_bytes(source(target.isoformat(), *next_games))
+    add_refresh_witnesses(root)
     print(json.dumps({"prepared_shadow_records": count, "prior_date_witnesses": len(ids), "synthetic_only": True}), flush=True)
 
 
@@ -241,6 +289,7 @@ def measure(root, seconds):
     started = time.perf_counter()
     report = {"synthetic_only": True, "source_commit": info["source_commit"], "hardware": platform.platform(),
               "prepare_seconds": info.get("prepare_seconds"),
+              "witness_stress": info.get("witness_stress"),
               "benchmark_script_sha256": info.get("benchmark_script_sha256"),
               "python": sys.version, "validators_mocked": False, "injected": ["clock", "cached HTTP response"],
               "budget_seconds": seconds, "stages": [], "primary_checkpoint_and_network_publish_measured": False}
