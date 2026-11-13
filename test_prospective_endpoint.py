@@ -19,6 +19,18 @@ from prospective_endpoint import LockNotPublished, snapshot_inputs, validate_loc
 from prospective_endpoint import FROZEN_PROTOCOL_DOCUMENTS, LEGACY_LOCK_DOCUMENTS, REQUIRED_LOCK_FILES_V2
 from test_capture_forecasts import game, payload
 
+ANALYSIS_FIXTURE = b'''import hashlib
+from pathlib import Path
+DRAWS = 10000
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+def statistical_result(values):
+    return sum(values) / len(values)
+def main():
+    result = statistical_result([1, 2])
+    Path("ROBUSTNESS_REPORT.md").write_text(markdown_report(result))
+'''
+
 
 def fixture_games(n=1001, with_forecasts=True):
     games = []
@@ -317,6 +329,7 @@ class LockSupersessionTests(unittest.TestCase):
             target = self.root / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(encoded(POLICY) if name == "prospective_endpoint_policy.json" else b"synthetic original")
+        (self.root / "analyze_robustness.py").write_bytes(ANALYSIS_FIXTURE)
         self.receipts = []
         self.original = self.make_lock(1)
         self.revision = self.make_lock(2, self.original)
@@ -528,6 +541,34 @@ class LockSupersessionTests(unittest.TestCase):
             _, content = self.write_lock({key: value for key, value in base.items() if key != name})
             with self.assertRaisesRegex(ValueError, "requires inherited protocol evidence"):
                 validate_lock_content(self.root, content, "2026-12-04T00:00:00Z")
+
+    def test_analysis_migration_allows_only_exact_document_access_and_output_edits(self):
+        migrated = ANALYSIS_FIXTURE.replace(b"from pathlib import Path\n",
+            b"from pathlib import Path\nfrom frozen_documents import read_frozen_bytes\n").replace(
+            b"Path(path).read_bytes()", b"read_frozen_bytes(path)").replace(
+            b'Path("ROBUSTNESS_REPORT.md")', b'Path("docs/uncertainty.md")')
+        target = self.root / "analyze_robustness.py"
+        target.write_bytes(migrated)
+        accepted = self.make_lock(3, self.revision, layout=2)
+        self.assertEqual(load_lock(self.root, "2026-12-04T00:00:00Z")["lock"], accepted[0])
+        baseline_receipts = copy.deepcopy(self.receipts[:2])
+        for change in (migrated.replace(b"10000", b"999"), migrated + b"import os\n",
+                       migrated.replace(b"sum(values)", b"max(values)"),
+                       migrated.replace(b"[1, 2]", b"[1, 3]"),
+                       migrated.replace(b"read_frozen_bytes(path)", b"b'fake'")):
+            with self.subTest(change=change):
+                self.receipts = copy.deepcopy(baseline_receipts)
+                self.write_receipts()
+                target.write_bytes(change)
+                rejected = self.make_lock(3, self.revision, layout=2)
+                with self.assertRaisesRegex(ValueError, "changed frozen model or numerical protocol"):
+                    validate_lock_content(self.root, rejected[1], "2026-12-04T00:00:00Z")
+        self.receipts = baseline_receipts + [accepted[2]]
+        self.write_receipts()
+        target.write_bytes(migrated + b"\n")
+        later = self.make_lock(4, accepted, layout=2)
+        with self.assertRaisesRegex(ValueError, "changed frozen model or numerical protocol"):
+            validate_lock_content(self.root, later[1], "2026-12-05T00:00:00Z")
 
 
 if __name__ == "__main__":

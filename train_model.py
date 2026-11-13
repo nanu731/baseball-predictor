@@ -20,6 +20,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
 from fetch_data import KNOWN_TEAM_IDS
+from frozen_documents import read_frozen_bytes
 
 FEATURES = ["elo_difference", "season_win_pct_difference", "season_run_diff_difference",
             "recent_run_diff_difference", "rest_days_difference"]
@@ -31,7 +32,7 @@ def write_json(path, value):
 
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    return hashlib.sha256(read_frozen_bytes(path)).hexdigest()
 
 
 def load_data(path):

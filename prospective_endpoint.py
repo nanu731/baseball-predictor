@@ -27,7 +27,7 @@ REQUIRED_LOCK_FILES = {
 FROZEN_PROTOCOL_DOCUMENTS = {"MODEL_RESET_PLAN.md", "PROSPECTIVE_COUNCIL_DECISION.md"}
 LEGACY_LOCK_DOCUMENTS = FROZEN_PROTOCOL_DOCUMENTS | {"SEASON_CALENDAR_EVIDENCE.md"}
 REQUIRED_LOCK_FILES_V2 = (REQUIRED_LOCK_FILES - LEGACY_LOCK_DOCUMENTS) | {
-    "docs/model.md", "docs/evaluation.md", "docs/data.md", "docs/releases.md",
+    "docs/model.md", "docs/evaluation.md", "docs/data.md", "docs/releases.md", "frozen_documents.py",
 }
 POLICY = json.loads((Path(__file__).parent / "prospective_endpoint_policy.json").read_text())
 CUTOFF = POLICY["evidence_cutoff"]
@@ -90,6 +90,22 @@ def _frozen_document_hashes(lock):
                    for value in hashes.values())):
         raise ValueError("Frozen protocol document identities are incomplete or invalid")
     return hashes
+
+
+def _analysis_document_migration(original, revised):
+    # Only these three edits are permitted at the documentation-layout transition.
+    replacements = (
+        (b"from pathlib import Path\n", b"from pathlib import Path\nfrom frozen_documents import read_frozen_bytes\n"),
+        (b"return hashlib.sha256(Path(path).read_bytes()).hexdigest()",
+         b"return hashlib.sha256(read_frozen_bytes(path)).hexdigest()"),
+        (b'Path("ROBUSTNESS_REPORT.md").write_text(markdown_report(result))',
+         b'Path("docs/uncertainty.md").write_text(markdown_report(result))'),
+    )
+    for old, new in replacements:
+        if original.count(old) != 1:
+            return False
+        original = original.replace(old, new)
+    return original == revised
 
 
 def _validate_lock_source(root, content, as_of, *, current):
@@ -172,10 +188,17 @@ def _lock_chain(root, content, as_of):
             if receipt not in receipts:
                 raise ValueError("Original lock publication proof must remain in the receipt ledger")
             unchanged = {"preseason_artifact.json", "reset_artifact.json",
-                         "prospective_endpoint_policy.json", "analyze_robustness.py"}
+                         "prospective_endpoint_policy.json"}
             if (any(lock["files_sha256"][name] != child["files_sha256"][name] for name in unchanged)
                     or _frozen_document_hashes(lock) != _frozen_document_hashes(child)):
                 raise ValueError("Lock supersession changed frozen model or numerical protocol")
+            analysis = "analyze_robustness.py"
+            if lock["files_sha256"][analysis] != child["files_sha256"][analysis]:
+                if (lock.get("documentation_layout", 1) != 1 or child.get("documentation_layout", 1) != 2
+                        or not _analysis_document_migration(
+                            git(root, "show", f"{lock['source_commit']}:{analysis}"),
+                            git(root, "show", f"{child['source_commit']}:{analysis}"))):
+                    raise ValueError("Lock supersession changed frozen model or numerical protocol")
         chain.append({"lock": lock, "lock_sha256": identity, "receipt": receipt})
         if "supersedes" not in lock:
             break
