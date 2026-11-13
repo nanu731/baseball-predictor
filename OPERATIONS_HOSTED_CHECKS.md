@@ -141,3 +141,32 @@ and preserves the original integrity anchor `2026-11-13T01:24:39.545Z`.
 the original R3 manifest. The report correctly remains `awaiting_fixed_cutoff`:
 five actual P0 forecasts, no T1 forecasts and no 2027 outcomes. Independent
 follow-up acceptance and the requested review-score gate remain separate.
+
+## Research collection restored after retained-reviewer follow-up
+
+The five retained reviewers scored the final published release 79, 87, 90, 87
+and 91 under their original rubrics: mean **86.8/100**. The original R3 mean
+84.0/100 and reports remain unchanged. This is a retained-context follow-up,
+not a new fresh/blinded review round. The requested 95-point full-objective
+gate remains unmet, so the final three-agent UX gate has not started.
+
+The data and release reviewers explicitly recommend bounded, best-effort
+research collection on the reviewed runtime despite remaining season-scale
+runtime and prospective-evidence limitations. At **2026-11-13T03:22:47Z**,
+the Brain restored repository variable `MLB_AUTOMATION_ENABLED=true` and
+verified the returned value and update timestamp. The repository was freshly
+verified private, with default branch `main`; `MLB_ZERO_SPEND_VERIFIED`
+remained true. This changes configuration, not evidence of a scheduled run.
+
+The account billing UI was separately rechecked at approximately **03:10 UTC**:
+GitHub Actions showed **$0 spent, $0 budget, usage blocked**. No billing setting
+changed. This observation is distinct from the repository attestation flag.
+The existing 2027 operating window, private single writer, ten-minute timeout,
+strict verification and pending-intent recovery remain unchanged. No paid
+fallback is authorized; quota exhaustion or failed attempts mean missing
+coverage, not fabricated forecasts or guaranteed continuous service.
+
+Restoring the schedule did not publish a new site version, alter the frozen
+models/protocol, or promote the daily experimental model. The live source and
+separate receipt commit remain those recorded above. Future collection and
+2027 performance still require actual observations.
