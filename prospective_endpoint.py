@@ -76,8 +76,8 @@ def first_1000(games, order_fields):
     return ordered[:1000]
 
 
-def validate_lock_content(root, content, as_of):
-    """Validate exact canonical lock bytes before publication; a receipt is not required here."""
+def _validate_lock_source(root, content, as_of, *, current):
+    """Historical revisions bind their own source, not today's runtime files."""
     root = Path(root)
     lock = json.loads(content)
     validate_event(lock, "prospective_lock")
@@ -93,9 +93,9 @@ def validate_lock_content(root, content, as_of):
         if Path(name).is_absolute() or ".." in Path(name).parts:
             raise ValueError("Lock paths must stay inside the repository")
         committed = git(root, "show", f"{source}:{name}")
-        if digest(committed) != expected or (root / name).read_bytes() != committed:
+        if digest(committed) != expected or (current and (root / name).read_bytes() != committed):
             raise ValueError(f"Frozen source identity changed: {name}")
-    policy = json.loads((root / "prospective_endpoint_policy.json").read_bytes())
+    policy = json.loads(git(root, "show", f"{source}:prospective_endpoint_policy.json"))
     if policy != POLICY:
         raise ValueError("Endpoint policy differs from the approved Council decision")
     if policy["decision_evidence_path"] not in hashes:
@@ -110,15 +110,7 @@ def validate_lock_content(root, content, as_of):
     return lock
 
 
-def load_lock(root, as_of):
-    """Return validated lock and its earliest verified publication, without creating either."""
-    root = Path(root)
-    path = root / "prospective_lock.json"
-    if not path.exists():
-        return None
-    content = path.read_bytes()
-    lock = validate_lock_content(root, content, as_of)
-    receipts = [json.loads(line) for line in (root / "publication_receipts.jsonl").read_text().splitlines()]
+def _lock_receipt(root, content, lock, receipts, as_of):
     for receipt in sorted(receipts, key=lambda r: timestamp(r["verified_at"])):
         if (receipt.get("kind") == "verified_publication"
                 and receipt.get("public_url") == "https://mlbpredictions.happybuddha1008.workers.dev"
@@ -132,8 +124,76 @@ def load_lock(root, as_of):
                 raise ValueError("Lock publication lacks deployment identity")
             if git(root, "show", f"{release}:prospective_lock.json") != content:
                 raise ValueError("Published lock differs from committed lock")
-            return {"lock": lock, "receipt": receipt}
+            return receipt
     raise LockNotPublished("No pre-2027 receipt binds these exact committed lock bytes")
+
+
+def _lock_chain(root, content, as_of):
+    root = Path(root)
+    receipt_path = root / "publication_receipts.jsonl"
+    receipts = [json.loads(line) for line in receipt_path.read_text().splitlines()] if receipt_path.exists() else []
+    chain, seen = [], set()
+    while True:
+        identity = digest(content)
+        if identity in seen:
+            raise ValueError("Lock supersession contains a cycle")
+        seen.add(identity)
+        lock = _validate_lock_source(root, content, as_of, current=not chain)
+        receipt = None
+        if chain:
+            child = chain[-1]["lock"]
+            retained = [json.loads(line) for line in git(root, "show", f"{child['source_commit']}:publication_receipts.jsonl").splitlines()]
+            receipt = _lock_receipt(root, content, lock, retained, child["recorded_at"])
+            if receipt not in receipts:
+                raise ValueError("Original lock publication proof must remain in the receipt ledger")
+            unchanged = {"preseason_artifact.json", "reset_artifact.json", "MODEL_RESET_PLAN.md",
+                         "prospective_endpoint_policy.json", "PROSPECTIVE_COUNCIL_DECISION.md", "analyze_robustness.py"}
+            if any(lock["files_sha256"][name] != chain[-1]["lock"]["files_sha256"][name] for name in unchanged):
+                raise ValueError("Lock supersession changed frozen model or numerical protocol")
+        chain.append({"lock": lock, "lock_sha256": identity, "receipt": receipt})
+        if "supersedes" not in lock:
+            break
+        prior = lock["supersedes"]
+        if (not isinstance(prior, dict) or set(prior) != {"lock_sha256", "source_commit"}
+                or not isinstance(prior["lock_sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", prior["lock_sha256"])
+                or not isinstance(prior["source_commit"], str) or not re.fullmatch(r"[a-f0-9]{40}", prior["source_commit"])):
+            raise ValueError("Lock supersession requires prior full hash and immutable source commit")
+        decision = "CORRECTION_DISCOVERY_DECISION.md"
+        if lock.get("revision_decision_path") != decision or decision not in lock["files_sha256"]:
+            raise ValueError("Lock supersession must bind its revision decision")
+        content = git(root, "show", f"{prior['source_commit']}:prospective_lock.json")
+        if digest(content) != prior["lock_sha256"]:
+            raise ValueError("Superseded lock bytes differ from the declared prior hash")
+    # Earlier public locks cannot silently disappear from the integrity history.
+    for receipt in receipts:
+        identity = receipt.get("public_assets_sha256", {}).get("/api/prospective-lock.json")
+        if (identity and identity not in seen and receipt.get("kind") == "verified_publication"
+                and receipt.get("public_url") == "https://mlbpredictions.happybuddha1008.workers.dev"
+                and timestamp(receipt["verified_at"]) <= timestamp(as_of)):
+            raise ValueError("Earlier published lock is missing from the supersession chain")
+    return chain, receipts
+
+
+def validate_lock_content(root, content, as_of):
+    """Require historical publication proofs, but allow the current lock's first publication."""
+    chain, _ = _lock_chain(root, content, as_of)
+    return chain[0]["lock"]
+
+
+def load_lock(root, as_of):
+    """Keep this revision's receipt separate from the original integrity-window anchor."""
+    root = Path(root)
+    path = root / "prospective_lock.json"
+    if not path.exists():
+        return None
+    content = path.read_bytes()
+    chain, receipts = _lock_chain(root, content, as_of)
+    lock = chain[0]["lock"]
+    receipt = _lock_receipt(root, content, lock, receipts, as_of)
+    chain[0]["receipt"] = receipt
+    lineage = [{"lock_sha256": item["lock_sha256"], "lock_event_id": item["lock"]["event_id"],
+                "source_commit": item["lock"]["source_commit"], "receipt": item["receipt"]} for item in chain]
+    return {"lock": lock, "receipt": receipt, "integrity_anchor": lineage[-1], "lineage": lineage}
 
 
 def gate_scores(cohort, coverage_population, integrity_violations):
@@ -327,7 +387,7 @@ def read_primary_status(report, root=ROOT):
             raise ValueError("Checkpoint lock identity changed")
         result = checkpoint_summary(checkpoint)
         # Later discoveries can withdraw eligibility; never rerun the primary bootstrap.
-        scan = integrity_scan(root, context["receipt"]["verified_at"], report["evaluated_as_of"])
+        scan = integrity_scan(root, context["integrity_anchor"]["receipt"]["verified_at"], report["evaluated_as_of"])
         known = {(v["event_id"], v["reason"]) for v in checkpoint["integrity"]["violations"]}
         later = [v for v in scan["violations"] if (v["event_id"], v["reason"]) not in known]
         result["later_integrity_discoveries"] = later
@@ -380,13 +440,13 @@ def snapshot_inputs(root, evidence_commit):
         if context is None or (snapshot / "prospective_lock.json").read_bytes() != (Path(root) / "prospective_lock.json").read_bytes():
             raise ValueError("Durable evidence snapshot does not contain the verified lock")
         receipts = [json.loads(line) for line in (snapshot / "publication_receipts.jsonl").read_text().splitlines()]
-        if context["receipt"] not in receipts:
+        if any(item["receipt"] not in receipts for item in context["lineage"]):
             raise ValueError("Lock publication proof was not retained in the cutoff evidence commit")
         # The numerical code executed below must be the exact currently verified locked source.
         for name, expected in context["lock"]["files_sha256"].items():
             if digest((snapshot / name).read_bytes()) != expected:
                 raise ValueError("Evidence snapshot runtime differs from the locked source")
-        output = subprocess.check_output([sys.executable, "-c", code, context["receipt"]["verified_at"]], cwd=snapshot,
+        output = subprocess.check_output([sys.executable, "-c", code, context["integrity_anchor"]["receipt"]["verified_at"]], cwd=snapshot,
             env={**os.environ, "MLB_HISTORY_REPOSITORY": str(Path(root).resolve()), "MLB_SOURCE_COMMIT": evidence_commit,
                  "PYTHONDONTWRITEBYTECODE": "1"})
         result = json.loads(output)
@@ -428,6 +488,7 @@ def build_checkpoint(inputs, context, evidence_commit, generated_at):
     return event("prospective_checkpoint", {
         "evidence_cutoff": CUTOFF, "generated_at": generated_at, "evidence_commit": evidence_commit,
         "lock_event_id": lock["event_id"], "lock_publication": context["receipt"],
+        "integrity_anchor": context["integrity_anchor"], "lock_lineage": context["lineage"],
         "report_sha256": digest(encoded(report)), "input_report": report,
         "private_file_sha256": inputs["private_file_sha256"], "calendar": inputs["calendar"],
         "integrity": inputs["integrity"], "cohort_ids": [g["game_id"] for g in cohort],
