@@ -241,8 +241,9 @@ def finish_publication(intent, wrangler, root=ROOT, recovering=False):
     append_event("publication_verified", root, intent_id=intent["event_id"],
                  receipt_sha256=hashlib.sha256(encoded(receipt)).hexdigest(),
                  verified_at=receipt["verified_at"], source_commit=intent["source_commit"])
+    commit_state("Preserve actual publication receipt before derived evaluation", root)
     evaluate_current(root)
-    commit_state("Preserve verified publication receipt and updated coverage", root)
+    commit_state("Refresh coverage after durable publication verification", root)
 
 
 def main():
@@ -272,6 +273,7 @@ def main():
         if result["status"] == "outside_operating_window":
             print(json.dumps(result))
             return
+    commit_state("Preserve observed evidence before derived evaluation")
     evaluate_current()
     source = commit_state("Preserve observed forecast state before publication")
     with tempfile.TemporaryDirectory(prefix="mlb-operation-intent-") as directory:

@@ -86,6 +86,25 @@ class OperatorTests(unittest.TestCase):
             operate.main()
             pending.assert_not_called()
 
+    def test_evaluator_failure_cannot_discard_captured_evidence(self):
+        order = []
+        def fail_evaluation():
+            order.append("evaluate")
+            raise ValueError("Synthetic evaluator failure")
+        with patch("sys.argv", ["operate.py", "operate", "--wrangler", "/tool"]), \
+             patch.object(operate, "require_private_writer"), \
+             patch.object(operate.subprocess, "check_output", return_value=operate.WRANGLER_VERSION), \
+             patch.object(operate, "now", return_value=datetime(2027, 4, 1, tzinfo=timezone.utc)), \
+             patch.object(operate, "pending_intent", return_value=None), \
+             patch.object(operate, "collect", return_value={"status": "observed"}), \
+             patch.object(operate, "commit_state", side_effect=lambda message: order.append("persist")), \
+             patch.object(operate, "evaluate_current", side_effect=fail_evaluation), \
+             patch.object(operate, "finish_publication") as publish:
+            with self.assertRaisesRegex(ValueError, "Synthetic"):
+                operate.main()
+            self.assertEqual(order, ["persist", "evaluate"])
+            publish.assert_not_called()
+
     def test_remote_conflict_preserves_both_histories_without_force(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
@@ -120,7 +139,10 @@ class OperatorTests(unittest.TestCase):
     def test_failed_release_retries_only_the_durable_original_export(self):
         self.recovery_case(True)
 
-    def recovery_case(self, retry):
+    def test_evaluator_failure_cannot_discard_original_verification_time(self):
+        self.recovery_case(False, evaluation_fails=True)
+
+    def recovery_case(self, retry, evaluation_fails=False):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             expected = {"/index.html": operate.hashlib.sha256(b"synthetic fixture").hexdigest()}
@@ -144,12 +166,17 @@ class OperatorTests(unittest.TestCase):
             with patch.object(operate, "build_source", side_effect=build), \
                  patch.object(operate, "active_version", return_value=version), \
                  patch.object(operate, "verify", side_effect=verify), \
-                 patch.object(operate, "evaluate_current"), \
+                 patch.object(operate, "evaluate_current", side_effect=ValueError("Synthetic evaluation failure") if evaluation_fails else None), \
                  patch.object(operate, "commit_state") as commit, \
                  patch("deploy_static.publish_assets", return_value="Current Version ID: " + version) as publish:
-                operate.finish_publication(intent, "/synthetic-wrangler", root, recovering=True)
+                if evaluation_fails:
+                    with self.assertRaisesRegex(ValueError, "Synthetic"):
+                        operate.finish_publication(intent, "/synthetic-wrangler", root, recovering=True)
+                    self.assertIn("actual publication receipt", commit.call_args.args[0])
+                else:
+                    operate.finish_publication(intent, "/synthetic-wrangler", root, recovering=True)
                 self.assertEqual(publish.call_count, int(retry))
-                commit.assert_called_once()
+                self.assertEqual(commit.call_count, 1 if evaluation_fails else 2)
             self.assertIsNone(operate.pending_intent(root))
             completion = json.loads((root / "operation_journal.jsonl").read_text().splitlines()[-1])
             self.assertEqual(completion["verified_at"], "2027-04-02T23:30:00+00:00")

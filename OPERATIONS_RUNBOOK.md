@@ -75,13 +75,15 @@ cadence is not a guarantee of discovering every later official correction.
 ## Durable publication sequence
 
 1. Recover any unfinished publication intent before collecting more evidence.
-2. Collect actual observations/forecasts and run the read-only evaluator.
-3. Commit and push those records to the private branch. Let this source be A.
+2. Collect and durably commit/push actual observations/forecasts before running
+   the read-only evaluator. A scoring error cannot discard observed evidence.
+3. Commit and push the derived evaluation. Let this source be A.
 4. Rebuild A, hash every export file, then commit/push its publication intent.
 5. Publish that exact static export, with no Worker script or bindings.
 6. Verify the active provider version, exact public bytes and required headers.
-7. Append the real verification receipt, reevaluate coverage, and commit/push
-   the completion. Only then declare the transaction complete.
+7. Append and durably commit/push the real receipt and completion before
+   reevaluating coverage. Then commit/push the derived report. A scoring error
+   remains visible but cannot erase the actual verification timestamp.
 
 The latest state commit contains receipts for an earlier published source.
 **The live source is the completed intent's source A, not automatically the
@@ -95,9 +97,12 @@ history is auditable, not deletion-proof against an account administrator.
 
 ## Verification and limits
 
-Eleven local checks cover date bounds, catch-up gaps, journal tampering, private
+Thirteen local checks cover date bounds, catch-up gaps, journal tampering, private
 file staging, missing cost gates, failed durable commits, real two-writer Git
-conflicts, restart recovery and retained late verification time. They are
+conflicts, restart recovery, retained late verification time, and evaluator
+failure after capture or publication. The independent targeted review found the
+original evaluation-before-persistence ordering; both paths are now corrected.
+These checks are
 synthetic and do not add production forecasts. The workflow YAML parses.
 
 Still required before activation: final integrated source/policy lock, private
