@@ -59,3 +59,21 @@ The operating coordinator supplied `/private/tmp/mlb-reconciliation-scale-result
 The producer's measured **single local `write_reconciliation` call** took **1.534826541 seconds**, with **279,216,128 bytes peak RSS**, using 2,423 T1 records, 250 prior-date witnesses and 269 resulting date rows. The saved report explicitly says synthetic-only, two-snapshot local Git reconciliation, and `status: incomplete`. The coordinator identifies the acknowledgment/calendar lineage as synthetic and reports correcting fixture-clock and missing legacy-calendar-cache errors in earlier probes. Audit did not independently rerun this timing or reconstruct those earlier probes.
 
 This narrows the cost evidence for one helper; it does not measure both normal-publication reconciliation calls, the three independent export rebuilds, remote pushes/network operations or checkpoint bootstrap. Summing or doubling component measurements is an estimate, not an observed full transaction. F2 remains unaccepted pending the replacement pin and complete measured sequence. No remote acknowledgment, actual future coverage, performance, grade change or publication acceptance follows from this supplement.
+
+## Final hosted baseline result — failed, no publication
+
+The coordinator independently retrieved the completed GitHub job summary and decoded job logs for run `43353544112`, job `131650052806`. Its actual benchmark identifies source **`a6092fffa5024cd90b7e8d34271036e877b4330e`**. The complete release-candidate step succeeded; the season benchmark failed; the subsequent capture/publication operator step was skipped. No publication is inferred or claimed.
+
+| Observed hosted baseline stage | Result |
+| --- | --- |
+| Python release tests | 147 passed in 15.059 seconds; Node checks also passed |
+| Synthetic fixture preparation | 61.359816979 seconds |
+| Capture | Passed, 2.469896718 seconds wall time |
+| Partial evaluation | Passed, 4.574742027 seconds wall time |
+| Single export | Timed out after 412.981269961 seconds within the shared remaining budget |
+| Total timed benchmark | 420.027546573 seconds; exit code 1 |
+| Synthetic pending intent | Retained (`true`) |
+
+The failed export therefore has no measured completion duration. This is now an observed **hosted partial-pipeline timeout**, distinct from the earlier duplicated local diagnostic. It does not measure the complete production transaction or prove the exact duration at which the export would finish. It strengthens the runtime blocker; it does not weaken the requirement to include all three production rebuilds and reconciliation in subsequent measurement.
+
+The supplied local log `/private/tmp/mlb-hosted-baseline-43353544112.log` was read and hashed: `41e3a9a924dbf7bb9807f222953881f12aad9c064929092768d7b293b6efd486`. Independently fetched GitHub logs corroborate the source, stage timings, timeout and retained intent. Subsequent optimization `809b543` and benchmark revision `c10a520` were reported by the coordinator but are **not assessed by this acceptance record**. F2 and replacement-lock/publication acceptance remain pending a new fixed candidate and complete evidence. Original grades are unchanged.
