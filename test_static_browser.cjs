@@ -36,6 +36,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
    assert.match(await page.locator('#model-results').innerText(),/2,426/);
   }
   await page.locator('#tab-replay').click();
+  await page.locator('#archive-mode').selectOption('historical');
   await page.waitForFunction(()=>document.querySelector('#replay-games .game'));
   for(const track of ['daily','preseason']){
    const replayResponse=page.waitForResponse(r=>r.url().includes(`/api/replay-${track}.json`));
