@@ -123,8 +123,7 @@ tests; existing [uncertainty limits](precision-study.md) still apply.
   calibration evidence; even calibrated win probabilities alone are insufficient.
 
 Research used current primary Retrosheet and Chadwick documentation plus the
-author-maintained forecasting reference. Dedicated Firecrawl/Exa tools were not
-available, so the available web reader was used. This report did not re-audit
+author-maintained forecasting reference. This source review did not re-audit
 full archive integrity, establish 2026 pitching coverage, verify historical
 announcement timing or measure any model improvement. Implementation outputs
 must separately establish parsed coverage and report actual experiment results.
