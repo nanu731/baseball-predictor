@@ -12,16 +12,16 @@ colors:
   warning: "#795319"
   soft: "#e7eff9"
   probability-other: "#a5bad5"
-  dark-ink: "#edf3fc"
-  dark-muted: "#b9c9df"
-  dark-canvas: "#1c293b"
-  dark-surface: "#26364b"
-  dark-line: "#526780"
-  dark-control-line: "#90a6c1"
+  dark-ink: "#e8e9ec"
+  dark-muted: "#a6a9b0"
+  dark-canvas: "#101113"
+  dark-surface: "#191b1f"
+  dark-line: "#34373e"
+  dark-control-line: "#727781"
   dark-accent: "#91c2ff"
-  dark-warning: "#f2c18a"
-  dark-soft: "#30455f"
-  dark-probability-other: "#7191b8"
+  dark-warning: "#eab58c"
+  dark-soft: "#272a30"
+  dark-probability-other: "#747984"
   contrast-muted: "#2b4668"
   contrast-line: "#52657d"
   dark-contrast-muted: "#e6effc"
@@ -54,6 +54,7 @@ typography:
     lineHeight: 1.5
 rounded:
   control: "3px"
+  dark-control: "6px"
   panel: "0"
 spacing:
   xs: ".3rem"
@@ -95,7 +96,7 @@ components:
 
 **Creative North Star: "A shared format, in blue"**
 
-Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark blue ink and restrained blue accents on a pale blue-white canvas and white surfaces in light mode. Dark mode uses a lighter slate-blue canvas, raised blue-gray surfaces and pale text.
+Use the owner's NBA Match Predictor typography and layout: serif display headings, system body text, a compact ruled header and square matchup panels. The baseball identity uses dark blue ink and restrained blue accents on a pale blue-white canvas and white surfaces in light mode. Dark mode matches the NBA predictor’s charcoal canvas, raised neutral surfaces, pale text and restrained dividers, with MLB’s blue accent.
 
 **Key Characteristics:**
 - Serif page and section headings with system sans body text.
@@ -126,7 +127,7 @@ The frontmatter records the implemented palette.
 
 Light mode uses the unprefixed palette; dark mode uses the `dark-` equivalents. The Appearance selector offers Light, Dark and System, with System as the default. System follows the operating system preference. The selected appearance persists when browser storage is available and synchronizes across tabs. Invalid or unavailable stored preferences fall back to System.
 
-Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a blue-white backing with dark blue ink in dark mode. Preserve the strong header rule in both appearances.
+Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a pale neutral backing with dark blue ink in dark mode. Dark header, panel and footer rules use the divider color instead of bright text ink.
 
 ## Typography
 
@@ -154,7 +155,7 @@ Interactive elements transition background color, text color and brightness over
 
 ## Shapes
 
-Controls use subtly rounded corners; game panels, chart panels and tabs remain square. Game panels have a (2px) top ink rule and a (1px) bottom divider, without side borders. Chart panels have a (1px) border and a (3px) top ink rule. Metadata labels have no badge background or rounded enclosure. In dark mode only, brand and team marks have a blue-white backing with (4px) corners.
+Controls use subtly rounded corners; game panels, chart panels and tabs remain square. Game panels have a (2px) top ink rule and a (1px) bottom divider, without side borders. Chart panels have a (1px) border and a (3px) top ink rule. Metadata labels have no badge background or rounded enclosure. In dark mode, controls and tabs use (6px) corners; brand and team marks have a pale neutral backing with (6px) corners and (2px) padding. Selected tabs use the raised surface color. Hover states use a neutral fill without dimming text.
 
 ## Components
 
@@ -166,7 +167,7 @@ Use tablist, tab and tabpanel semantics with `aria-selected`, linked labels and 
 
 ### Buttons and fields
 
-Native controls use visible borders, the control radius and a minimum height of (44px). Buttons use weight (650) and half opacity when disabled. Date and select fields retain native behavior and visible labels. Refresh uses a transparent background and an ink border. Keyboard focus uses a (3px) blue outline with a (3px) offset.
+Native controls use visible borders, the control radius and a minimum height of (44px). Buttons use weight (650) and half opacity when disabled. Date and select fields retain native behavior and visible labels. Refresh uses a transparent background and an ink border in light mode, or the control border in dark mode. Keyboard focus uses a (3px) blue outline with a (3px) offset.
 
 ### Game panels
 

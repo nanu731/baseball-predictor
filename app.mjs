@@ -8,7 +8,7 @@ try{const saved=localStorage.getItem('mlb-appearance');if(themeChoices.includes(
 function applyAppearance(){
   const dark=themeChoice==='dark'||(themeChoice==='system'&&systemTheme.matches);
   document.documentElement.dataset.theme=dark?'dark':'light';
-  document.querySelector('meta[name="theme-color"]').content=dark?'#1c293b':'#f5f8fc';
+  document.querySelector('meta[name="theme-color"]').content=dark?'#101113':'#f5f8fc';
   appearance.value=themeChoice;
 }
 applyAppearance();
