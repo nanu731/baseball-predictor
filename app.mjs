@@ -72,7 +72,7 @@ function teamLogo(code){
 function teamRow(name,side,probability,code,favored=false){const row=el('div',undefined,`team-row${favored?' is-favored':''}`),label=el('div',name,'team-name');label.prepend(el('span',`${side}${favored?' · Favored':''}`,'team-side'));row.append(teamLogo(code),label,el('span',probability,'probability'));return row;}
 function probabilityBar(homeProbability){
   const bar=svg('svg',{viewBox:'0 0 100 5',preserveAspectRatio:'none','aria-hidden':'true',class:'probability-bar'});
-  bar.append(svg('rect',{width:100,height:5,class:`probability-away${homeProbability<.5?' is-favored':''}`}),svg('rect',{width:100*homeProbability,height:5,class:`probability-home${homeProbability>.5?' is-favored':''}`}),svg('line',{x1:50,x2:50,y1:0,y2:5,class:'probability-midpoint'}));
+  bar.append(svg('rect',{width:100,height:5,class:`probability-home${homeProbability>.5?' is-favored':''}`}),svg('rect',{width:100*(1-homeProbability),height:5,class:`probability-away${homeProbability<.5?' is-favored':''}`}),svg('line',{x1:50,x2:50,y1:0,y2:5,class:'probability-midpoint'}));
   return bar;
 }
 function currentGame(game){
@@ -118,13 +118,13 @@ function card(game,historical=false){
   if(recorded)article.dataset.forecastId=recorded.event_id;
   const probability=historical?game.home_win_probability:recorded?.home_win_probability??preview?.home_win_probability;const hasProbability=Number.isFinite(probability)&&probability>=0&&probability<=1;
   article.append(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id,hasProbability&&probability>.5));
-  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Home win chance'),el('span','50%'),el('span','Away win chance'));article.append(legend,probabilityBar(probability));}
+  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Away win chance'),el('span','50% reference'),el('span','Home win chance'));article.append(legend,probabilityBar(probability));}
   const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt(recorded)?`public availability verified ${new Date(publicationReceipt(recorded).verified_at).toLocaleString()}`:'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
-  article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:forecastNote,'game-note'));
-  const detail=el('details'),summary=el('summary','See matchup details');detail.append(summary);
+  article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:recorded?`Recorded preseason team estimate · ${publicationReceipt(recorded)?'published':'publication pending'}`:preview?'Unrecorded model preview — excluded from prospective scoring':'Forecast unavailable','game-note'));
+  const detail=el('details'),summary=el('summary','See matchup details');summary.setAttribute('aria-label',`Matchup details: ${away.name} at ${home.name}`);detail.append(summary);if(!historical)detail.append(el('p',forecastNote));
   if(!historical){detail.append(el('p',`Away probable pitcher: ${away.pitcher??'Not announced'}`),el('p',`Home probable pitcher: ${home.pitcher??'Not announced'}`));if(game.venue)detail.append(el('p',`Ballpark: ${game.venue}`));const scenario=evidence?.artifact?.preseason_matchups?.find(x=>x.home_team_id===home.id&&x.away_team_id===away.id);if(scenario&&recorded&&game.state==='upcoming'){detail.append(el('p',`Historical model scenario: ${home.name} ${pct(scenario.home_win_probability)}. Uses team results through ${evidence.artifact.data_through_date}; not a current 2027 forecast. Pitchers and roster changes are excluded.`));}}
   else {const dl=el('dl');for(const name of ($('replay-track').value==='preseason'?evidence?.preseason_artifact:evidence?.artifact)?.feature_names??[]){if(Number.isFinite(game[name]))dl.append(el('dt',featureLabels[name]??name.replaceAll('_',' ')),el('dd',game[name].toFixed(3)));}detail.append(dl);detail.append(el('p','These are input differences (home minus away), not percentage-point contributions to the probability.'));}
-  article.append(el('p','Home means the designated home team. Neutral-site and venue-specific advantages are not adjusted.','game-note'));
+  detail.append(el('p','Home means the designated home team. Neutral-site and venue-specific advantages are not adjusted.','game-note'));
   article.append(detail);return article;
 }
 function renderSchedule(){if(!schedule)return;const games=schedule?.games??[],team=$('team').value;const filtered=games.filter(g=>team==='all'||g.home.id===team||g.away.id===team);$('games').replaceChildren(...filtered.map(g=>card(g)));if(!filtered.length)empty($('games'),games.length?'No games for this team':'No games on this date','Choose another date or select All teams to browse more matchups.');}
@@ -184,7 +184,7 @@ function chartFrame(title,description){
 }
 function chartText(canvas,x,y,text,attributes={}){canvas.append(svg('text',{x,y,...attributes},text));}
 function chartAxes(canvas,xLabel,yLabel){
-  for(const value of [0,.25,.5,.75,1]){const y=260-value*215;canvas.append(svg('line',{x1:55,x2:530,y1:y,y2:y,class:'chart-grid-line'}));chartText(canvas,45,y+4,`${value*100}%`,{'text-anchor':'end'});}
+  for(const value of [0,.25,.5,.75,1]){const y=260-value*215;canvas.append(svg('line',{x1:55,x2:530,y1:y,y2:y,class:'chart-grid-line'}));chartText(canvas,52,y+4,`${value*100}%`,{'text-anchor':'end'});}
   chartText(canvas,55,23,yLabel);chartText(canvas,292,301,xLabel,{'text-anchor':'middle'});
 }
 function probabilityChart(rows,historical){
@@ -193,7 +193,8 @@ function probabilityChart(rows,historical){
   chartAxes(canvas,'Games in date order · this page','Home win chance');
   rows.forEach((row,index)=>{
     const probability=row.home_win_probability;if(!Number.isFinite(probability))return;
-    const x=rows.length===1?292:65+index*455/(rows.length-1),point=svg('circle',{cx:x,cy:260-probability*215,r:5,class:'chart-point',tabindex:0,role:'button','aria-label':`${names[row.away_team_id]} at ${names[row.home_team_id]}, ${pct(probability)} home win chance`,'data-game-id':row.game_id,'data-probability':probability});
+    const x=rows.length===1?292:65+index*455/(rows.length-1),point=svg('g',{class:'chart-point-control',tabindex:0,role:'button','aria-label':`${names[row.away_team_id]} at ${names[row.home_team_id]}, ${pct(probability)} home win chance`,'data-game-id':row.game_id,'data-probability':probability});
+    point.append(svg('circle',{cx:x,cy:260-probability*215,r:22,fill:'transparent'}),svg('circle',{cx:x,cy:260-probability*215,r:5,class:'chart-point'}));
     const select=()=>{const parent=$(historical?'replay-games':'archive-records'),target=parent.querySelector(`[data-game-id="${row.game_id}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});};
     point.addEventListener('click',select);point.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();select();}});point.append(svg('title',{},`${row.official_date}: ${names[row.away_team_id]} at ${names[row.home_team_id]} · Home ${pct(probability)}`));canvas.append(point);
     if(rows.length<=12||index%4===0)chartText(canvas,x,281,String(archivePage*pageSize+index+1),{'text-anchor':'middle'});
@@ -467,6 +468,7 @@ async function loadMarketView(view){
 }
 async function show(view,recordHistory=true){
   for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
+  $(`tab-${view}`).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   if(recordHistory)saveLocation();
   if(view==='replay')await loadArchive();
   else if(view==='schedule'){if(schedule?.date!==$('schedule-date').value)await loadSchedule();else $('status').textContent=scheduleSummary();}

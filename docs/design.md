@@ -144,7 +144,7 @@ Games use two equal columns with a (1rem) gap. Charts use two columns; market su
 
 At and below (700px), gutters become (.9rem), games and market summaries become one column, and game gaps become (.75rem). The header uses (.9rem) top and (.7rem) bottom padding with a (1.75rem) brand mark. Header actions wrap onto a full-width row, with Appearance and Refresh at opposite ends when space permits. Date arrows each retain (44px) of width, with the field filling the space between them. The team filter fills its row.
 
-Navigation stays in one horizontally scrollable row. Tables and charts scroll within their own containers. Market comparison tables become labeled, two-column rows on narrow screens. Guide content and ordinary paragraphs use a maximum measure of (74ch); Guide factors remain a single text column.
+Navigation stays in one horizontally scrollable row. Wide tables scroll within their containers; probability charts fit the available width. Market comparison tables become labeled, two-column rows on narrow screens. Guide content and ordinary paragraphs use a maximum measure of (74ch); Guide factors remain a single text column.
 
 ## Elevation & Depth
 
@@ -160,7 +160,7 @@ Controls use subtly rounded corners; game panels, chart panels and tabs remain s
 
 ### Header and navigation
 
-Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks of the Day, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) blue inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
+Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) blue inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
 
 Use tablist, tab and tabpanel semantics with `aria-selected`, linked labels and one selected tab in the tab order. Left and right arrows wrap through tabs; Home and End select the first and last tab. Keyboard selection moves focus and displays the matching panel.
 
