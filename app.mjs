@@ -407,6 +407,13 @@ function renderEvidence(){
   if(a.limitations)provenance.append(el('p',a.limitations.join(' ')));root.append(provenance);
   const ci=m.confidence_intervals_95?.accuracy;if(ci)root.append(el('p',`Accuracy 95% interval: ${pct(ci[0])}–${pct(ci[1])}. Date-cluster bootstrap; historical uncertainty, not future certainty.`,'source'));
   renderDiagnostics(root,preseason);
+  if(evidence.pitcher_research){
+    const research=el('details');research.append(el('summary','New input research: pitchers and bullpen workload'),el('p','Separate chronological development comparisons against the daily model. Actual starters are known retrospectively; 2025 was already inspected. No challenger is promoted. All reported paired intervals include zero.'));
+    const table=el('table',undefined,'metrics');table.append(el('caption','Same games within each season; lower log loss is better'));
+    const head=el('tr');for(const label of ['Season','Model','Games','Log loss','Difference vs daily','Paired 95% interval'])head.append(el('th',label));table.append(head);
+    for(const [year,season] of Object.entries(evidence.pitcher_research.seasons))for(const [name,model] of Object.entries(season.models)){const row=el('tr');row.append(el('td',year),el('th',({daily_baseline:'Daily baseline',starter:'Add starter history',bullpen:'Add relief workload',starter_and_bullpen:'Add both'})[name]),el('td',String(season.evaluated_games)),el('td',decimal(model.scores.log_loss)),el('td',decimal(model.log_loss_difference)),el('td',model.paired_daily_log_loss_95.map(decimal).join(' to ')));table.append(row);}
+    const scroll=el('div',undefined,'table-scroll');scroll.append(table);research.append(scroll,el('p','Starter history: trailing 365-day strikeouts minus walks per batter faced, shrunk toward a fixed 2015 prior. Workload: relief outs over the prior three calendar dates in retained games. Neither captures injuries, late scratches or actual reliever availability. Run-line and total recommendations remain withheld.'));root.append(research);
+  }
 }
 
 function renderDiagnostics(root,preseason){

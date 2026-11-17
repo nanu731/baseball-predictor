@@ -44,6 +44,19 @@ def public_team_context(artifact):
     return dict(input_season=artifact['input_season'],source_sha256=artifact['totals_sha256'],teams=teams)
 
 
+def public_pitcher_research():
+    data=json.loads((ROOT/'pitcher_research.json').read_bytes())
+    if data['version']!='pitcher-workload-v1' or data['promotion']!='none' or data['scope']!='retrospective_conditional_starters_reused_development':
+        raise ValueError('Unexpected pitcher research scope')
+    result=pick(data,('version','scope','promotion'))
+    result['seasons']={year:{**pick(row,('training_games','evaluated_games','prior_only_starters','possible_starters')),
+        'models':{name:{'scores':pick(model['scores'],('n','accuracy','log_loss','brier')),
+                        **pick(model,('paired_daily_log_loss_95','log_loss_difference'))}
+                  for name,model in row['models'].items() if name in ('daily_baseline','starter','bullpen','starter_and_bullpen')}}
+        for year,row in data['seasons'].items() if year in ('2023','2024','2025')}
+    return result
+
+
 def public_artifact(data):
     result = pick(data, ('schema_version', 'model_version', 'feature_names', 'data_through_date',
                          'trained_seasons', 'target_season', 'input_season', 'projection_status',
@@ -462,6 +475,7 @@ def build(output):
         'forecast_archive': public_forecasts(),
         'publication_receipts': public_receipts(),
         'experimental_research': public_research(),
+        'pitcher_research': public_pitcher_research(),
         't1_forecast_archive': public_shadow(),
         'prospective_evaluation': public_evaluation(),
         'operations': public_operations(),

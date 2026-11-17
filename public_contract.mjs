@@ -49,6 +49,13 @@ export function validateEvidence(data){
       requireValue(Math.abs(p-pair.home_win_probability)<1e-12,'matchup explanation parity');
     }
   }
+  if(data.pitcher_research){
+    const r=data.pitcher_research;requireValue(r.version==='pitcher-workload-v1'&&r.promotion==='none'&&r.scope==='retrospective_conditional_starters_reused_development'&&Object.keys(r.seasons??{}).sort().join(',')==='2023,2024,2025','pitcher research scope');
+    for(const s of Object.values(r.seasons)){
+      requireValue(Number.isSafeInteger(s.evaluated_games)&&s.evaluated_games>0&&s.possible_starters===2*s.evaluated_games&&s.prior_only_starters>=0&&s.prior_only_starters<=s.possible_starters&&Object.keys(s.models).sort().join(',')==='bullpen,daily_baseline,starter,starter_and_bullpen','pitcher research cohort');
+      for(const m of Object.values(s.models))requireValue(finite(m.scores.log_loss)&&probability(m.scores.brier)&&probability(m.scores.accuracy)&&finite(m.log_loss_difference)&&Array.isArray(m.paired_daily_log_loss_95)&&m.paired_daily_log_loss_95.length===2&&m.paired_daily_log_loss_95.every(finite)&&m.paired_daily_log_loss_95[0]<=m.paired_daily_log_loss_95[1],'pitcher research scores');
+    }
+  }
   if(data.diagnostics){
     const d=data.diagnostics;
     requireValue(d.analysis_type==='post_evaluation_descriptive'&&d.evaluated_season===2025,'diagnostic scope');

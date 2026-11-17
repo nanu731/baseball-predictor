@@ -35,3 +35,9 @@ still needs timestamped live inputs and a separately frozen prospective test.
 Lineup features need identity/announcement evidence and a separate experiment.
 Run lines and totals remain withheld under the existing failed calibration
 checks. These win-model experiments cannot validate those markets.
+
+Source reconciliation before fitting: two 2018 regular-season tiebreakers are
+labeled `playoff` in the pitching table. Retain them only because their game IDs
+are already in the validated regular-season cohort; accept regular/playoff rows
+joined to that exact cohort. This adds no postseason games. Require complete
+starter coverage and summed pitching runs to match every retained final score.

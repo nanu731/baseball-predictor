@@ -1,0 +1,2168 @@
+{
+  "version": "pitcher-workload-v1",
+  "scope": "retrospective_conditional_starters_reused_development",
+  "promotion": "none",
+  "prior_2015_kbb_rate": 0.12730565905978755,
+  "source_url": "https://www.retrosheet.org/downloads/pitching.zip",
+  "sha256": {
+    "pitching.zip": "f86230985fcc672319692c6436594c3b6b69137047da637c526530b5fe818231",
+    "games.csv": "09fe76e3b2b5112e521e67e80c9b6198bef97dad9262c49f9441796b957e10e2",
+    "protocol": "7e2729c9121c4fc5792936023a9cd9e0fbca79bdd983345393213977116e8f6d",
+    "runtime": "3b71696500a59aef98bbc03f0cfa81eafd6aa28b96d3b65496b4b1ebe8405ab4"
+  },
+  "versions": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.4"
+  },
+  "seasons": {
+    "2023": {
+      "training_games": 15456,
+      "evaluated_games": 2424,
+      "prior_only_starters": 62,
+      "possible_starters": 4848,
+      "models": {
+        "daily_baseline": {
+          "scores": {
+            "n": 2424,
+            "accuracy": 0.5556930693069307,
+            "log_loss": 0.6802719142569698,
+            "brier": 0.24368827905880208,
+            "roc_auc": 0.5881325703841117,
+            "confusion_matrix": [
+              [
+                450,
+                710
+              ],
+              [
+                367,
+                897
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 18,
+                "mean_probability": 0.27724190817955197,
+                "observed_home_win_rate": 0.3888888888888889
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 143,
+                "mean_probability": 0.3640785093699889,
+                "observed_home_win_rate": 0.3776223776223776
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 656,
+                "mean_probability": 0.4589321468911311,
+                "observed_home_win_rate": 0.46646341463414637
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1023,
+                "mean_probability": 0.5475530259871302,
+                "observed_home_win_rate": 0.5102639296187683
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 517,
+                "mean_probability": 0.6362969838008184,
+                "observed_home_win_rate": 0.6344294003868471
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 67,
+                "mean_probability": 0.7247378659351951,
+                "observed_home_win_rate": 0.7014925373134329
+              }
+            ],
+            "ece": 0.020444164059320577
+          },
+          "paired_daily_log_loss_95": [
+            0.0,
+            0.0
+          ],
+          "log_loss_difference": 0.0,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 18,
+              "mean_probability": 0.27724190817955197,
+              "observed_home_win_rate": 0.3888888888888889,
+              "wilson_95": [
+                0.2030524657216362,
+                0.613809583977621
+              ],
+              "block_gap_95": [
+                0.011241100124364712,
+                0.3073851074909203
+              ],
+              "valid_bootstrap_fraction": 0.9985,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 143,
+              "mean_probability": 0.3640785093699889,
+              "observed_home_win_rate": 0.3776223776223776,
+              "wilson_95": [
+                0.30234704948670676,
+                0.45930064673552995
+              ],
+              "block_gap_95": [
+                -0.06503738070303466,
+                0.09187869386388323
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 656,
+              "mean_probability": 0.4589321468911311,
+              "observed_home_win_rate": 0.46646341463414637,
+              "wilson_95": [
+                0.4285937394604809,
+                0.5047235757645442
+              ],
+              "block_gap_95": [
+                -0.028535055170904766,
+                0.03994585492471741
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1023,
+              "mean_probability": 0.5475530259871302,
+              "observed_home_win_rate": 0.5102639296187683,
+              "wilson_95": [
+                0.47964991572013965,
+                0.540801147897917
+              ],
+              "block_gap_95": [
+                -0.06749300381508923,
+                -0.0055355518600127785
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 517,
+              "mean_probability": 0.6362969838008184,
+              "observed_home_win_rate": 0.6344294003868471,
+              "wilson_95": [
+                0.5920667911784238,
+                0.6748090453088026
+              ],
+              "block_gap_95": [
+                -0.025075772122229417,
+                0.023543376227974668
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 67,
+              "mean_probability": 0.7247378659351951,
+              "observed_home_win_rate": 0.7014925373134329,
+              "wilson_95": [
+                0.5834478625635624,
+                0.7976848872339728
+              ],
+              "block_gap_95": [
+                -0.14603387627860118,
+                0.10785551942106959
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter": {
+          "scores": {
+            "n": 2424,
+            "accuracy": 0.566006600660066,
+            "log_loss": 0.6774818093775785,
+            "brier": 0.24238624765663686,
+            "roc_auc": 0.5960013367525099,
+            "confusion_matrix": [
+              [
+                483,
+                677
+              ],
+              [
+                375,
+                889
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 14,
+                "mean_probability": 0.2755068739786483,
+                "observed_home_win_rate": 0.21428571428571427
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 179,
+                "mean_probability": 0.36320808686196915,
+                "observed_home_win_rate": 0.4245810055865922
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 665,
+                "mean_probability": 0.45812389831565736,
+                "observed_home_win_rate": 0.44511278195488724
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 952,
+                "mean_probability": 0.5480337449460475,
+                "observed_home_win_rate": 0.5157563025210085
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 536,
+                "mean_probability": 0.6399899379358872,
+                "observed_home_win_rate": 0.628731343283582
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 77,
+                "mean_probability": 0.7279160447353898,
+                "observed_home_win_rate": 0.7792207792207793
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "n": 1,
+                "mean_probability": 0.8309589566023899,
+                "observed_home_win_rate": 1.0
+              }
+            ],
+            "ece": 0.025320741991900195
+          },
+          "paired_daily_log_loss_95": [
+            -0.0064776459104101914,
+            0.0014831651195290555
+          ],
+          "log_loss_difference": -0.0027901048793912524,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 14,
+              "mean_probability": 0.2755068739786483,
+              "observed_home_win_rate": 0.21428571428571427,
+              "wilson_95": [
+                0.07571386712693184,
+                0.47589230586600295
+              ],
+              "block_gap_95": [
+                -0.2829979216434731,
+                0.1613014485271372
+              ],
+              "valid_bootstrap_fraction": 0.9999,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 179,
+              "mean_probability": 0.36320808686196915,
+              "observed_home_win_rate": 0.4245810055865922,
+              "wilson_95": [
+                0.354503476769088,
+                0.49782760736168385
+              ],
+              "block_gap_95": [
+                -0.015577285417572426,
+                0.14217461023089079
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 665,
+              "mean_probability": 0.45812389831565736,
+              "observed_home_win_rate": 0.44511278195488724,
+              "wilson_95": [
+                0.407762925917292,
+                0.4830931221980356
+              ],
+              "block_gap_95": [
+                -0.05392754052638683,
+                0.02963260572122894
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 952,
+              "mean_probability": 0.5480337449460475,
+              "observed_home_win_rate": 0.5157563025210085,
+              "wilson_95": [
+                0.4840111470395708,
+                0.5473748110847124
+              ],
+              "block_gap_95": [
+                -0.061394342080701964,
+                -0.0016135503801562726
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 536,
+              "mean_probability": 0.6399899379358872,
+              "observed_home_win_rate": 0.628731343283582,
+              "wilson_95": [
+                0.5870489992648978,
+                0.6685816081016921
+              ],
+              "block_gap_95": [
+                -0.030882831469400067,
+                0.008529064109147845
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 77,
+              "mean_probability": 0.7279160447353898,
+              "observed_home_win_rate": 0.7792207792207793,
+              "wilson_95": [
+                0.6745693253831342,
+                0.857335969589013
+              ],
+              "block_gap_95": [
+                -0.051347171586352394,
+                0.13761286837826503
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 1,
+              "mean_probability": 0.8309589566023899,
+              "observed_home_win_rate": 1.0,
+              "wilson_95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "block_gap_95": [
+                0.16904104339761006,
+                0.16904104339761009
+              ],
+              "valid_bootstrap_fraction": 0.6433,
+              "sparse": true
+            }
+          ]
+        },
+        "bullpen": {
+          "scores": {
+            "n": 2424,
+            "accuracy": 0.5565181518151815,
+            "log_loss": 0.6803206742351674,
+            "brier": 0.2437119020912748,
+            "roc_auc": 0.5879572921213444,
+            "confusion_matrix": [
+              [
+                453,
+                707
+              ],
+              [
+                368,
+                896
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 18,
+                "mean_probability": 0.27690988774904735,
+                "observed_home_win_rate": 0.3888888888888889
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 143,
+                "mean_probability": 0.3641991424938562,
+                "observed_home_win_rate": 0.3776223776223776
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 660,
+                "mean_probability": 0.45930718212011545,
+                "observed_home_win_rate": 0.46515151515151515
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1018,
+                "mean_probability": 0.5477836740348622,
+                "observed_home_win_rate": 0.5108055009823183
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 517,
+                "mean_probability": 0.6360440051542828,
+                "observed_home_win_rate": 0.6344294003868471
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 68,
+                "mean_probability": 0.7242999248918585,
+                "observed_home_win_rate": 0.7058823529411765
+              }
+            ],
+            "ece": 0.019605334228349768
+          },
+          "paired_daily_log_loss_95": [
+            -7.098231437903906e-06,
+            0.00011173135536300526
+          ],
+          "log_loss_difference": 4.875997819773413e-05,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 18,
+              "mean_probability": 0.27690988774904735,
+              "observed_home_win_rate": 0.3888888888888889,
+              "wilson_95": [
+                0.2030524657216362,
+                0.613809583977621
+              ],
+              "block_gap_95": [
+                0.011655458698126413,
+                0.30661171098864926
+              ],
+              "valid_bootstrap_fraction": 0.9985,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 143,
+              "mean_probability": 0.3641991424938562,
+              "observed_home_win_rate": 0.3776223776223776,
+              "wilson_95": [
+                0.30234704948670676,
+                0.45930064673552995
+              ],
+              "block_gap_95": [
+                -0.06517027358752968,
+                0.09181401940059074
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 660,
+              "mean_probability": 0.45930718212011545,
+              "observed_home_win_rate": 0.46515151515151515,
+              "wilson_95": [
+                0.4274099131028673,
+                0.5032964334369852
+              ],
+              "block_gap_95": [
+                -0.03117124212243913,
+                0.03908299245552434
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1018,
+              "mean_probability": 0.5477836740348622,
+              "observed_home_win_rate": 0.5108055009823183,
+              "wilson_95": [
+                0.48011524637134945,
+                0.5414145122913986
+              ],
+              "block_gap_95": [
+                -0.06826819432527508,
+                -0.004171992996527808
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 517,
+              "mean_probability": 0.6360440051542828,
+              "observed_home_win_rate": 0.6344294003868471,
+              "wilson_95": [
+                0.5920667911784238,
+                0.6748090453088026
+              ],
+              "block_gap_95": [
+                -0.025273642348988233,
+                0.0241614850844248
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 68,
+              "mean_probability": 0.7242999248918585,
+              "observed_home_win_rate": 0.7058823529411765,
+              "wilson_95": [
+                0.5889372027651877,
+                0.8008098939618421
+              ],
+              "block_gap_95": [
+                -0.13726308822758385,
+                0.11121160257935866
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter_and_bullpen": {
+          "scores": {
+            "n": 2424,
+            "accuracy": 0.5635313531353136,
+            "log_loss": 0.6775673640295358,
+            "brier": 0.24242902886868511,
+            "roc_auc": 0.5955900807507639,
+            "confusion_matrix": [
+              [
+                481,
+                679
+              ],
+              [
+                379,
+                885
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 14,
+                "mean_probability": 0.2746903004006395,
+                "observed_home_win_rate": 0.21428571428571427
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 179,
+                "mean_probability": 0.36311514206822193,
+                "observed_home_win_rate": 0.4134078212290503
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 667,
+                "mean_probability": 0.4583374093209612,
+                "observed_home_win_rate": 0.4527736131934033
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 948,
+                "mean_probability": 0.5481082486301289,
+                "observed_home_win_rate": 0.510548523206751
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 537,
+                "mean_probability": 0.6396274206111205,
+                "observed_home_win_rate": 0.633147113594041
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 78,
+                "mean_probability": 0.7276760156123238,
+                "observed_home_win_rate": 0.7692307692307693
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "n": 1,
+                "mean_probability": 0.8312716370850867,
+                "observed_home_win_rate": 1.0
+              }
+            ],
+            "ece": 0.023125267948500783
+          },
+          "paired_daily_log_loss_95": [
+            -0.00639883001148541,
+            0.0015553254152271625
+          ],
+          "log_loss_difference": -0.0027045502274338365,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 14,
+              "mean_probability": 0.2746903004006395,
+              "observed_home_win_rate": 0.21428571428571427,
+              "wilson_95": [
+                0.07571386712693184,
+                0.47589230586600295
+              ],
+              "block_gap_95": [
+                -0.2827277433792909,
+                0.16166056330474515
+              ],
+              "valid_bootstrap_fraction": 0.9999,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 179,
+              "mean_probability": 0.36311514206822193,
+              "observed_home_win_rate": 0.4134078212290503,
+              "wilson_95": [
+                0.3438252891869018,
+                0.4866289185187993
+              ],
+              "block_gap_95": [
+                -0.027262534974636647,
+                0.13056159084662566
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 667,
+              "mean_probability": 0.4583374093209612,
+              "observed_home_win_rate": 0.4527736131934033,
+              "wilson_95": [
+                0.4153759737635758,
+                0.4907121202687297
+              ],
+              "block_gap_95": [
+                -0.044023664791073815,
+                0.03513627778817811
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 948,
+              "mean_probability": 0.5481082486301289,
+              "observed_home_win_rate": 0.510548523206751,
+              "wilson_95": [
+                0.4787489485545874,
+                0.5422629540208471
+              ],
+              "block_gap_95": [
+                -0.06627357865601198,
+                -0.0066170809668269
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 537,
+              "mean_probability": 0.6396274206111205,
+              "observed_home_win_rate": 0.633147113594041,
+              "wilson_95": [
+                0.5915730637951049,
+                0.6728297434745372
+              ],
+              "block_gap_95": [
+                -0.02619034095911818,
+                0.012189723738315346
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 78,
+              "mean_probability": 0.7276760156123238,
+              "observed_home_win_rate": 0.7692307692307693,
+              "wilson_95": [
+                0.6644424217371642,
+                0.8487449114947313
+              ],
+              "block_gap_95": [
+                -0.05976041959595957,
+                0.13207638181439174
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 1,
+              "mean_probability": 0.8312716370850867,
+              "observed_home_win_rate": 1.0,
+              "wilson_95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "block_gap_95": [
+                0.1687283629149133,
+                0.16872836291491333
+              ],
+              "valid_bootstrap_fraction": 0.6433,
+              "sparse": true
+            }
+          ]
+        }
+      }
+    },
+    "2024": {
+      "training_games": 17880,
+      "evaluated_games": 2426,
+      "prior_only_starters": 74,
+      "possible_starters": 4852,
+      "models": {
+        "daily_baseline": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5544105523495466,
+            "log_loss": 0.6809982304906353,
+            "brier": 0.2440094049083662,
+            "roc_auc": 0.5857656479816964,
+            "confusion_matrix": [
+              [
+                444,
+                716
+              ],
+              [
+                365,
+                901
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 144,
+                "mean_probability": 0.36890356041342487,
+                "observed_home_win_rate": 0.4027777777777778
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 665,
+                "mean_probability": 0.4599457086575589,
+                "observed_home_win_rate": 0.4616541353383459
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1139,
+                "mean_probability": 0.5486872191147337,
+                "observed_home_win_rate": 0.52414398595259
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 438,
+                "mean_probability": 0.6373217622728947,
+                "observed_home_win_rate": 0.6301369863013698
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 40,
+                "mean_probability": 0.7191603048169746,
+                "observed_home_win_rate": 0.7
+              }
+            ],
+            "ece": 0.01561503614306624
+          },
+          "paired_daily_log_loss_95": [
+            0.0,
+            0.0
+          ],
+          "log_loss_difference": 0.0,
+          "calibration": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 144,
+              "mean_probability": 0.36890356041342487,
+              "observed_home_win_rate": 0.4027777777777778,
+              "wilson_95": [
+                0.32620472706631654,
+                0.4844032023781628
+              ],
+              "block_gap_95": [
+                -0.06274171190417803,
+                0.12076012732488403
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 665,
+              "mean_probability": 0.4599457086575589,
+              "observed_home_win_rate": 0.4616541353383459,
+              "wilson_95": [
+                0.4240925479165863,
+                0.49965619802699873
+              ],
+              "block_gap_95": [
+                -0.04659188700766143,
+                0.050482438284267205
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1139,
+              "mean_probability": 0.5486872191147337,
+              "observed_home_win_rate": 0.52414398595259,
+              "wilson_95": [
+                0.495108075645345,
+                0.5530175848086911
+              ],
+              "block_gap_95": [
+                -0.06017430515689777,
+                0.00824768872029383
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 438,
+              "mean_probability": 0.6373217622728947,
+              "observed_home_win_rate": 0.6301369863013698,
+              "wilson_95": [
+                0.5839767940687854,
+                0.6740343040845522
+              ],
+              "block_gap_95": [
+                -0.038123774120409674,
+                0.025976497864794664
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 40,
+              "mean_probability": 0.7191603048169746,
+              "observed_home_win_rate": 0.7,
+              "wilson_95": [
+                0.5456998118185507,
+                0.8192515477025347
+              ],
+              "block_gap_95": [
+                -0.15145153371301567,
+                0.1198121816137271
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5688375927452597,
+            "log_loss": 0.6790171159571845,
+            "brier": 0.24303402663655702,
+            "roc_auc": 0.5932498501933867,
+            "confusion_matrix": [
+              [
+                468,
+                692
+              ],
+              [
+                354,
+                912
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 5,
+                "mean_probability": 0.2875367358540432,
+                "observed_home_win_rate": 0.2
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 148,
+                "mean_probability": 0.36468257963393147,
+                "observed_home_win_rate": 0.38513513513513514
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 669,
+                "mean_probability": 0.4589050224188002,
+                "observed_home_win_rate": 0.44245142002989535
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1096,
+                "mean_probability": 0.5499719047464426,
+                "observed_home_win_rate": 0.5355839416058394
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 455,
+                "mean_probability": 0.6383920756562582,
+                "observed_home_win_rate": 0.6307692307692307
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 52,
+                "mean_probability": 0.7217680561322763,
+                "observed_home_win_rate": 0.7115384615384616
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "n": 1,
+                "mean_probability": 0.805859120372154,
+                "observed_home_win_rate": 1.0
+              }
+            ],
+            "ece": 0.014194478036203845
+          },
+          "paired_daily_log_loss_95": [
+            -0.0039110750536180535,
+            0.00010952241479076529
+          ],
+          "log_loss_difference": -0.001981114533450857,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 5,
+              "mean_probability": 0.2875367358540432,
+              "observed_home_win_rate": 0.2,
+              "wilson_95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ],
+              "block_gap_95": [
+                -0.2969635492092954,
+                0.3731282904067998
+              ],
+              "valid_bootstrap_fraction": 0.9973,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 148,
+              "mean_probability": 0.36468257963393147,
+              "observed_home_win_rate": 0.38513513513513514,
+              "wilson_95": [
+                0.31058509644568555,
+                0.46549713916988644
+              ],
+              "block_gap_95": [
+                -0.03843484927006326,
+                0.0698365937942175
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 669,
+              "mean_probability": 0.4589050224188002,
+              "observed_home_win_rate": 0.44245142002989535,
+              "wilson_95": [
+                0.4052496410724109,
+                0.48031032407159224
+              ],
+              "block_gap_95": [
+                -0.06196778755218782,
+                0.034785924524547596
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1096,
+              "mean_probability": 0.5499719047464426,
+              "observed_home_win_rate": 0.5355839416058394,
+              "wilson_95": [
+                0.50598462344553,
+                0.5649346889466721
+              ],
+              "block_gap_95": [
+                -0.036284662397382574,
+                0.009422654889844199
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 455,
+              "mean_probability": 0.6383920756562582,
+              "observed_home_win_rate": 0.6307692307692307,
+              "wilson_95": [
+                0.5855037077763527,
+                0.6738451320295611
+              ],
+              "block_gap_95": [
+                -0.04846386019834362,
+                0.034473913743673694
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 52,
+              "mean_probability": 0.7217680561322763,
+              "observed_home_win_rate": 0.7115384615384616,
+              "wilson_95": [
+                0.5772721196331574,
+                0.8167003958529009
+              ],
+              "block_gap_95": [
+                -0.14810031323146183,
+                0.1250084471535333
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 1,
+              "mean_probability": 0.805859120372154,
+              "observed_home_win_rate": 1.0,
+              "wilson_95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "block_gap_95": [
+                0.19414087962784596,
+                0.19414087962784599
+              ],
+              "valid_bootstrap_fraction": 0.6473,
+              "sparse": true
+            }
+          ]
+        },
+        "bullpen": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5568837592745259,
+            "log_loss": 0.6809832796686123,
+            "brier": 0.24400163812734843,
+            "roc_auc": 0.5858623413411778,
+            "confusion_matrix": [
+              [
+                444,
+                716
+              ],
+              [
+                359,
+                907
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 140,
+                "mean_probability": 0.3681936573247223,
+                "observed_home_win_rate": 0.4
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 663,
+                "mean_probability": 0.4593630312725484,
+                "observed_home_win_rate": 0.45701357466063347
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1143,
+                "mean_probability": 0.5484378896460501,
+                "observed_home_win_rate": 0.5249343832020997
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 441,
+                "mean_probability": 0.6373953517537719,
+                "observed_home_win_rate": 0.6349206349206349
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 39,
+                "mean_probability": 0.7196365683800148,
+                "observed_home_win_rate": 0.6923076923076923
+              }
+            ],
+            "ece": 0.014440338773251354
+          },
+          "paired_daily_log_loss_95": [
+            -8.282859682508387e-05,
+            5.8183977450683295e-05
+          ],
+          "log_loss_difference": -1.4950822023006839e-05,
+          "calibration": [
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 140,
+              "mean_probability": 0.3681936573247223,
+              "observed_home_win_rate": 0.4,
+              "wilson_95": [
+                0.3225668105142923,
+                0.4827744295595903
+              ],
+              "block_gap_95": [
+                -0.06481185611778846,
+                0.11959350465672974
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 663,
+              "mean_probability": 0.4593630312725484,
+              "observed_home_win_rate": 0.45701357466063347,
+              "wilson_95": [
+                0.4194513389853061,
+                0.4950710722324903
+              ],
+              "block_gap_95": [
+                -0.050112271998677536,
+                0.04634654389068317
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1143,
+              "mean_probability": 0.5484378896460501,
+              "observed_home_win_rate": 0.5249343832020997,
+              "wilson_95": [
+                0.49594888797530806,
+                0.553752838066767
+              ],
+              "block_gap_95": [
+                -0.057317513942654136,
+                0.00824525170347035
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 441,
+              "mean_probability": 0.6373953517537719,
+              "observed_home_win_rate": 0.6349206349206349,
+              "wilson_95": [
+                0.5890000569569506,
+                0.6785109801560859
+              ],
+              "block_gap_95": [
+                -0.03216696815252836,
+                0.02957337630327496
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 39,
+              "mean_probability": 0.7196365683800148,
+              "observed_home_win_rate": 0.6923076923076923,
+              "wilson_95": [
+                0.5357874562585069,
+                0.8143406769308886
+              ],
+              "block_gap_95": [
+                -0.16633730744625316,
+                0.1185023397682476
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter_and_bullpen": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.56760098928277,
+            "log_loss": 0.6790079699664524,
+            "brier": 0.24302952045044626,
+            "roc_auc": 0.5932695974287737,
+            "confusion_matrix": [
+              [
+                465,
+                695
+              ],
+              [
+                354,
+                912
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 5,
+                "mean_probability": 0.2875584945966566,
+                "observed_home_win_rate": 0.2
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 149,
+                "mean_probability": 0.3650307648149843,
+                "observed_home_win_rate": 0.38926174496644295
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 665,
+                "mean_probability": 0.4589099790168328,
+                "observed_home_win_rate": 0.44360902255639095
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1096,
+                "mean_probability": 0.5497505840930179,
+                "observed_home_win_rate": 0.5328467153284672
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 458,
+                "mean_probability": 0.6381894464257446,
+                "observed_home_win_rate": 0.6331877729257642
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 52,
+                "mean_probability": 0.7217101046409086,
+                "observed_home_win_rate": 0.7115384615384616
+              },
+              {
+                "lower": 0.8,
+                "upper": 0.9,
+                "n": 1,
+                "mean_probability": 0.8063940500552313,
+                "observed_home_win_rate": 1.0
+              }
+            ],
+            "ece": 0.014741666356947682
+          },
+          "paired_daily_log_loss_95": [
+            -0.00391194651494532,
+            0.00010053776976609723
+          ],
+          "log_loss_difference": -0.0019902605241829464,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 5,
+              "mean_probability": 0.2875584945966566,
+              "observed_home_win_rate": 0.2,
+              "wilson_95": [
+                0.03622410863243014,
+                0.6244653702374747
+              ],
+              "block_gap_95": [
+                -0.2973684033284252,
+                0.3729844559941727
+              ],
+              "valid_bootstrap_fraction": 0.9973,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 149,
+              "mean_probability": 0.3650307648149843,
+              "observed_home_win_rate": 0.38926174496644295,
+              "wilson_95": [
+                0.3146955416789661,
+                0.46939445422513004
+              ],
+              "block_gap_95": [
+                -0.036128333288277095,
+                0.07306016848360845
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 665,
+              "mean_probability": 0.4589099790168328,
+              "observed_home_win_rate": 0.44360902255639095,
+              "wilson_95": [
+                0.4062804904347095,
+                0.48158531242350366
+              ],
+              "block_gap_95": [
+                -0.06124070264818816,
+                0.03618120183224074
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1096,
+              "mean_probability": 0.5497505840930179,
+              "observed_home_win_rate": 0.5328467153284672,
+              "wilson_95": [
+                0.5032459004590428,
+                0.5622180802106822
+              ],
+              "block_gap_95": [
+                -0.03834306942197151,
+                0.00673158173515145
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 458,
+              "mean_probability": 0.6381894464257446,
+              "observed_home_win_rate": 0.6331877729257642,
+              "wilson_95": [
+                0.5881128695099553,
+                0.6760470443954039
+              ],
+              "block_gap_95": [
+                -0.046427019654465954,
+                0.037289609562809106
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 52,
+              "mean_probability": 0.7217101046409086,
+              "observed_home_win_rate": 0.7115384615384616,
+              "wilson_95": [
+                0.5772721196331574,
+                0.8167003958529009
+              ],
+              "block_gap_95": [
+                -0.14800026709921715,
+                0.12503898322696244
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "n": 1,
+              "mean_probability": 0.8063940500552313,
+              "observed_home_win_rate": 1.0,
+              "wilson_95": [
+                0.20654931437723745,
+                1.0
+              ],
+              "block_gap_95": [
+                0.19360594994476857,
+                0.19360594994476865
+              ],
+              "valid_bootstrap_fraction": 0.6473,
+              "sparse": true
+            }
+          ]
+        }
+      }
+    },
+    "2025": {
+      "training_games": 20306,
+      "evaluated_games": 2426,
+      "prior_only_starters": 66,
+      "possible_starters": 4852,
+      "models": {
+        "daily_baseline": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5630667765869745,
+            "log_loss": 0.6804941204530838,
+            "brier": 0.24384425980248256,
+            "roc_auc": 0.5687953531038636,
+            "confusion_matrix": [
+              [
+                426,
+                684
+              ],
+              [
+                376,
+                940
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 11,
+                "mean_probability": 0.28195013727048585,
+                "observed_home_win_rate": 0.18181818181818182
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 104,
+                "mean_probability": 0.3625887644415155,
+                "observed_home_win_rate": 0.36538461538461536
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 687,
+                "mean_probability": 0.46079275383400087,
+                "observed_home_win_rate": 0.4890829694323144
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1181,
+                "mean_probability": 0.5465461912275179,
+                "observed_home_win_rate": 0.5605419136325148
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 402,
+                "mean_probability": 0.6352825327142548,
+                "observed_home_win_rate": 0.6119402985074627
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 41,
+                "mean_probability": 0.7278377467875906,
+                "observed_home_win_rate": 0.7804878048780488
+              }
+            ],
+            "ece": 0.020156132241236482
+          },
+          "paired_daily_log_loss_95": [
+            0.0,
+            0.0
+          ],
+          "log_loss_difference": 0.0,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 11,
+              "mean_probability": 0.28195013727048585,
+              "observed_home_win_rate": 0.18181818181818182,
+              "wilson_95": [
+                0.05136768974608513,
+                0.4769805619608442
+              ],
+              "block_gap_95": [
+                -0.2929794951608986,
+                0.3479210174944284
+              ],
+              "valid_bootstrap_fraction": 0.9916,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 104,
+              "mean_probability": 0.3625887644415155,
+              "observed_home_win_rate": 0.36538461538461536,
+              "wilson_95": [
+                0.27916975949738676,
+                0.46118983591058105
+              ],
+              "block_gap_95": [
+                -0.08329055177592878,
+                0.09024657730758057
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 687,
+              "mean_probability": 0.46079275383400087,
+              "observed_home_win_rate": 0.4890829694323144,
+              "wilson_95": [
+                0.45186796360215065,
+                0.5264193846620867
+              ],
+              "block_gap_95": [
+                -0.004297549120231287,
+                0.06169197767644324
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1181,
+              "mean_probability": 0.5465461912275179,
+              "observed_home_win_rate": 0.5605419136325148,
+              "wilson_95": [
+                0.5320843858602684,
+                0.5886068669106566
+              ],
+              "block_gap_95": [
+                -0.012567218063119185,
+                0.03675528777899788
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 402,
+              "mean_probability": 0.6352825327142548,
+              "observed_home_win_rate": 0.6119402985074627,
+              "wilson_95": [
+                0.5634584912070616,
+                0.6583029825012298
+              ],
+              "block_gap_95": [
+                -0.07727684223426651,
+                0.03303020978647458
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 41,
+              "mean_probability": 0.7278377467875906,
+              "observed_home_win_rate": 0.7804878048780488,
+              "wilson_95": [
+                0.6329499401177383,
+                0.8799682522178243
+              ],
+              "block_gap_95": [
+                -0.06084409839954363,
+                0.15373368349434824
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5589447650453421,
+            "log_loss": 0.6800006169522805,
+            "brier": 0.24360605805787616,
+            "roc_auc": 0.5730571757167502,
+            "confusion_matrix": [
+              [
+                435,
+                675
+              ],
+              [
+                395,
+                921
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 15,
+                "mean_probability": 0.28351962730056623,
+                "observed_home_win_rate": 0.26666666666666666
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 130,
+                "mean_probability": 0.364688956399165,
+                "observed_home_win_rate": 0.38461538461538464
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 685,
+                "mean_probability": 0.45916011904393633,
+                "observed_home_win_rate": 0.4978102189781022
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1107,
+                "mean_probability": 0.5476692837031112,
+                "observed_home_win_rate": 0.5438121047877146
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 433,
+                "mean_probability": 0.6366864805276017,
+                "observed_home_win_rate": 0.6304849884526559
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 56,
+                "mean_probability": 0.7256779826507397,
+                "observed_home_win_rate": 0.8214285714285714
+              }
+            ],
+            "ece": 0.01716229374768129
+          },
+          "paired_daily_log_loss_95": [
+            -0.0027801131689337713,
+            0.0017297654642484492
+          ],
+          "log_loss_difference": -0.000493503500803322,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 15,
+              "mean_probability": 0.28351962730056623,
+              "observed_home_win_rate": 0.26666666666666666,
+              "wilson_95": [
+                0.10897453325692374,
+                0.5195043405598057
+              ],
+              "block_gap_95": [
+                -0.28093018282102183,
+                0.437730052611605
+              ],
+              "valid_bootstrap_fraction": 0.9995,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 130,
+              "mean_probability": 0.364688956399165,
+              "observed_home_win_rate": 0.38461538461538464,
+              "wilson_95": [
+                0.3054393077426831,
+                0.47041489868680114
+              ],
+              "block_gap_95": [
+                -0.05845181494998778,
+                0.10537959758466918
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 685,
+              "mean_probability": 0.45916011904393633,
+              "observed_home_win_rate": 0.4978102189781022,
+              "wilson_95": [
+                0.46048415016270194,
+                0.5351607112758996
+              ],
+              "block_gap_95": [
+                0.0014171701721812254,
+                0.07307228964569
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1107,
+              "mean_probability": 0.5476692837031112,
+              "observed_home_win_rate": 0.5438121047877146,
+              "wilson_95": [
+                0.5143702719156262,
+                0.5729509198077889
+              ],
+              "block_gap_95": [
+                -0.02610021365158606,
+                0.019326826045506767
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 433,
+              "mean_probability": 0.6366864805276017,
+              "observed_home_win_rate": 0.6304849884526559,
+              "wilson_95": [
+                0.5840603895636144,
+                0.6746146920210342
+              ],
+              "block_gap_95": [
+                -0.03808756124704018,
+                0.026363656929134456
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 56,
+              "mean_probability": 0.7256779826507397,
+              "observed_home_win_rate": 0.8214285714285714,
+              "wilson_95": [
+                0.7015881796334894,
+                0.900001432475877
+              ],
+              "block_gap_95": [
+                -0.009056876796733592,
+                0.18463324492721897
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "bullpen": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5618301731244848,
+            "log_loss": 0.6804148122340317,
+            "brier": 0.24380414913077433,
+            "roc_auc": 0.5691971987184754,
+            "confusion_matrix": [
+              [
+                426,
+                684
+              ],
+              [
+                379,
+                937
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 11,
+                "mean_probability": 0.28190630676229833,
+                "observed_home_win_rate": 0.18181818181818182
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 102,
+                "mean_probability": 0.3619363426664538,
+                "observed_home_win_rate": 0.3627450980392157
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 692,
+                "mean_probability": 0.4606978088784349,
+                "observed_home_win_rate": 0.4913294797687861
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1174,
+                "mean_probability": 0.5464535987036194,
+                "observed_home_win_rate": 0.5587734241908007
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 405,
+                "mean_probability": 0.6347783185479907,
+                "observed_home_win_rate": 0.6123456790123457
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 42,
+                "mean_probability": 0.7270438666707546,
+                "observed_home_win_rate": 0.7857142857142857
+              }
+            ],
+            "ece": 0.019947827869845558
+          },
+          "paired_daily_log_loss_95": [
+            -0.00022027050288199584,
+            5.6410375922247646e-05
+          ],
+          "log_loss_difference": -7.930821905225184e-05,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 11,
+              "mean_probability": 0.28190630676229833,
+              "observed_home_win_rate": 0.18181818181818182,
+              "wilson_95": [
+                0.05136768974608513,
+                0.4769805619608442
+              ],
+              "block_gap_95": [
+                -0.2906836455732832,
+                0.34549793314122035
+              ],
+              "valid_bootstrap_fraction": 0.9916,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 102,
+              "mean_probability": 0.3619363426664538,
+              "observed_home_win_rate": 0.3627450980392157,
+              "wilson_95": [
+                0.2759951054473271,
+                0.45945827631836855
+              ],
+              "block_gap_95": [
+                -0.07980764921280648,
+                0.0929860691746312
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 692,
+              "mean_probability": 0.4606978088784349,
+              "observed_home_win_rate": 0.4913294797687861,
+              "wilson_95": [
+                0.454232548532964,
+                0.5285221438644427
+              ],
+              "block_gap_95": [
+                -0.0007460326870702036,
+                0.06255596747109342
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1174,
+              "mean_probability": 0.5464535987036194,
+              "observed_home_win_rate": 0.5587734241908007,
+              "wilson_95": [
+                0.5302245413901089,
+                0.586938935040897
+              ],
+              "block_gap_95": [
+                -0.015643248986019306,
+                0.03568540588304229
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 405,
+              "mean_probability": 0.6347783185479907,
+              "observed_home_win_rate": 0.6123456790123457,
+              "wilson_95": [
+                0.5640511886180439,
+                0.6585289779396484
+              ],
+              "block_gap_95": [
+                -0.07520417987692288,
+                0.033379449946814695
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 42,
+              "mean_probability": 0.7270438666707546,
+              "observed_home_win_rate": 0.7857142857142857,
+              "wilson_95": [
+                0.6406015468367708,
+                0.8829420012399697
+              ],
+              "block_gap_95": [
+                -0.04663968025498193,
+                0.15659905346897154
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        },
+        "starter_and_bullpen": {
+          "scores": {
+            "n": 2426,
+            "accuracy": 0.5581203627370157,
+            "log_loss": 0.6799489871135854,
+            "brier": 0.24358003294540223,
+            "roc_auc": 0.5732598099619376,
+            "confusion_matrix": [
+              [
+                436,
+                674
+              ],
+              [
+                398,
+                918
+              ]
+            ],
+            "calibration_bins": [
+              {
+                "lower": 0.2,
+                "upper": 0.30000000000000004,
+                "n": 14,
+                "mean_probability": 0.2831175217042458,
+                "observed_home_win_rate": 0.2857142857142857
+              },
+              {
+                "lower": 0.3,
+                "upper": 0.4,
+                "n": 129,
+                "mean_probability": 0.3639834264408681,
+                "observed_home_win_rate": 0.3798449612403101
+              },
+              {
+                "lower": 0.4,
+                "upper": 0.5,
+                "n": 691,
+                "mean_probability": 0.4593443730732475,
+                "observed_home_win_rate": 0.4992764109985528
+              },
+              {
+                "lower": 0.5,
+                "upper": 0.6,
+                "n": 1101,
+                "mean_probability": 0.5477896558626075,
+                "observed_home_win_rate": 0.5440508628519528
+              },
+              {
+                "lower": 0.6,
+                "upper": 0.7,
+                "n": 435,
+                "mean_probability": 0.6364708297716564,
+                "observed_home_win_rate": 0.6275862068965518
+              },
+              {
+                "lower": 0.7,
+                "upper": 0.7999999999999999,
+                "n": 56,
+                "mean_probability": 0.7255113829414925,
+                "observed_home_win_rate": 0.8214285714285714
+              }
+            ],
+            "ece": 0.017736238871530217
+          },
+          "paired_daily_log_loss_95": [
+            -0.002834565050008853,
+            0.0016902256778749054
+          ],
+          "log_loss_difference": -0.0005451333394983467,
+          "calibration": [
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "n": 14,
+              "mean_probability": 0.2831175217042458,
+              "observed_home_win_rate": 0.2857142857142857,
+              "wilson_95": [
+                0.11721378644576919,
+                0.5464908432989318
+              ],
+              "block_gap_95": [
+                -0.2814903145299871,
+                0.7141731716599777
+              ],
+              "valid_bootstrap_fraction": 0.9995,
+              "sparse": true
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "n": 129,
+              "mean_probability": 0.3639834264408681,
+              "observed_home_win_rate": 0.3798449612403101,
+              "wilson_95": [
+                0.3007121295888253,
+                0.4659269883853082
+              ],
+              "block_gap_95": [
+                -0.06326154190081565,
+                0.1025525869823358
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "n": 691,
+              "mean_probability": 0.4593443730732475,
+              "observed_home_win_rate": 0.4992764109985528,
+              "wilson_95": [
+                0.4621033737281409,
+                0.5364574490504865
+              ],
+              "block_gap_95": [
+                0.0035104258335370403,
+                0.07364947859937925
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "n": 1101,
+              "mean_probability": 0.5477896558626075,
+              "observed_home_win_rate": 0.5440508628519528,
+              "wilson_95": [
+                0.5145291873895323,
+                0.5732662145892617
+              ],
+              "block_gap_95": [
+                -0.02705536693335501,
+                0.020168951985819673
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "n": 435,
+              "mean_probability": 0.6364708297716564,
+              "observed_home_win_rate": 0.6275862068965518,
+              "wilson_95": [
+                0.5812237805926231,
+                0.6717149465237532
+              ],
+              "block_gap_95": [
+                -0.04251388322583666,
+                0.024872409476397742
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": false
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "n": 56,
+              "mean_probability": 0.7255113829414925,
+              "observed_home_win_rate": 0.8214285714285714,
+              "wilson_95": [
+                0.7015881796334894,
+                0.900001432475877
+              ],
+              "block_gap_95": [
+                -0.008901812640725839,
+                0.18477186407293295
+              ],
+              "valid_bootstrap_fraction": 1.0,
+              "sparse": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

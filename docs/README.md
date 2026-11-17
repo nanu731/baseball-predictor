@@ -17,6 +17,7 @@
 ## Detailed evidence
 
 - Models: [original results](model-results.md), [daily challenger](daily-challenger-results.md),
+  [pitcher/workload research](pitcher-results.md), [input sources](input-research.md),
   [block uncertainty](uncertainty.md), [precision assessment](precision-study.md).
 - Sources: [data contract](data-contract.md), [source research](data-research.md),
   [modeling research](modeling-research.md), [pitcher availability](pitcher-data.md),
