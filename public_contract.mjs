@@ -39,6 +39,23 @@ export function validateEvidence(data){
     requireValue(Number.isSafeInteger(m?.holdout?.n)&&m.holdout.n>0&&probability(m.holdout.accuracy)&&probability(m.holdout.brier)&&finite(m.holdout.log_loss)&&m.holdout.log_loss>=0,'held-out scores');
     requireValue(JSON.stringify(m.evaluated_model.feature_names)===JSON.stringify(a.model.feature_names),'track feature agreement');
   }
+  if(data.preseason_team_context){
+    const c=data.preseason_team_context,a=data.preseason_artifact;
+    requireValue(c.input_season===a.input_season&&c.source_sha256===a.totals_sha256&&Object.keys(c.teams??{}).length===30,'matchup input identity');
+    for(const [id,row] of Object.entries(c.teams))requireValue(teams.has(id)&&Number.isSafeInteger(row.games)&&row.games>0&&probability(row.adjusted_win_rate)&&['adjusted_run_difference','runs_scored_per_game','runs_allowed_per_game'].every(key=>finite(row[key]))&&row.runs_scored_per_game>=0&&row.runs_allowed_per_game>=0,'team context');
+    for(const pair of a.preseason_matchups){
+      const h=c.teams[pair.home_team_id],v=c.teams[pair.away_team_id],z=a.model.intercept+a.model.coefficients[0]*(h.adjusted_win_rate-v.adjusted_win_rate)+a.model.coefficients[1]*(h.adjusted_run_difference-v.adjusted_run_difference);
+      const p=Math.min(a.model.probability_clip[1],Math.max(a.model.probability_clip[0],1/(1+Math.exp(-z))));
+      requireValue(Math.abs(p-pair.home_win_probability)<1e-12,'matchup explanation parity');
+    }
+  }
+  if(data.pitcher_research){
+    const r=data.pitcher_research;requireValue(r.version==='pitcher-workload-v1'&&r.promotion==='none'&&r.scope==='retrospective_conditional_starters_reused_development'&&Object.keys(r.seasons??{}).sort().join(',')==='2023,2024,2025','pitcher research scope');
+    for(const s of Object.values(r.seasons)){
+      requireValue(Number.isSafeInteger(s.evaluated_games)&&s.evaluated_games>0&&s.possible_starters===2*s.evaluated_games&&s.prior_only_starters>=0&&s.prior_only_starters<=s.possible_starters&&Object.keys(s.models).sort().join(',')==='bullpen,daily_baseline,starter,starter_and_bullpen','pitcher research cohort');
+      for(const m of Object.values(s.models))requireValue(finite(m.scores.log_loss)&&probability(m.scores.brier)&&probability(m.scores.accuracy)&&finite(m.log_loss_difference)&&Array.isArray(m.paired_daily_log_loss_95)&&m.paired_daily_log_loss_95.length===2&&m.paired_daily_log_loss_95.every(finite)&&m.paired_daily_log_loss_95[0]<=m.paired_daily_log_loss_95[1],'pitcher research scores');
+    }
+  }
   if(data.diagnostics){
     const d=data.diagnostics;
     requireValue(d.analysis_type==='post_evaluation_descriptive'&&d.evaluated_season===2025,'diagnostic scope');
@@ -150,6 +167,11 @@ export function validateMarketsIndex(data){
   requireValue(data.schema_version===1?data.bookmaker==='DraftKings':JSON.stringify(data.bookmakers)===JSON.stringify(['DraftKings','FanDuel']),'market bookmakers');
   requireValue(data.checked_at===null||finite(Date.parse(data.checked_at)),'market collection time');
   for(const [day,row] of Object.entries(data.days))requireValue(validDate(day)&&day.startsWith('2027-')&&/^[a-f0-9]{64}$/.test(row.sha256)&&finite(Date.parse(row.issued_at))&&Date.parse(row.issued_at)<Date.parse(row.first_start),'daily snapshot identity');
+  if(data.paper_study){
+    const p=data.paper_study;
+    requireValue(p.schema_version===1&&p.actual_stake===0&&['observations','observed_games','selections','passes','unresolved','refunds','settled_stake_units'].every(key=>Number.isSafeInteger(p[key])&&p[key]>=0)&&p.selections+p.passes===p.observed_games&&p.unresolved+p.settled_stake_units===p.selections,'paper study counts');
+    requireValue(p.settled_stake_units===0?p.roi===null&&p.net_units===null:finite(p.roi)&&finite(p.net_units)&&Math.abs(p.roi-p.net_units/p.settled_stake_units)<1e-10,'paper return denominator');
+  }
   return data;
 }
 

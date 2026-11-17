@@ -4,6 +4,34 @@ Research date: 2026-11-13. Scope: MLB moneyline, run line and game totals.
 This is a research proposal, not a validated betting system or a change to the
 existing models or prospective evaluation.
 
+## Prospective recording implementation
+
+`paper_study.py` implements the separate `moneyline-paper-v1` observation policy.
+The first observed pregame snapshot fixes one decision per game: choose the
+highest positive calculated P0 moneyline EV, with bookmaker key then side as
+deterministic tie-breaks, or pass if no verified positive offer exists. Later
+snapshots remain observations and cannot replace that decision. This is a
+flat-one-virtual-unit experimental benchmark, not the qualification method
+proposed below. Actual money committed is zero. No historical backfill is made.
+
+The collector preserves source snapshots, model identities, observed offers and
+pass reasons under `cache/paper/`. The operational writer retains these records
+before publication. Reports recheck the source schedule, quote capture, model
+hashes, timing and selection rule. Missing observations remain missing.
+
+Settlement is separate: an operator must explicitly attest the result,
+applicable jurisdiction, rules URL, outcome evidence URL and review timestamp.
+The program validates the record and payout arithmetic; it does not independently
+verify the legal interpretation of those links. Unresolved selections never
+produce profit. Reported ROI divides net virtual units by one unit for every
+attested settled selection, including refunded stakes; unresolved stakes are
+excluded and counted separately. Drawdown follows settlement-review order.
+These are quoted-price paper results, not accepted wagers or demonstrated profit.
+
+`python paper_study.py` reports the retained record; `--settlement PATH` appends
+an explicit settlement JSON through the same validated interface. Conflicting
+settlements are rejected rather than overwriting earlier work.
+
 Recommendation: separate forecasting from bet qualification. Start with a
 moneyline-only paper study; keep run lines and totals withheld until their own
 probabilities pass validation. Confidence is high in the payout mathematics,
@@ -312,3 +340,25 @@ paper evaluation until timestamped prices, rules and fresh outcomes support it.
 
 No live odds dataset, run-line model, totals model, betting return, blend weight,
 uncertainty bound or staking policy was validated in this research.
+
+## Prospective diagnostics and sensitivity
+
+The paper report compares first-observed model and bookmaker no-vig probabilities
+on the same subsequently completed games, separately for each book. The selected
+opportunity sample is reported separately. These game outcomes do not settle bets.
+Fixed probability bands and paired 14-calendar-day intervals reuse the existing
+diagnostics; intervals are withheld below four occupied calendar blocks. That is a display
+minimum, not evidence of adequate power. All later analyses are descriptive.
+
+Paper return requires explicit operator-attested settlement; unresolved stakes
+are excluded and counted. Return intervals resample 14-day blocks of selection
+dates and do not cover model error, changing markets or verification errors.
+Price movement requires a later verified quote for the same selected side,
+book and scheduled game. Samples are not asserted to be closing odds. The page's
+manual repricing control changes only hypothetical arithmetic; a user-entered
+probability adjustment is not a statistical confidence interval.
+
+The public paper report includes a sanitized first-decision/pass ledger and full
+JSON download. Private source responses and operator evidence URLs are not
+exported. Empty elapsed calendar blocks do not count toward the four-block
+minimum for paired, calibration-gap or return intervals.

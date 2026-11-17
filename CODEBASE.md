@@ -17,6 +17,8 @@ tests remain colocated; published evidence also binds historical source paths.
 | Score-distribution research | [run_distribution.py](run_distribution.py), [run_distribution_nb.py](run_distribution_nb.py) | [Poisson results](RUN_DISTRIBUTION_REPORT.md), [negative-binomial results](RUN_DISTRIBUTION_R1_REPORT.md); separate research artifacts |
 | Private bookmaker quotes | [capture_markets.py](capture_markets.py) | Bounded free collection and verified raw evidence in `cache/markets/`; [test_capture_markets.py](test_capture_markets.py) |
 | Saved daily selections | [daily_picks.py](daily_picks.py) | Price comparisons, first-game cutoff and private snapshots in `cache/picks/`; [test_daily_picks.py](test_daily_picks.py) |
+| Prospective paper study | [paper_study.py](paper_study.py) | Fixed first-observation policy, explicit settlement and matched-market diagnostics; [test_paper_study.py](test_paper_study.py) |
+| Pitcher/workload research | [train_pitcher.py](train_pitcher.py) | [Protocol](docs/pitcher-experiment.md), [results](docs/pitcher-results.md), `pitcher_research.json`; no deployed-model changes |
 | Original experiment documents | [frozen_documents.py](frozen_documents.py) | Fixed historical source and hashes; no deleted document is recreated |
 | Capture schedules, P0 forecasts and outcomes | [capture_forecasts.py](capture_forecasts.py) | Append-only `forecast_ledger.jsonl`, `game_observations.jsonl`, `outcome_ledger.jsonl` |
 | Capture T1 and prior-date witnesses | [capture_shadow.py](capture_shadow.py) | `t1_forecast_ledger.jsonl`, private `cache/t1/`, [test_capture_shadow.py](test_capture_shadow.py) |

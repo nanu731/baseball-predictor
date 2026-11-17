@@ -137,13 +137,14 @@ details p { margin: .5rem 0 .75rem; }
 .chart-panel h3 { margin-top: 0; }
 .chart-grid .chart-panel { margin: 0; }
 .chart-viewport { overflow-x: auto; }
-.data-chart { display: block; width: 100%; min-width: 480px; height: auto; overflow: visible; }
+.data-chart { display: block; width: 100%; min-width: 0; height: auto; overflow: visible; }
 .data-chart text { font-family: inherit; font-size: 14px; fill: var(--muted); }
 .chart-grid-line { stroke: var(--line); stroke-width: 1; }
 .chart-ideal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 5; }
 .chart-point { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.chart-point[role=button] { cursor: pointer; }
-.chart-point:focus { outline: none; stroke: var(--ink); stroke-width: 4; }
+.chart-point-control { cursor: pointer; }
+.chart-point-control:focus { outline: none; }
+.chart-point-control:focus .chart-point { stroke: var(--ink); stroke-width: 4; }
 .chart-sparse { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
 .chart-interval { stroke: var(--accent); stroke-width: 2; opacity: .65; }
 .chart-result { stroke: var(--warning); stroke-width: 4; }
@@ -241,3 +242,30 @@ footer p { margin: 0; }
   :where(button, a[href], summary, select, input):active { transform: none; }
 }
 @media (prefers-contrast: more) { :root { --muted: #2b4668; --line: #52657d; } :root[data-theme="dark"] { --muted: #e6effc; --line: #adc4e1; } }
+
+@media (max-width: 700px) {
+  .data-chart text { font-size: 20px; }
+  #schedule .section-head h2 { margin-top: .75rem; }
+  #offseason { padding: .5rem 0; margin: .5rem 0; font-size: var(--type-detail); }
+  #forecast-notice { margin-block: .5rem; font-size: var(--type-meta); }
+  .forecast-scope { margin-bottom: .2rem; font-size: var(--type-meta); }
+}
+
+#coverage-summary { margin: .5rem 0 0; }
+.coverage { margin-bottom: .75rem; font-size: var(--type-meta); }
+
+/* Preserve data tokens; wide evidence tables scroll inside their labeled region. */
+.table-scroll > .metrics { min-width: 36rem; }
+.table-scroll > .metrics th, .table-scroll > .metrics td { overflow-wrap: normal; word-break: normal; }
+.table-scroll > .metrics td { white-space: nowrap; }
+@media (max-width: 700px) {
+  #offseason { border: 0; padding: 0; margin: .35rem 0; }
+  #schedule .toolbar { margin-top: .65rem; }
+  #schedule .section-head h2 { margin-top: 0; }
+  .coverage { margin-bottom: 0; }
+  .table-scroll > .comparison-table { min-width: 0; }
+  .table-scroll > .comparison-table td { white-space: normal; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 700px) { .archive-toolbar > div:first-child { grid-column: 1 / -1; } }
+.pagination { flex-wrap: wrap; }

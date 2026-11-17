@@ -51,6 +51,9 @@ These evaluated models omit announced pitchers, lineups, injuries, bullpen
 availability, weather, park effects and offseason roster changes. Historical
 replay is reconstructed evidence, not a record of forecasts issued in 2025.
 See [model definitions](docs/model.md) and [evaluation](docs/evaluation.md).
+Separate [pitcher/workload development results](docs/pitcher-results.md) do not
+change these deployed models. [Paper market diagnostics](docs/betting-research.md)
+track hypothetical decisions and distinguish game results from bet settlement.
 
 ## Historical evaluation
 

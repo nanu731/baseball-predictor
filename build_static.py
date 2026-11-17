@@ -1,5 +1,7 @@
 """Export only public model evidence and static assets; never deploy server code."""
 import argparse
+import csv
+import io
 import json
 from pathlib import Path
 import shutil
@@ -22,10 +24,45 @@ def public_model(data):
     return pick(data, ('type', 'feature_names', 'probability_clip', 'coefficients', 'intercept'))
 
 
+def public_team_context(artifact):
+    path=ROOT/'data/preseason_team_totals.csv'
+    if not path.is_file():return None  # Source-only previews have no private inputs to explain.
+    body=path.read_bytes()
+    if hashlib.sha256(body).hexdigest()!=artifact['totals_sha256']:
+        raise ValueError('Matchup explanation inputs differ from the frozen model')
+    teams={}
+    for row in csv.DictReader(io.StringIO(body.decode())):
+        if int(row['season'])!=artifact['input_season']:
+            continue
+        games=int(row['games_played']);runs=int(row['runs_scored']);allowed=int(row['runs_allowed'])
+        if games<=0 or row['team_id'] in teams:
+            raise ValueError('Invalid matchup context team totals')
+        teams[row['team_id']]=dict(games=games,
+            adjusted_win_rate=(int(row['wins'])+.5*int(row['ties'])+15)/(games+30),
+            adjusted_run_difference=(runs-allowed)/(games+30),
+            runs_scored_per_game=runs/games,runs_allowed_per_game=allowed/games)
+    if set(teams)!={pair['home_team_id'] for pair in artifact['preseason_matchups']}:
+        raise ValueError('Incomplete matchup context')
+    return dict(input_season=artifact['input_season'],source_sha256=artifact['totals_sha256'],teams=teams)
+
+
+def public_pitcher_research():
+    data=json.loads((ROOT/'pitcher_research.json').read_bytes())
+    if data['version']!='pitcher-workload-v1' or data['promotion']!='none' or data['scope']!='retrospective_conditional_starters_reused_development':
+        raise ValueError('Unexpected pitcher research scope')
+    result=pick(data,('version','scope','promotion'))
+    result['seasons']={year:{**pick(row,('training_games','evaluated_games','prior_only_starters','possible_starters')),
+        'models':{name:{'scores':pick(model['scores'],('n','accuracy','log_loss','brier')),
+                        **pick(model,('paired_daily_log_loss_95','log_loss_difference'))}
+                  for name,model in row['models'].items() if name in ('daily_baseline','starter','bullpen','starter_and_bullpen')}}
+        for year,row in data['seasons'].items() if year in ('2023','2024','2025')}
+    return result
+
+
 def public_artifact(data):
     result = pick(data, ('schema_version', 'model_version', 'feature_names', 'data_through_date',
                          'trained_seasons', 'target_season', 'input_season', 'projection_status',
-                         'source_fetched_at', 'source_sha256', 'limitations', 'publication_status', 'source_usage'))
+                         'source_fetched_at', 'source_sha256', 'totals_sha256', 'limitations', 'publication_status', 'source_usage'))
     result['model'] = public_model(data['model'])
     result['feature_names'] = data['model']['feature_names']
     result['preseason_matchups'] = [pick(row, ('home_team_id', 'away_team_id', 'home_win_probability'))
@@ -346,8 +383,9 @@ def public_run_distribution():
     return result
 
 
-def export_markets(api, write, runs):
+def export_markets(api, write, runs, outcomes=()):
     from daily_picks import load_days, public_reason
+    from paper_study import report
     from capture_forecasts import timestamp
     days = load_days(ROOT)
     status_path = ROOT / 'markets_status.json'
@@ -361,6 +399,15 @@ def export_markets(api, write, runs):
               'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
+    study=report(ROOT, outcomes)
+    result['paper_study'] = {key:value for key,value in study.items() if key!='decisions'}
+    result['paper_study']['decisions']=[]
+    for row in study['decisions']:
+        public=pick(row,('game_id','official_date','scheduled_start','home_team_id','away_team_id','recorded_at',
+                         'snapshot_id','selection_id','reason','settlement_status','net_units','settlement_basis'))
+        public['selection']=pick(row['selection'],('bookmaker','side','decimal_price','quote_updated_at',
+                                                   'model_win_probability','market_probability','expected_return')) if row['selection'] else None
+        result['paper_study']['decisions'].append(public)
     if days:
         (api / 'picks-days').mkdir()
     receipts = [json.loads(line) for line in (ROOT / 'publication_receipts.jsonl').read_bytes().splitlines()]
@@ -431,12 +478,14 @@ def build(output):
         'artifact': public_artifact(read('model_artifact.json')),
         'metrics': public_metrics(read('model_metrics.json')),
         'preseason_artifact': public_artifact(read('preseason_artifact.json')),
+        'preseason_team_context': public_team_context(read('preseason_artifact.json')),
         'preseason_metrics': public_metrics(read('preseason_metrics.json')),
         'diagnostics': public_diagnostics(read('robustness_metrics.json')),
         'preseason_artifact_sha256': hashlib.sha256((ROOT / 'preseason_artifact.json').read_bytes()).hexdigest(),
         'forecast_archive': public_forecasts(),
         'publication_receipts': public_receipts(),
         'experimental_research': public_research(),
+        'pitcher_research': public_pitcher_research(),
         't1_forecast_archive': public_shadow(),
         'prospective_evaluation': public_evaluation(),
         'operations': public_operations(),
@@ -451,7 +500,7 @@ def build(output):
     runs = public_run_distribution()
     write('run-distribution.json', runs)
     evidence['run_distribution_sha256'] = hashlib.sha256((api / 'run-distribution.json').read_bytes()).hexdigest()
-    evidence['markets_sha256'] = export_markets(api, write, runs)
+    evidence['markets_sha256'] = export_markets(api, write, runs, evidence['forecast_archive']['outcomes'])
     write('recorded-archive.json', recorded_archive(read('prospective_evaluation.json'), evidence['forecast_archive'],
                                                   evidence['t1_forecast_archive'], evidence['publication_membership']))
     evidence['recorded_archive_sha256'] = hashlib.sha256((api / 'recorded-archive.json').read_bytes()).hexdigest()
@@ -459,6 +508,7 @@ def build(output):
     write('publications.json', evidence['publication_receipts'])
     write('reset-research.json', evidence['experimental_research'])
     write('t1-forecasts.json', evidence['t1_forecast_archive'])
+    evidence['shadow_archive_sha256'] = hashlib.sha256((api / 't1-forecasts.json').read_bytes()).hexdigest()
     write('prospective-evaluation.json', evidence['prospective_evaluation'])
     write('publication-membership.json', evidence['publication_membership'])
     days = forecast_days(evidence['forecast_archive'], evidence['publication_membership'], evidence['publication_receipts'])
@@ -480,7 +530,8 @@ def build(output):
     evidence.pop('publication_receipts')
     evidence['prospective_evaluation'] = pick(evidence['prospective_evaluation'],
         ('schema_version', 'evaluated_as_of', 'status', 'coverage_scope', 'covered_dates', 'full_season_coverage',
-         'primary_endpoint', 'archive', 'unknown_eligibility_game_ids', 'completed_eligible_coverage', 'paired_scores'))
+         'primary_endpoint', 'archive', 'unknown_eligibility_game_ids', 'completed_eligible_coverage', 'paired_scores',
+         'observed_cohort', 'cutoff_passed_coverage'))
     write('model.json', evidence)
     if (api / 'model.json').stat().st_size > 512_000:
         raise ValueError('Homepage evidence exceeded its bounded loading budget')

@@ -74,3 +74,19 @@ The original daily and preseason tracks retained separate plans, chronological
 selection and 2025 evaluations. The later T1 comparison remains development work;
 its reused 2025 interval against P0 crosses zero. No prospective model superiority
 or betting profitability is established. [Evaluation](evaluation.md).
+
+## 2026-11-16 — Forecast navigation, context and prospective diagnostics
+
+Preserved selected dates and filters, corrected archive refresh and counts,
+added readable matchup inputs, responsive charts, source context, filtered CSV
+exports, revision history and matched team summaries. Market comparisons now
+separate hypothetical value, first-observed paper decisions, game probability
+scores and explicit operator-attested settlement. Unknown outcomes and missing
+coverage remain unknown. Later observed quotes are not claimed as closing odds.
+
+A new runtime lock binds these exporter and paper-collection changes while
+retaining the prior public lock lineage, original model hashes and numerical
+endpoint policy. This release does not promote a model or change the fixed
+October 4, 2027 evaluation. Separate pitcher/workload development experiments
+retain their protocol, source hashes and measured inconclusive uncertainty;
+lineup additions and run/total recommendations remain unsupported.
