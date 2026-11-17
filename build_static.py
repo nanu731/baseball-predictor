@@ -484,6 +484,7 @@ def build(output):
     write('publications.json', evidence['publication_receipts'])
     write('reset-research.json', evidence['experimental_research'])
     write('t1-forecasts.json', evidence['t1_forecast_archive'])
+    evidence['shadow_archive_sha256'] = hashlib.sha256((api / 't1-forecasts.json').read_bytes()).hexdigest()
     write('prospective-evaluation.json', evidence['prospective_evaluation'])
     write('publication-membership.json', evidence['publication_membership'])
     days = forecast_days(evidence['forecast_archive'], evidence['publication_membership'], evidence['publication_receipts'])
@@ -505,7 +506,8 @@ def build(output):
     evidence.pop('publication_receipts')
     evidence['prospective_evaluation'] = pick(evidence['prospective_evaluation'],
         ('schema_version', 'evaluated_as_of', 'status', 'coverage_scope', 'covered_dates', 'full_season_coverage',
-         'primary_endpoint', 'archive', 'unknown_eligibility_game_ids', 'completed_eligible_coverage', 'paired_scores'))
+         'primary_endpoint', 'archive', 'unknown_eligibility_game_ids', 'completed_eligible_coverage', 'paired_scores',
+         'observed_cohort', 'cutoff_passed_coverage'))
     write('model.json', evidence)
     if (api / 'model.json').stat().st_size > 512_000:
         raise ValueError('Homepage evidence exceeded its bounded loading budget')

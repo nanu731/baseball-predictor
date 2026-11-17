@@ -30,6 +30,8 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.locator('#games details').first().locator(':scope > summary').click();
   assert.match(await page.locator('#games details').first().innerText(),/Not announced/);
   assert.match(await page.locator('#games details').first().innerText(),/Why this win chance/);
+  assert.match(await page.locator('#games details').first().innerText(),/not a confirmed starter/);
+  assert.match(await page.locator('#games details').first().innerText(),/T1 recent-season adjustment/);
   assert.match(await page.locator('#games details').first().innerText(),/Runs scored.*context/);
   await page.screenshot({path:'/tmp/mlb-static-desktop.png',fullPage:true});
   await page.locator('#team').selectOption('LAN');
