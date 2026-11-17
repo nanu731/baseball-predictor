@@ -160,6 +160,11 @@ export function validateMarketsIndex(data){
   requireValue(data.schema_version===1?data.bookmaker==='DraftKings':JSON.stringify(data.bookmakers)===JSON.stringify(['DraftKings','FanDuel']),'market bookmakers');
   requireValue(data.checked_at===null||finite(Date.parse(data.checked_at)),'market collection time');
   for(const [day,row] of Object.entries(data.days))requireValue(validDate(day)&&day.startsWith('2027-')&&/^[a-f0-9]{64}$/.test(row.sha256)&&finite(Date.parse(row.issued_at))&&Date.parse(row.issued_at)<Date.parse(row.first_start),'daily snapshot identity');
+  if(data.paper_study){
+    const p=data.paper_study;
+    requireValue(p.schema_version===1&&p.actual_stake===0&&['observations','observed_games','selections','passes','unresolved','refunds','settled_stake_units'].every(key=>Number.isSafeInteger(p[key])&&p[key]>=0)&&p.selections+p.passes===p.observed_games&&p.unresolved+p.settled_stake_units===p.selections,'paper study counts');
+    requireValue(p.settled_stake_units===0?p.roi===null&&p.net_units===null:finite(p.roi)&&finite(p.net_units)&&Math.abs(p.roi-p.net_units/p.settled_stake_units)<1e-10,'paper return denominator');
+  }
   return data;
 }
 

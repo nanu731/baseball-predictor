@@ -82,6 +82,13 @@ def read_decisions(root):
             if row['game_id'] not in first:
                 first[row['game_id']]={**row,'recorded_at':at,'snapshot_id':identity,
                                       'selection_id':digest(encoded([POLICY['version'],identity,row['game_id']]))}
+    for _,_,value in sorted(snapshots,key=lambda row:(timestamp(row[0]),row[1])):
+        for row in value['decisions']:
+            chosen=first[row['game_id']];selection=chosen['selection']
+            if selection and row['scheduled_start']==chosen['scheduled_start']:
+                for offer in row['offers']:
+                    if (offer['bookmaker_key'],offer['side'])==(selection['bookmaker_key'],selection['side']):
+                        chosen['latest_observed_offer']=offer
     return len(snapshots),list(first.values())
 
 
@@ -108,7 +115,34 @@ def settle(root, selection_id, result, *, jurisdiction, rules_url, outcome_url, 
     retain(root/'cache/paper'/f'{selection_id}.settlement.json',value)
 
 
-def report(root):
+def probability_comparisons(rows, outcomes):
+    """Caller supplies independently validated game outcomes; these never settle wagers."""
+    from analyze_robustness import analyze_track
+    latest={}
+    for outcome in sorted(outcomes,key=lambda item:timestamp(item['recorded_at'])):
+        latest[outcome['game_id']]=outcome
+    groups={book:[] for book in ('DraftKings','FanDuel')};groups['selected'] = []
+    for row in rows:
+        outcome=latest.get(row['game_id'])
+        if not outcome or outcome.get('home_win') not in (0,1) or any(outcome[key]!=row[key] for key in ('home_team_id','away_team_id','official_date','scheduled_start')):
+            continue
+        y=outcome['home_win']
+        for offer in row['offers']:
+            if offer['side']=='home':
+                groups[offer['bookmaker']].append(dict(game_id=row['game_id'],official_date=row['official_date'],home_win=y,home_win_probability=offer['model_win_probability'],baseline_home_probability=offer['market_probability']))
+        offer=row['selection']
+        if offer:groups['selected'].append(dict(game_id=row['game_id'],official_date=row['official_date'],home_win=y if offer['side']=='home' else 1-y,home_win_probability=offer['model_win_probability'],baseline_home_probability=offer['market_probability']))
+    result={}
+    for key,values in groups.items():
+        if not values:result[key]=None;continue
+        data=analyze_track(values)
+        result[key]={'n':data['n'],'scores':data['point_estimates'],'calibration':data['calibration'],
+                     'paired_log_loss_95':data['blocks']['14']['intervals_95']['log_loss_difference_vs_baseline'] if data['blocks']['14']['n_blocks']>=4 else None,
+                     'calendar_blocks':data['blocks']['14']['n_blocks']}
+    return result
+
+
+def report(root, outcomes=()):
     root=Path(root);observations,rows=read_decisions(root)
     net=0.;settled=refunds=0;peak=drawdown=0.;settlements=[]
     for row in rows:
@@ -135,7 +169,24 @@ def report(root):
     for book in ('DraftKings','FanDuel'):
         count=sum(any(offer['bookmaker']==book for offer in row['offers']) for row in rows)
         coverage[book]=dict(observed_games=len(rows),games_with_moneyline=count,games_without_moneyline=len(rows)-count)
-    return dict(schema_version=1,policy=POLICY,book_coverage=coverage,observations=observations,observed_games=len(rows),
+    movement=[]
+    for row in rows:
+        first=row['selection'];last=row.get('latest_observed_offer')
+        if first and last and timestamp(last['quote_updated_at'])>timestamp(first['quote_updated_at']):
+            movement.append(dict(game_id=row['game_id'],bookmaker=first['bookmaker'],side=first['side'],
+                                 first_decimal=first['decimal_price'],last_decimal=last['decimal_price'],
+                                 first_quote_at=first['quote_updated_at'],last_quote_at=last['quote_updated_at']))
+    interval=None
+    if settlements:
+        import numpy as np
+        from analyze_robustness import block_sums
+        selected_rows=[row for row in rows if row['net_units'] is not None]
+        sums,blocks=block_sums([row['official_date'] for row in selected_rows],[[1,row['net_units']] for row in selected_rows],14)
+        if blocks>=4:interval=np.quantile(sums[sums[:,0]>0,1]/sums[sums[:,0]>0,0],[.025,.975]).tolist()
+    return dict(schema_version=1,policy=POLICY,book_coverage=coverage,
+                probability_comparisons=probability_comparisons(rows,outcomes),observed_price_movement=movement,
+                roi_14day_interval_95=interval,interval_note='Descriptive 14-day block resampling; withheld below four calendar blocks. Selected-sample results are not a fresh test.',
+                observations=observations,observed_games=len(rows),
                 selections=selected,passes=len(rows)-selected,unresolved=selected-settled,refunds=refunds,
                 actual_stake=0,settled_stake_units=settled,net_units=net if settled else None,
                 roi=net/settled if settled else None,max_drawdown_units=drawdown if settled else None,

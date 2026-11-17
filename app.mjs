@@ -23,7 +23,7 @@ let archiveRows=[],recordedArchive=null,archiveRequest=0,archivePage=0,archiveRe
 let marketsIndex=null,marketRequest=0;
 const pageSize=24;
 const urlControls={date:'schedule-date',team:'team',archive:'archive-mode',model:'replay-track',results:'evidence-track',range:'archive-range',recordedDate:'archive-date',historicalDate:'replay-date',archiveTeam:'archive-team',search:'archive-search'};
-let restoringLocation=false,requestedRange=null;
+let restoringLocation=false,requestedRange=null,navigationChanged=false;
 function saveLocation(replace=false){
   if(restoringLocation)return;
   const url=new URL(location.pathname,location.origin),view=document.querySelector('[data-view][aria-selected="true"]').dataset.view;
@@ -477,6 +477,31 @@ function renderPicks(data){
     root.append(box);
   }
 }
+function renderPaperStudy(index){
+  const root=$('paper-results'),study=index.paper_study;root.replaceChildren(el('h3','Is the model useful against sportsbook prices?'));
+  if(!study){root.append(el('p','Prospective paper evidence unavailable in this release.'));return;}
+  root.append(el('p',`${study.observed_games} observed games · ${study.selections} paper selections · ${study.passes} passes · ${study.unresolved} unsettled. One virtual unit per first-observed selection; no money wagered.`),el('p','This tracks a fixed research policy, not qualified bets. It does not backfill profitable past selections.'));
+  if(study.roi===null)root.append(el('p','Paper return: insufficient settlement evidence. Unresolved games are not losses, wins or refunds.'));
+  else root.append(el('p',`Operator-attested paper net: ${signedAmount(study.net_units)} units on ${study.settled_stake_units} settled units; return ${signedAmount(100*study.roi)}%; maximum drawdown ${study.max_drawdown_units.toFixed(2)} units in settlement-review order. ${study.refunds} refunded stakes included in the denominator. This is not independently verified sportsbook return.`));
+  root.append(el('p',study.roi_14day_interval_95?`Descriptive paper-return interval: ${signedAmount(100*study.roi_14day_interval_95[0])}% to ${signedAmount(100*study.roi_14day_interval_95[1])}%.`:'Return uncertainty: insufficient calendar coverage for an interval.'));
+  for(const key of ['DraftKings','FanDuel','selected']){
+    const sample=study.probability_comparisons?.[key],label=key==='selected'?'Selected paper opportunities':key;
+    if(!sample){root.append(el('p',`${label}: insufficient matched completed-game evidence for probability scores or calibration.`));continue;}
+    const section=el('details');section.append(el('summary',`${label}: ${sample.n} matched completed games`),el('p',`Model minus no-vig sportsbook log loss: ${decimal(sample.scores.log_loss_difference_vs_baseline)}; Brier difference: ${decimal(sample.scores.brier_difference_vs_baseline)}. Negative favors the model. ${key==='selected'?'This selected sample is not an all-games test.':'One home-side probability per game, on the same games for both forecasts.'}`));
+    section.append(el('p',sample.paired_log_loss_95?`Paired 14-day interval: ${decimal(sample.paired_log_loss_95[0])} to ${decimal(sample.paired_log_loss_95[1])}.`:'Too few calendar blocks for a paired uncertainty interval.'));
+    for(const bin of sample.calibration)section.append(el('p',`${pct(bin.lower)}–${pct(bin.upper)} band: ${bin.n} games; predicted ${pct(bin.mean_probability)}, observed ${pct(bin.observed_home_win_rate)}${bin.sparse?' · sparse':''}.`));root.append(section);
+  }
+  const movement=el('details');movement.append(el('summary','Observed price movement'));
+  if(!study.observed_price_movement?.length)movement.append(el('p','No later matched quote observations. We do not label a sampled quote as the closing price.'));
+  for(const row of study.observed_price_movement??[])movement.append(el('p',`Game ${row.game_id}, ${row.bookmaker} ${row.side}: decimal ${row.first_decimal.toFixed(2)} at ${new Date(row.first_quote_at).toLocaleString()} → ${row.last_decimal.toFixed(2)} at ${new Date(row.last_quote_at).toLocaleString()}. Observed samples, not verified closing odds.`));root.append(movement);
+}
+function priceSensitivity(item,game){
+  const detail=el('details');detail.append(el('summary','Test price and probability assumptions'));
+  const label=`${game.game_id}-${item.bookmaker_key}-${item.side}`,price=el('input'),change=el('input');
+  for(const [input,id,title,value,min,max,step] of [[price,'price','Hypothetical decimal odds',item.decimal_price,1.01,1000,.01],[change,'change','Probability adjustment (percentage points)',0,-100,100,.5]]){input.type='number';input.id=`${label}-${id}`;input.value=value;input.min=min;input.max=max;input.step=step;const text=el('label',title);text.htmlFor=input.id;detail.append(text,input);}
+  const output=el('p');output.setAttribute('aria-live','polite');detail.append(output);
+  const update=()=>{if(!price.checkValidity()||!change.checkValidity()||!price.value||!change.value){output.textContent='Enter valid decimal odds and a probability adjustment.';return;}const p=item.model_win_probability+Number(change.value)/100;if(p<0||p>1){output.textContent='Adjusted probability must remain between 0% and 100%.';return;}output.textContent=`Assumed win chance ${pct(p)}; break-even ${pct(1/Number(price.value))}; expected net per $100 ${signedAmount(100*(p*Number(price.value)-1),'$')}. This is a sensitivity scenario, not a calibrated confidence bound or current quote.`;};price.addEventListener('input',update);change.addEventListener('input',update);update();return detail;
+}
 function renderMarketGames(data){
   const root=$('market-comparison');root.replaceChildren();
   for(const game of data.games){
@@ -501,7 +526,7 @@ function renderMarketGames(data){
         const book=el('td',item.bookmaker);book.append(el('small',`${new Date(item.quote_updated_at).toLocaleString()} · ${Math.max(0,Math.floor((Date.now()-Date.parse(item.quote_updated_at))/60000))} minutes old. Saved, not a live offer.`));
         const research=market!=='h2h'&&!data.run_model_passed,kind=Math.abs(item.expected_return)<1e-9?'Neutral':item.expected_return>0?'Positive':'Negative';
         const value=el('td','Research only','value-research');
-        value.append(el('small',`${kind} calculated EV · ${research?'run model checks not passed':'bet-selection policy not validated'}`));
+        value.append(el('small',`${kind} calculated EV · ${research?'run model checks not passed':'bet-selection policy not validated'}`));if(market==='h2h')value.append(priceSensitivity(item,game));
         const probability=el('td',`${pct(item.model_win_probability)} / ${pct(item.push_probability)}`);probability.append(el('small',`Win if no push: ${pct(item.model_conditional_probability)}`));
         const breakEven=el('td',pct(1/item.decimal_price));breakEven.append(el('small',`Book no-vig: ${pct(item.market_probability)} · model difference: ${item.edge===null?'Unavailable':`${(100*item.edge).toFixed(1)} pp`}`));
         row.append(selection,book,price,probability,breakEven,el('td',signedAmount(100*item.expected_return,'$')),el('td',signedAmount(100*item.expected_return)+'%'),value);for(const [index,cell] of [...row.children].entries())if(index)cell.dataset.label=columns[index];body.append(row);
@@ -520,7 +545,7 @@ async function loadMarketView(view){
     if(!input.checkValidity())throw new Error('Choose a valid game date in 2027.');
     if(!evidence?.markets_sha256)throw new Error('Market snapshots are unavailable in this release.');
     const index=marketsIndex??validateMarketsIndex(await get('/api/markets.json',evidence.markets_sha256));
-    if(request!==marketRequest)return;marketsIndex=index;
+    if(request!==marketRequest)return;marketsIndex=index;renderPaperStudy(index);
     let saved=$(isPicks?'picks-saved-dates':'markets-saved-dates');
     if(!saved){const label=el('label','Available snapshots');saved=el('select');saved.id=isPicks?'picks-saved-dates':'markets-saved-dates';label.htmlFor=saved.id;input.parentElement.append(label,saved);saved.addEventListener('change',()=>{if(saved.value){input.value=saved.value;input.dispatchEvent(new Event('change'));}});}
     saved.replaceChildren(new Option('Choose a saved date',''),...Object.keys(index.days).sort().reverse().map(day=>new Option(day,day)));saved.value=index.days[input.value]?input.value:'';saved.disabled=!Object.keys(index.days).length;
@@ -542,6 +567,7 @@ async function loadMarketView(view){
   finally{if(request===marketRequest)root.setAttribute('aria-busy','false');}
 }
 async function show(view,recordHistory=true){
+  if(recordHistory)navigationChanged=true;
   for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
   $(`tab-${view}`).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   if(recordHistory)saveLocation();
@@ -585,7 +611,7 @@ document.addEventListener('change',event=>{if(Object.values(urlControls).include
 document.addEventListener('input',event=>{if(event.target.id==='archive-search')saveLocation(true);});
 document.addEventListener('click',event=>{if(['previous','next','archive-previous','archive-next','archive-clear'].includes(event.target.closest('button')?.id))saveLocation();});
 window.addEventListener('popstate',async()=>{restoringLocation=true;try{const view=readLocation();renderSchedule();renderEvidence();await show(view,false);}finally{restoringLocation=false;}});
-restoringLocation=true;const initialView=readLocation();renderReserved();await loadEvidence();await loadSchedule();await show(initialView,false);restoringLocation=false;saveLocation(true);
+restoringLocation=true;const initialView=readLocation();renderReserved();await loadEvidence();await loadSchedule();await show(navigationChanged?document.querySelector('[data-view][aria-selected="true"]').dataset.view:initialView,false);restoringLocation=false;saveLocation(true);
 
 for(const button of document.querySelectorAll('[data-guide-view]'))button.addEventListener('click',()=>show(button.dataset.guideView));
 

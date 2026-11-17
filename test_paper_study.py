@@ -54,6 +54,24 @@ class PaperStudyTests(unittest.TestCase):
             path.write_text('{}')
             with self.assertRaises(ValueError):report(root)
 
+    def test_scores_use_matched_games_without_settling_bets(self):
+        from paper_study import report, record_snapshot
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);record=self.fixture(root)
+            record_snapshot(root,record,record['issued_at'])
+            decision=report(root)['decisions'][0]
+            outcome={key:decision[key] for key in ('game_id','official_date','home_team_id','away_team_id','scheduled_start')}
+            outcome.update(home_win=1,recorded_at='2027-04-02T12:00:00Z')
+            result=report(root,[outcome])
+            self.assertEqual(result['probability_comparisons']['DraftKings']['n'],1)
+            self.assertEqual(result['probability_comparisons']['selected']['n'],1)
+            self.assertIsNone(result['probability_comparisons']['DraftKings']['paired_log_loss_95'])
+            self.assertIsNone(result['roi'])
+            self.assertEqual(result['unresolved'],1)
+            self.assertEqual(result['observed_price_movement'],[])
+            outcome['scheduled_start']='2027-04-02T19:00:00Z'
+            self.assertIsNone(report(root,[outcome])['probability_comparisons']['DraftKings'])
+
     def test_wins_losses_and_pushes_use_flat_units(self):
         from paper_study import settle, report, record_snapshot
         for result,profit in [('win',1),('loss',-1),('push',0)]:

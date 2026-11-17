@@ -368,7 +368,7 @@ def public_run_distribution():
     return result
 
 
-def export_markets(api, write, runs):
+def export_markets(api, write, runs, outcomes=()):
     from daily_picks import load_days, public_reason
     from paper_study import report
     from capture_forecasts import timestamp
@@ -384,7 +384,7 @@ def export_markets(api, write, runs):
               'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
-    result['paper_study'] = {key:value for key,value in report(ROOT).items() if key!='decisions'}
+    result['paper_study'] = {key:value for key,value in report(ROOT, outcomes).items() if key!='decisions'}
     if days:
         (api / 'picks-days').mkdir()
     receipts = [json.loads(line) for line in (ROOT / 'publication_receipts.jsonl').read_bytes().splitlines()]
@@ -476,7 +476,7 @@ def build(output):
     runs = public_run_distribution()
     write('run-distribution.json', runs)
     evidence['run_distribution_sha256'] = hashlib.sha256((api / 'run-distribution.json').read_bytes()).hexdigest()
-    evidence['markets_sha256'] = export_markets(api, write, runs)
+    evidence['markets_sha256'] = export_markets(api, write, runs, evidence['forecast_archive']['outcomes'])
     write('recorded-archive.json', recorded_archive(read('prospective_evaluation.json'), evidence['forecast_archive'],
                                                   evidence['t1_forecast_archive'], evidence['publication_membership']))
     evidence['recorded_archive_sha256'] = hashlib.sha256((api / 'recorded-archive.json').read_bytes()).hexdigest()

@@ -340,3 +340,20 @@ paper evaluation until timestamped prices, rules and fresh outcomes support it.
 
 No live odds dataset, run-line model, totals model, betting return, blend weight,
 uncertainty bound or staking policy was validated in this research.
+
+## Prospective diagnostics and sensitivity
+
+The paper report compares first-observed model and bookmaker no-vig probabilities
+on the same subsequently completed games, separately for each book. The selected
+opportunity sample is reported separately. These game outcomes do not settle bets.
+Fixed probability bands and paired 14-calendar-day intervals reuse the existing
+diagnostics; intervals are withheld below four calendar blocks. That is a display
+minimum, not evidence of adequate power. All later analyses are descriptive.
+
+Paper return requires explicit operator-attested settlement; unresolved stakes
+are excluded and counted. Return intervals resample 14-day blocks of selection
+dates and do not cover model error, changing markets or verification errors.
+Price movement requires a later verified quote for the same selected side,
+book and scheduled game. Samples are not asserted to be closing odds. The page's
+manual repricing control changes only hypothetical arithmetic; a user-entered
+probability adjustment is not a statistical confidence interval.
