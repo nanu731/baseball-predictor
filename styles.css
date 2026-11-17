@@ -18,23 +18,23 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ink: #edf3fc;
-  --muted: #b9c9df;
-  --canvas: #1c293b;
-  --surface: #26364b;
-  --line: #526780;
-  --control-line: #90a6c1;
+  --ink: #e8e9ec;
+  --muted: #a6a9b0;
+  --canvas: #101113;
+  --surface: #191b1f;
+  --line: #34373e;
+  --control-line: #727781;
   --accent: #91c2ff;
-  --warning: #f2c18a;
-  --soft: #30455f;
-  --notice: #304055;
-  --probability-other: #7191b8;
+  --warning: #eab58c;
+  --soft: #272a30;
+  --notice: #272a30;
+  --probability-other: #747984;
 }
 .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; flex-shrink: 0; }
 .appearance-control { display: flex; align-items: center; flex-wrap: wrap; min-width: 0; gap: .5rem; margin: 0; color: var(--muted); font-size: var(--type-detail); }
 .appearance-control select { width: auto; }
-:root[data-theme="dark"] .brand-mark { background: #f5f8fc; color: #1e3554; border-radius: 4px; }
-:root[data-theme="dark"] .team-logo, :root[data-theme="dark"] .team-logo img { background: #f5f8fc; color: #1e3554; border-radius: 4px; }
+:root[data-theme="dark"] .brand-mark { background: #e8e9ec; color: #1e3554; border-radius: 6px; padding: 2px; }
+:root[data-theme="dark"] .team-logo, :root[data-theme="dark"] .team-logo img { background: #e8e9ec; color: #1e3554; border-radius: 6px; padding: 2px; }
 * { box-sizing: border-box; scrollbar-color: var(--control-line) var(--canvas); scrollbar-width: thin; }
 html { font-size: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; font-variant-numeric: tabular-nums; }
@@ -269,3 +269,13 @@ footer p { margin: 0; }
 
 @media (max-width: 700px) { .archive-toolbar > div:first-child { grid-column: 1 / -1; } }
 .pagination { flex-wrap: wrap; }
+
+/* Match the NBA dark theme's quiet borders and elevated controls. */
+:root[data-theme="dark"] :is(.header-row, .tabs, .game, .chart-panel, .market-game, .footer-content) { border-color: var(--line); }
+:root[data-theme="dark"] .tabs button[aria-selected=true] { background: var(--surface); }
+:root[data-theme="dark"] :is(button, select, input) { border-radius: 6px; }
+:root[data-theme="dark"] #refresh { border-color: var(--control-line); }
+:root[data-theme="dark"] :where(button:enabled, a[href], summary, select:enabled, input:enabled):is(:hover, :active) { filter: none; }
+@media (hover: hover) {
+  :root[data-theme="dark"] :is(button:enabled, summary):hover { background-color: var(--soft); }
+}
