@@ -14,9 +14,9 @@ import test_daily_picks
 
 
 class PaperStudyTests(unittest.TestCase):
-    def fixture(self, root):
+    def fixture(self, root, game_ids=(1001,)):
         from capture_markets import capture
-        raw=json.loads(payload(game(start='2027-04-01T19:00:00Z')))
+        raw=json.loads(payload(*[game(game_id=identity,start=f'2027-04-01T{19+index}:00:00Z') for index,identity in enumerate(game_ids)]))
         games=schedule_games(raw,'2027-04-01')
         _,p0,runs=test_daily_picks.DailyPicksTest().fixture()
         for rows in (p0['preseason_matchups'],runs['matchups']):
@@ -24,9 +24,9 @@ class PaperStudyTests(unittest.TestCase):
         for name,value in [('preseason_artifact.json',p0),('run_distribution_artifact.json',runs)]:
             (root/name).write_bytes(encoded(value))
         Clock.current=datetime(2027,4,1,12,tzinfo=timezone.utc)
-        quote=odds(start=games[0]['scheduled_start'])
-        quote['bookmakers'][0]['markets'][0]['outcomes'][0]['price']=100
-        with patch.dict(os.environ,{'ODDS_API_KEY':'synthetic','MLB_ODDS_FREE_PLAN_VERIFIED':'true'}), patch('capture_markets.datetime',Clock), patch('capture_markets.fetch_odds',return_value=(encoded([quote]),{'x-requests-remaining':'497','x-requests-used':'3','x-requests-last':'3'})):
+        quotes_input=[odds(identity=f'synthetic-{index}',start=item['scheduled_start']) for index,item in enumerate(games)]
+        for quote in quotes_input:quote['bookmakers'][0]['markets'][0]['outcomes'][0]['price']=100
+        with patch.dict(os.environ,{'ODDS_API_KEY':'synthetic','MLB_ODDS_FREE_PLAN_VERIFIED':'true'}), patch('capture_markets.datetime',Clock), patch('capture_markets.fetch_odds',return_value=(encoded(quotes_input),{'x-requests-remaining':'497','x-requests-used':'3','x-requests-last':'3'})):
             quotes=capture(root,Clock.current,games)
         return dict(official_date='2027-04-01',issued_at=Clock.current.isoformat(),raw_schedule=raw,
                     schedule=games,schedule_sha256=digest(encoded(raw)),quotes=quotes,
@@ -85,6 +85,16 @@ class PaperStudyTests(unittest.TestCase):
                 settle(root,selection,result,jurisdiction='synthetic',rules_url='https://example.com/rules',outcome_url='https://example.com/result',reviewed_at='2027-04-02T12:00:00Z')
                 self.assertEqual(report(root)['net_units'],profit)
                 self.assertEqual(report(root)['roi'],profit)
+
+    def test_drawdown_orders_settlement_times_across_utc_offsets(self):
+        from paper_study import settle, report, record_snapshot
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);record=self.fixture(root,(1001,1002,1003))
+            record_snapshot(root,record,record['issued_at'])
+            rows=report(root)['decisions']
+            for row,result,at in zip(rows,['win','loss','loss'],['2027-04-02T03:00:00Z','2027-04-02T05:00:00+01:00','2027-04-02T02:00:00-03:00']):
+                settle(root,row['selection_id'],result,jurisdiction='synthetic',rules_url='https://example.com/rules',outcome_url='https://example.com/result',reviewed_at=at)
+            self.assertEqual(report(root)['max_drawdown_units'],2)
 
     def test_refunds_and_conflicting_settlements(self):
         from paper_study import settle, report, record_snapshot

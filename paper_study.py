@@ -168,7 +168,7 @@ def report(root, outcomes=()):
             settlements.append((value['reviewed_at'],row['selection_id'],profit))
             net+=profit;settled+=1;refunds+=result in ('push','void')
     cumulative=0.
-    for _,_,profit in sorted(settlements):
+    for _,_,profit in sorted(settlements,key=lambda row:(timestamp(row[0]),row[1])):
         cumulative+=profit;peak=max(peak,cumulative);drawdown=max(drawdown,peak-cumulative)
     known={row['selection_id']+'.settlement.json' for row in rows if row['selection']}
     if any(path.name not in known for path in (root/'cache/paper').glob('*.settlement.json')):
