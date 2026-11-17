@@ -4,6 +4,34 @@ Research date: 2026-11-13. Scope: MLB moneyline, run line and game totals.
 This is a research proposal, not a validated betting system or a change to the
 existing models or prospective evaluation.
 
+## Prospective recording implementation
+
+`paper_study.py` implements the separate `moneyline-paper-v1` observation policy.
+The first observed pregame snapshot fixes one decision per game: choose the
+highest positive calculated P0 moneyline EV, with bookmaker key then side as
+deterministic tie-breaks, or pass if no verified positive offer exists. Later
+snapshots remain observations and cannot replace that decision. This is a
+flat-one-virtual-unit experimental benchmark, not the qualification method
+proposed below. Actual money committed is zero. No historical backfill is made.
+
+The collector preserves source snapshots, model identities, observed offers and
+pass reasons under `cache/paper/`. The operational writer retains these records
+before publication. Reports recheck the source schedule, quote capture, model
+hashes, timing and selection rule. Missing observations remain missing.
+
+Settlement is separate: an operator must explicitly attest the result,
+applicable jurisdiction, rules URL, outcome evidence URL and review timestamp.
+The program validates the record and payout arithmetic; it does not independently
+verify the legal interpretation of those links. Unresolved selections never
+produce profit. Reported ROI divides net virtual units by one unit for every
+attested settled selection, including refunded stakes; unresolved stakes are
+excluded and counted separately. Drawdown follows settlement-review order.
+These are quoted-price paper results, not accepted wagers or demonstrated profit.
+
+`python paper_study.py` reports the retained record; `--settlement PATH` appends
+an explicit settlement JSON through the same validated interface. Conflicting
+settlements are rejected rather than overwriting earlier work.
+
 Recommendation: separate forecasting from bet qualification. Start with a
 moneyline-only paper study; keep run lines and totals withheld until their own
 probabilities pass validation. Confidence is high in the payout mathematics,

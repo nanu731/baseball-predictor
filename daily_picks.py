@@ -205,6 +205,8 @@ def collect_daily_picks(root, moment):
                           ('preseason_artifact.json','run_distribution_artifact.json')})
             build_day(record,json.loads((root/'preseason_artifact.json').read_bytes()),
                       json.loads((root/'run_distribution_artifact.json').read_bytes()))
+            from paper_study import record_snapshot
+            record_snapshot(root,record,datetime.now(timezone.utc).isoformat())
             save(path,record)
             status.update(status='saved',reason=quotes.get('reason'))
     except (OSError,ValueError,KeyError):

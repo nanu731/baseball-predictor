@@ -348,6 +348,7 @@ def public_run_distribution():
 
 def export_markets(api, write, runs):
     from daily_picks import load_days, public_reason
+    from paper_study import report
     from capture_forecasts import timestamp
     days = load_days(ROOT)
     status_path = ROOT / 'markets_status.json'
@@ -361,6 +362,7 @@ def export_markets(api, write, runs):
               'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
+    result['paper_study'] = {key:value for key,value in report(ROOT).items() if key!='decisions'}
     if days:
         (api / 'picks-days').mkdir()
     receipts = [json.loads(line) for line in (ROOT / 'publication_receipts.jsonl').read_bytes().splitlines()]

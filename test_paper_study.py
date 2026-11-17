@@ -1,0 +1,83 @@
+import copy
+import json
+import os
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from capture_forecasts import digest, encoded, schedule_games
+from test_capture_forecasts import game, payload
+from test_capture_markets import Clock, odds
+import test_daily_picks
+
+
+class PaperStudyTests(unittest.TestCase):
+    def fixture(self, root):
+        from capture_markets import capture
+        raw=json.loads(payload(game(start='2027-04-01T19:00:00Z')))
+        games=schedule_games(raw,'2027-04-01')
+        _,p0,runs=test_daily_picks.DailyPicksTest().fixture()
+        for rows in (p0['preseason_matchups'],runs['matchups']):
+            rows[0].update(home_team_id='LAN',away_team_id='CHN')
+        for name,value in [('preseason_artifact.json',p0),('run_distribution_artifact.json',runs)]:
+            (root/name).write_bytes(encoded(value))
+        Clock.current=datetime(2027,4,1,12,tzinfo=timezone.utc)
+        quote=odds(start=games[0]['scheduled_start'])
+        quote['bookmakers'][0]['markets'][0]['outcomes'][0]['price']=100
+        with patch.dict(os.environ,{'ODDS_API_KEY':'synthetic','MLB_ODDS_FREE_PLAN_VERIFIED':'true'}), patch('capture_markets.datetime',Clock), patch('capture_markets.fetch_odds',return_value=(encoded([quote]),{'x-requests-remaining':'497','x-requests-used':'3','x-requests-last':'3'})):
+            quotes=capture(root,Clock.current,games)
+        return dict(official_date='2027-04-01',issued_at=Clock.current.isoformat(),raw_schedule=raw,
+                    schedule=games,schedule_sha256=digest(encoded(raw)),quotes=quotes,
+                    artifact_sha256={name:digest((root/name).read_bytes()) for name in ('preseason_artifact.json','run_distribution_artifact.json')})
+
+    def test_first_observed_decision_survives_later_snapshot_and_unknown_settlement(self):
+        from paper_study import record_snapshot, report
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);record=self.fixture(root)
+            first=record_snapshot(root,record,record['issued_at'])
+            changed=copy.deepcopy(record);changed['issued_at']='2027-04-01T12:05:00Z'
+            record_snapshot(root,changed,changed['issued_at'])
+            result=report(root)
+            self.assertEqual(result['observations'],2)
+            self.assertEqual(result['selections'],1)
+            self.assertEqual(result['decisions'][0]['selection']['decimal_price'],2)
+            self.assertEqual(result['unresolved'],1)
+            self.assertIsNone(result['roi'])
+            self.assertEqual(result['actual_stake'],0)
+            self.assertEqual(result['decisions'][0]['snapshot_id'],first)
+            with self.assertRaises(ValueError):record_snapshot(root,record,'2027-04-01T20:00:00Z')
+            path=next((root/'cache/paper').glob('*.snapshot.json'))
+            path.write_text('{}')
+            with self.assertRaises(ValueError):report(root)
+
+    def test_wins_losses_and_pushes_use_flat_units(self):
+        from paper_study import settle, report, record_snapshot
+        for result,profit in [('win',1),('loss',-1),('push',0)]:
+            with self.subTest(result=result),tempfile.TemporaryDirectory() as folder:
+                root=Path(folder);record=self.fixture(root)
+                record_snapshot(root,record,record['issued_at'])
+                selection=report(root)['decisions'][0]['selection_id']
+                settle(root,selection,result,jurisdiction='synthetic',rules_url='https://example.com/rules',outcome_url='https://example.com/result',reviewed_at='2027-04-02T12:00:00Z')
+                self.assertEqual(report(root)['net_units'],profit)
+                self.assertEqual(report(root)['roi'],profit)
+
+    def test_refunds_and_conflicting_settlements(self):
+        from paper_study import settle, report, record_snapshot
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);record=self.fixture(root)
+            record_snapshot(root,record,record['issued_at'])
+            selection=report(root)['decisions'][0]['selection_id']
+            evidence=dict(jurisdiction='synthetic test jurisdiction',rules_url='https://example.com/rules',outcome_url='https://example.com/result',reviewed_at='2027-04-02T12:00:00Z')
+            settle(root,selection,'void',**evidence)
+            result=report(root)
+            self.assertEqual(result['refunds'],1)
+            self.assertEqual(result['net_units'],0)
+            self.assertEqual(result['settled_stake_units'],1)
+            self.assertEqual(result['roi'],0)
+            with self.assertRaises(ValueError):settle(root,selection,'win',**evidence)
+            with self.assertRaises(ValueError):settle(root,'missing','loss',**evidence)
+
+
+if __name__=='__main__':unittest.main()
