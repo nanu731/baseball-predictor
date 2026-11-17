@@ -397,10 +397,10 @@ function renderMarketGames(data){
         const peers=items.filter(other=>other.side===item.side&&other.line===item.line),best=Math.max(...peers.map(other=>other.decimal_price));
         const price=el('td',americanOdds(item.decimal_price));price.append(el('small',`Decimal ${item.decimal_price.toFixed(2)}`));
         if(new Set(peers.map(other=>other.bookmaker)).size>1&&item.decimal_price===best)price.append(el('small',peers.filter(other=>other.decimal_price===best).length>1?'Joint best saved price':'Best saved price','best-price'));
-        const book=el('td',item.bookmaker);book.append(el('small',new Date(item.quote_updated_at).toLocaleString()));
+        const book=el('td',item.bookmaker);book.append(el('small',`${new Date(item.quote_updated_at).toLocaleString()} · ${Math.max(0,Math.floor((Date.now()-Date.parse(item.quote_updated_at))/60000))} minutes old. Saved, not a live offer.`));
         const research=market!=='h2h'&&!data.run_model_passed,kind=Math.abs(item.expected_return)<1e-9?'Neutral':item.expected_return>0?'Positive':'Negative';
-        const value=el('td',`${kind} estimate`,research?'value-research':kind==='Positive'?'value-positive':kind==='Negative'?'value-negative':'');
-        if(research)value.append(el('small','Research only · checks not passed'));
+        const value=el('td','Research only','value-research');
+        value.append(el('small',`${kind} calculated EV · ${research?'run model checks not passed':'bet-selection policy not validated'}`));
         const probability=el('td',`${pct(item.model_win_probability)} / ${pct(item.push_probability)}`);probability.append(el('small',`Win if no push: ${pct(item.model_conditional_probability)}`));
         const breakEven=el('td',pct(1/item.decimal_price));breakEven.append(el('small',`Book no-vig: ${pct(item.market_probability)} · model difference: ${item.edge===null?'Unavailable':`${(100*item.edge).toFixed(1)} pp`}`));
         row.append(selection,book,price,probability,breakEven,el('td',signedAmount(100*item.expected_return,'$')),el('td',signedAmount(100*item.expected_return)+'%'),value);for(const [index,cell] of [...row.children].entries())if(index)cell.dataset.label=columns[index];body.append(row);
@@ -420,9 +420,14 @@ async function loadMarketView(view){
     if(!evidence?.markets_sha256)throw new Error('Market snapshots are unavailable in this release.');
     const index=marketsIndex??validateMarketsIndex(await get('/api/markets.json',evidence.markets_sha256));
     if(request!==marketRequest)return;marketsIndex=index;
+    let saved=$(isPicks?'picks-saved-dates':'markets-saved-dates');
+    if(!saved){const label=el('label','Available snapshots');saved=el('select');saved.id=isPicks?'picks-saved-dates':'markets-saved-dates';label.htmlFor=saved.id;input.parentElement.append(label,saved);saved.addEventListener('change',()=>{if(saved.value){input.value=saved.value;input.dispatchEvent(new Event('change'));}});}
+    saved.replaceChildren(new Option('Choose a saved date',''),...Object.keys(index.days).sort().reverse().map(day=>new Option(day,day)));saved.value=index.days[input.value]?input.value:'';saved.disabled=!Object.keys(index.days).length;
     const entry=index.days[input.value];
     if(!entry){
       empty(root,new Date().getFullYear()<2027?'The 2027 season has not started':'No saved snapshot for this date',isPicks?'Winner picks need eligible recorded games. Run-line and total picks also need a supported model and timely quote.':marketReason(index.reason));
+      root.append(el('p',Object.keys(index.days).length?`Saved dates: ${Object.keys(index.days).sort().join(', ')}`:'No saved snapshot dates are available yet.','source'));
+      for(const [label,target] of [['Browse scheduled games','schedule'],['Explore the archive','replay']]){const action=el('button',label);action.type='button';action.addEventListener('click',()=>show(target));root.append(action);}
       if(!isPicks)root.append(bookAvailability([]));
       source.textContent=`DraftKings and FanDuel are the comparison feeds. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return;
     }

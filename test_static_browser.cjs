@@ -30,6 +30,11 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   assert.equal(await page.locator('#games .game').count(),1);
   assert.match(await page.locator('#status').innerText(),/1 matching game.*8 scheduled/);
   await page.locator('#team').selectOption('all');
+  await page.locator('#tab-markets').click();
+  await page.waitForFunction(()=>document.querySelector('#market-comparison').getAttribute('aria-busy')==='false');
+  assert.match(await page.locator('#market-comparison').innerText(),/No saved snapshot dates/);
+  await page.getByRole('button',{name:'Browse scheduled games'}).click();
+  assert.equal(await page.locator('#schedule').isVisible(),true);
   await page.locator('#tab-method').click();
   for(const [track,key] of [['daily','metrics'],['preseason','preseason_metrics']]){
    await page.locator('#evidence-track').selectOption(track);
