@@ -25,7 +25,9 @@ def public_model(data):
 
 
 def public_team_context(artifact):
-    body=(ROOT/'data/preseason_team_totals.csv').read_bytes()
+    path=ROOT/'data/preseason_team_totals.csv'
+    if not path.is_file():return None  # Source-only previews have no private inputs to explain.
+    body=path.read_bytes()
     if hashlib.sha256(body).hexdigest()!=artifact['totals_sha256']:
         raise ValueError('Matchup explanation inputs differ from the frozen model')
     teams={}

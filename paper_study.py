@@ -117,7 +117,6 @@ def settle(root, selection_id, result, *, jurisdiction, rules_url, outcome_url, 
 
 def probability_comparisons(rows, outcomes):
     """Caller supplies independently validated game outcomes; these never settle wagers."""
-    from analyze_robustness import analyze_track
     latest={}
     for outcome in sorted(outcomes,key=lambda item:timestamp(item['recorded_at'])):
         latest[outcome['game_id']]=outcome
@@ -135,6 +134,7 @@ def probability_comparisons(rows, outcomes):
     result={}
     for key,values in groups.items():
         if not values:result[key]=None;continue
+        from analyze_robustness import analyze_track
         data=analyze_track(values)
         result[key]={'n':data['n'],'scores':data['point_estimates'],'calibration':data['calibration'],
                      'paired_log_loss_95':data['blocks']['14']['intervals_95']['log_loss_difference_vs_baseline'] if data['blocks']['14']['n_blocks']>=4 else None,
