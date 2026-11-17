@@ -250,3 +250,6 @@ footer p { margin: 0; }
   #forecast-notice { margin-block: .5rem; font-size: var(--type-meta); }
   .forecast-scope { margin-bottom: .2rem; font-size: var(--type-meta); }
 }
+
+#coverage-summary { margin: .5rem 0 0; }
+.coverage { margin-bottom: .75rem; font-size: var(--type-meta); }

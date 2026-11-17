@@ -131,7 +131,11 @@ def report(root):
     if any(path.name not in known for path in (root/'cache/paper').glob('*.settlement.json')):
         raise ValueError('Orphan paper settlement')
     selected=sum(row['selection'] is not None for row in rows)
-    return dict(schema_version=1,policy=POLICY,observations=observations,observed_games=len(rows),
+    coverage={}
+    for book in ('DraftKings','FanDuel'):
+        count=sum(any(offer['bookmaker']==book for offer in row['offers']) for row in rows)
+        coverage[book]=dict(observed_games=len(rows),games_with_moneyline=count,games_without_moneyline=len(rows)-count)
+    return dict(schema_version=1,policy=POLICY,book_coverage=coverage,observations=observations,observed_games=len(rows),
                 selections=selected,passes=len(rows)-selected,unresolved=selected-settled,refunds=refunds,
                 actual_stake=0,settled_stake_units=settled,net_units=net if settled else None,
                 roi=net/settled if settled else None,max_drawdown_units=drawdown if settled else None,

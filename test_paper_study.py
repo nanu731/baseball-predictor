@@ -44,6 +44,8 @@ class PaperStudyTests(unittest.TestCase):
             self.assertEqual(result['selections'],1)
             self.assertEqual(result['decisions'][0]['selection']['decimal_price'],2)
             self.assertEqual(result['unresolved'],1)
+            self.assertEqual(result['book_coverage']['DraftKings']['games_with_moneyline'],1)
+            self.assertEqual(result['book_coverage']['FanDuel']['games_without_moneyline'],1)
             self.assertIsNone(result['roi'])
             self.assertEqual(result['actual_stake'],0)
             self.assertEqual(result['decisions'][0]['snapshot_id'],first)
