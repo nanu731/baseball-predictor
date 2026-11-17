@@ -22,6 +22,31 @@ let evidence = null, replay = null, schedule = null, scheduleRequest = 0, replay
 let archiveRows=[],recordedArchive=null,archiveRequest=0,archivePage=0,archiveReady=false,chartId=0,rangeMode=null;
 let marketsIndex=null,marketRequest=0;
 const pageSize=24;
+const urlControls={date:'schedule-date',team:'team',archive:'archive-mode',model:'replay-track',results:'evidence-track',range:'archive-range',recordedDate:'archive-date',historicalDate:'replay-date',archiveTeam:'archive-team',search:'archive-search'};
+let restoringLocation=false,requestedRange=null;
+function saveLocation(replace=false){
+  if(restoringLocation)return;
+  const url=new URL(location.pathname,location.origin),view=document.querySelector('[data-view][aria-selected="true"]').dataset.view;
+  url.searchParams.set('view',view);
+  for(const [key,id] of Object.entries(urlControls))if($(id).value||key==='range'&&requestedRange)url.searchParams.set(key,key==='range'&&requestedRange?requestedRange:$(id).value);
+  if(archivePage)url.searchParams.set('page',String(archivePage));
+  if(url.href!==location.href)history[replace?'replaceState':'pushState'](null,'',url);
+}
+function readLocation(){
+  const params=new URL(location.href).searchParams;
+  for(const [key,id] of Object.entries(urlControls)){
+    const control=$(id),value=params.get(key);
+    if(value===null)continue;
+    if(key==='range'){requestedRange=value;continue;}
+    const previous=control.value;control.value=value;
+    if(!control.checkValidity()||(control.tagName==='SELECT'&&!control.value))control.value=previous;
+  }
+  for(const id of ['picks-date','market-date'])$(id).value=$('schedule-date').value;
+  archivePage=/^\d{1,5}$/.test(params.get('page')??'')?Number(params.get('page')):0;
+  rangeMode=null;
+  return ['schedule','picks','replay','markets','method','guide'].includes(params.get('view'))?params.get('view'):'schedule';
+}
+
 function el(tag, text, className) {const node=document.createElement(tag); if(text!==undefined)node.textContent=text;if(className)node.className=className;return node;}
 const pct = value => Number.isFinite(value) ? `${(100*value).toFixed(1)}%` : 'Unavailable';
 const decimal = value => Number.isFinite(value) ? value.toFixed(4) : 'Unavailable';
@@ -139,7 +164,7 @@ async function loadSchedule(){
 function archiveRange(dates,mode){
   const unique=[...new Set(dates)].sort(),months=[...new Set(unique.map(date=>date.slice(0,7)))];
   const options=[new Option('Selected date','date'),new Option('Full available archive','all'),...months.map(month=>new Option(new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-15T12:00:00Z')),month))];
-  if(rangeMode!==mode){$('archive-range').replaceChildren(...options);$('archive-range').value=mode==='historical'?'date':months.at(-1)??'all';rangeMode=mode;archivePage=0;}
+  if(rangeMode!==mode){$('archive-range').replaceChildren(...options);$('archive-range').value=mode==='historical'?'date':months.at(-1)??'all';rangeMode=mode;if(requestedRange&&options.some(option=>option.value===requestedRange))$('archive-range').value=requestedRange;requestedRange=null;}
   const input=$(mode==='historical'?'replay-date':'archive-date');
   if(unique.length){input.min=unique[0];input.max=unique.at(-1);if(!input.value||input.value<input.min||input.value>input.max)input.value=mode==='historical'?unique[0]:unique.at(-1);}
 }
@@ -440,13 +465,15 @@ async function loadMarketView(view){
   }catch(error){if(request===marketRequest)empty(root,'Saved snapshot unavailable',error.message);}
   finally{if(request===marketRequest)root.setAttribute('aria-busy','false');}
 }
-function show(view){
+async function show(view,recordHistory=true){
   for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
-  if(view==='replay')loadArchive();
-  else if(view==='schedule')$('status').textContent=$('games').getAttribute('aria-busy')==='true'?'Loading schedule…':scheduleSummary();
-  else if(['picks','markets'].includes(view)){loadMarketView(view);setStatus(view,view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.');}
+  if(recordHistory)saveLocation();
+  if(view==='replay')await loadArchive();
+  else if(view==='schedule'){if(schedule?.date!==$('schedule-date').value)await loadSchedule();else $('status').textContent=scheduleSummary();}
+  else if(['picks','markets'].includes(view)){await loadMarketView(view);setStatus(view,view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.');}
   else if(view==='guide')setStatus('guide','How the model works, what it uses and how to read the forecasts.');
   else setStatus('method',`${$('evidence-track').selectedOptions[0].text} · held-out 2025 results.`);
+  if(recordHistory)saveLocation(true);
 }
 document.addEventListener('visibilitychange',activateSchedule);
 window.addEventListener('focus',activateSchedule);
@@ -459,16 +486,16 @@ for(const [index,button] of tabs.entries()){
     event.preventDefault();tabs[next].focus();show(tabs[next].dataset.view);
   });
 }
-$('schedule-date').addEventListener('change',loadSchedule);$('team').addEventListener('change',()=>{renderSchedule();setStatus('schedule',scheduleSummary());});
+$('schedule-date').addEventListener('change',()=>{for(const id of ['picks-date','market-date'])$(id).value=$('schedule-date').value;loadSchedule();});$('team').addEventListener('change',()=>{renderSchedule();setStatus('schedule',scheduleSummary());});
 $('replay-date').addEventListener('change',()=>{$('archive-range').value='date';archivePage=0;renderReplay();});
 $('archive-date').addEventListener('change',()=>{$('archive-range').value='date';archivePage=0;renderArchive();});
-$('archive-mode').addEventListener('change',()=>{rangeMode=null;archivePage=0;++replayRequest;replayLoading=false;loadArchive();});
-for(const [id,view] of [['picks-date','picks'],['market-date','markets']])$(id).addEventListener('change',()=>loadMarketView(view));
+$('archive-mode').addEventListener('change',()=>{rangeMode=null;archivePage=0;++replayRequest;replayLoading=false;loadArchive().then(()=>saveLocation(true));});
+for(const [id,view] of [['picks-date','picks'],['market-date','markets']])$(id).addEventListener('change',()=>{for(const target of ['schedule-date','picks-date','market-date'])$(target).value=$(id).value;loadMarketView(view);});
 $('archive-clear').addEventListener('click',()=>{$('archive-search').value='';$('archive-team').value='all';$('archive-range').value='all';archivePage=0;renderArchive();});
 for(const id of ['archive-range','archive-team','archive-search'])$(id).addEventListener(id==='archive-search'?'input':'change',()=>{archivePage=0;renderArchive();});
 for(const [id,delta] of [['archive-previous',-1],['archive-next',1]])$(id).addEventListener('click',()=>{archivePage+=delta;renderArchive();});
-$('replay-track').addEventListener('change',()=>{replay=null;archivePage=0;loadReplay();});$('evidence-track').addEventListener('change',renderEvidence);
-for(const [id,delta] of [['previous',-1],['next',1]])$(id).addEventListener('click',()=>{if(!$('schedule-date').value||!$('schedule-date').checkValidity()){$('status').textContent='Choose a valid game date in 2027 first.';return;}const date=new Date(`${$('schedule-date').value}T12:00:00Z`);date.setUTCDate(date.getUTCDate()+delta);$('schedule-date').value=date.toISOString().slice(0,10);loadSchedule();});
+$('replay-track').addEventListener('change',()=>{replay=null;archivePage=0;loadReplay().then(()=>saveLocation(true));});$('evidence-track').addEventListener('change',renderEvidence);
+for(const [id,delta] of [['previous',-1],['next',1]])$(id).addEventListener('click',()=>{if(!$('schedule-date').value||!$('schedule-date').checkValidity()){$('status').textContent='Choose a valid game date in 2027 first.';return;}const date=new Date(`${$('schedule-date').value}T12:00:00Z`);date.setUTCDate(date.getUTCDate()+delta);$('schedule-date').value=date.toISOString().slice(0,10);for(const target of ['picks-date','market-date'])$(target).value=$('schedule-date').value;loadSchedule();});
 $('refresh').addEventListener('click',async()=>{
   $('refresh').disabled=true;evidence=null;schedule=null;recordedArchive=null;marketsIndex=null;archiveRows=[];archiveReady=false;++archiveRequest;++marketRequest;
   empty($('games'),'Refreshing data…','Loading model evidence and schedule.');$('games').setAttribute('aria-busy','true');empty($('model-results'),'Refreshing model evidence…','Waiting for the current evidence file.');replay=null;++replayRequest;replayLoading=false;$('replay-date').disabled=true;
@@ -477,6 +504,8 @@ $('refresh').addEventListener('click',async()=>{
   await loadEvidence();await loadSchedule();if(!$('replay').hidden)await loadArchive();for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);$('refresh').disabled=false;
 });
 for(const id of ['team','archive-team'])$(id).replaceChildren(new Option('All teams','all'),...Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b])).map(code=>new Option(names[code],code)));
-renderReserved();await loadEvidence();
-for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);
-await loadSchedule();
+document.addEventListener('change',event=>{if(Object.values(urlControls).includes(event.target.id)||['picks-date','market-date'].includes(event.target.id))saveLocation();});
+document.addEventListener('input',event=>{if(event.target.id==='archive-search')saveLocation(true);});
+document.addEventListener('click',event=>{if(['previous','next','archive-previous','archive-next','archive-clear'].includes(event.target.closest('button')?.id))saveLocation();});
+window.addEventListener('popstate',async()=>{restoringLocation=true;try{const view=readLocation();renderSchedule();renderEvidence();await show(view,false);}finally{restoringLocation=false;}});
+restoringLocation=true;const initialView=readLocation();renderReserved();await loadEvidence();await loadSchedule();await show(initialView,false);restoringLocation=false;saveLocation(true);
