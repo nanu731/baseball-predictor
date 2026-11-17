@@ -66,6 +66,9 @@ class PaperStudyTests(unittest.TestCase):
             self.assertEqual(result['probability_comparisons']['DraftKings']['n'],1)
             self.assertEqual(result['probability_comparisons']['selected']['n'],1)
             self.assertIsNone(result['probability_comparisons']['DraftKings']['paired_log_loss_95'])
+            self.assertIsNone(result['probability_comparisons']['DraftKings']['calibration'][0]['block_gap_95'])
+            from paper_study import occupied_blocks
+            self.assertEqual(occupied_blocks(['2027-04-01','2027-06-01']),2)
             self.assertIsNone(result['roi'])
             self.assertEqual(result['unresolved'],1)
             self.assertEqual(result['observed_price_movement'],[])

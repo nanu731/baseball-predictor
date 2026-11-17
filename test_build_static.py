@@ -21,6 +21,24 @@ ORIGINAL_MANUAL_IDS = {
 
 
 class StaticExportTest(unittest.TestCase):
+    def test_paper_export_preserves_decision_identity_without_private_sources(self):
+        from test_paper_study import PaperStudyTests
+        from paper_study import record_snapshot
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);api=root/'api';api.mkdir()
+            record=PaperStudyTests().fixture(root)
+            identity=record_snapshot(root,record,record['issued_at'])
+            (root/'publication_receipts.jsonl').write_text('')
+            with patch.object(build_static,'ROOT',root):
+                build_static.export_markets(api,lambda name,value:(api/name).write_text(json.dumps(value)),
+                    {'validation':{'offline_validation_passed':False},'model_version':'synthetic'})
+            public=json.loads((api/'markets.json').read_text())['paper_study']
+            self.assertEqual(public['decisions'][0]['snapshot_id'],identity)
+            self.assertEqual(public['decisions'][0]['selection']['decimal_price'],2)
+            self.assertEqual(public['decisions'][0]['settlement_status'],'unresolved')
+            self.assertNotIn('raw_schedule',json.dumps(public))
+            self.assertNotIn('offers',json.dumps(public))
+
     def test_public_matchup_inputs_reproduce_frozen_probabilities(self):
         import math
         artifact=json.loads((build_static.ROOT/'preseason_artifact.json').read_bytes())

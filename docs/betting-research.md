@@ -347,7 +347,7 @@ The paper report compares first-observed model and bookmaker no-vig probabilitie
 on the same subsequently completed games, separately for each book. The selected
 opportunity sample is reported separately. These game outcomes do not settle bets.
 Fixed probability bands and paired 14-calendar-day intervals reuse the existing
-diagnostics; intervals are withheld below four calendar blocks. That is a display
+diagnostics; intervals are withheld below four occupied calendar blocks. That is a display
 minimum, not evidence of adequate power. All later analyses are descriptive.
 
 Paper return requires explicit operator-attested settlement; unresolved stakes
@@ -357,3 +357,8 @@ Price movement requires a later verified quote for the same selected side,
 book and scheduled game. Samples are not asserted to be closing odds. The page's
 manual repricing control changes only hypothetical arithmetic; a user-entered
 probability adjustment is not a statistical confidence interval.
+
+The public paper report includes a sanitized first-decision/pass ledger and full
+JSON download. Private source responses and operator evidence URLs are not
+exported. Empty elapsed calendar blocks do not count toward the four-block
+minimum for paired, calibration-gap or return intervals.

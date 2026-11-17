@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from datetime import date
 from urllib.parse import urlparse
 
 from capture_forecasts import digest, encoded, schedule_games, timestamp
@@ -115,6 +116,11 @@ def settle(root, selection_id, result, *, jurisdiction, rules_url, outcome_url, 
     retain(root/'cache/paper'/f'{selection_id}.settlement.json',value)
 
 
+def occupied_blocks(dates):
+    days=[date.fromisoformat(day) for day in dates]
+    return len({(day-min(days)).days//14 for day in days}) if days else 0
+
+
 def probability_comparisons(rows, outcomes):
     """Caller supplies independently validated game outcomes; these never settle wagers."""
     latest={}
@@ -136,9 +142,12 @@ def probability_comparisons(rows, outcomes):
         if not values:result[key]=None;continue
         from analyze_robustness import analyze_track
         data=analyze_track(values)
+        occupied=occupied_blocks([row['official_date'] for row in values])
+        if occupied<4:
+            for band in data['calibration']:band.update(block_gap_95=None,valid_bootstrap_fraction=None)
         result[key]={'n':data['n'],'scores':data['point_estimates'],'calibration':data['calibration'],
-                     'paired_log_loss_95':data['blocks']['14']['intervals_95']['log_loss_difference_vs_baseline'] if data['blocks']['14']['n_blocks']>=4 else None,
-                     'calendar_blocks':data['blocks']['14']['n_blocks']}
+                     'paired_log_loss_95':data['blocks']['14']['intervals_95']['log_loss_difference_vs_baseline'] if occupied>=4 else None,
+                     'calendar_blocks':data['blocks']['14']['n_blocks'],'occupied_blocks':occupied}
     return result
 
 
@@ -182,10 +191,10 @@ def report(root, outcomes=()):
         from analyze_robustness import block_sums
         selected_rows=[row for row in rows if row['net_units'] is not None]
         sums,blocks=block_sums([row['official_date'] for row in selected_rows],[[1,row['net_units']] for row in selected_rows],14)
-        if blocks>=4:interval=np.quantile(sums[sums[:,0]>0,1]/sums[sums[:,0]>0,0],[.025,.975]).tolist()
+        if occupied_blocks([row['official_date'] for row in selected_rows])>=4:interval=np.quantile(sums[sums[:,0]>0,1]/sums[sums[:,0]>0,0],[.025,.975]).tolist()
     return dict(schema_version=1,policy=POLICY,book_coverage=coverage,
                 probability_comparisons=probability_comparisons(rows,outcomes),observed_price_movement=movement,
-                roi_14day_interval_95=interval,interval_note='Descriptive 14-day block resampling; withheld below four calendar blocks. Selected-sample results are not a fresh test.',
+                roi_14day_interval_95=interval,interval_note='Descriptive 14-day block resampling; withheld below four occupied calendar blocks. Selected-sample results are not a fresh test.',
                 observations=observations,observed_games=len(rows),
                 selections=selected,passes=len(rows)-selected,unresolved=selected-settled,refunds=refunds,
                 actual_stake=0,settled_stake_units=settled,net_units=net if settled else None,

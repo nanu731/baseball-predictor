@@ -399,7 +399,15 @@ def export_markets(api, write, runs, outcomes=()):
               'run_model_passed': runs['validation']['offline_validation_passed'],
               'run_model_version': runs['model_version'],
               'refresh_schedule': '00:17, 06:17, 12:17 and 18:17 UTC; best effort', 'days': {}}
-    result['paper_study'] = {key:value for key,value in report(ROOT, outcomes).items() if key!='decisions'}
+    study=report(ROOT, outcomes)
+    result['paper_study'] = {key:value for key,value in study.items() if key!='decisions'}
+    result['paper_study']['decisions']=[]
+    for row in study['decisions']:
+        public=pick(row,('game_id','official_date','scheduled_start','home_team_id','away_team_id','recorded_at',
+                         'snapshot_id','selection_id','reason','settlement_status','net_units','settlement_basis'))
+        public['selection']=pick(row['selection'],('bookmaker','side','decimal_price','quote_updated_at',
+                                                   'model_win_probability','market_probability','expected_return')) if row['selection'] else None
+        result['paper_study']['decisions'].append(public)
     if days:
         (api / 'picks-days').mkdir()
     receipts = [json.loads(line) for line in (ROOT / 'publication_receipts.jsonl').read_bytes().splitlines()]
