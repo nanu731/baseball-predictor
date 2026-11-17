@@ -1,5 +1,7 @@
 """Export only public model evidence and static assets; never deploy server code."""
 import argparse
+import csv
+import io
 import json
 from pathlib import Path
 import shutil
@@ -22,10 +24,30 @@ def public_model(data):
     return pick(data, ('type', 'feature_names', 'probability_clip', 'coefficients', 'intercept'))
 
 
+def public_team_context(artifact):
+    body=(ROOT/'data/preseason_team_totals.csv').read_bytes()
+    if hashlib.sha256(body).hexdigest()!=artifact['totals_sha256']:
+        raise ValueError('Matchup explanation inputs differ from the frozen model')
+    teams={}
+    for row in csv.DictReader(io.StringIO(body.decode())):
+        if int(row['season'])!=artifact['input_season']:
+            continue
+        games=int(row['games_played']);runs=int(row['runs_scored']);allowed=int(row['runs_allowed'])
+        if games<=0 or row['team_id'] in teams:
+            raise ValueError('Invalid matchup context team totals')
+        teams[row['team_id']]=dict(games=games,
+            adjusted_win_rate=(int(row['wins'])+.5*int(row['ties'])+15)/(games+30),
+            adjusted_run_difference=(runs-allowed)/(games+30),
+            runs_scored_per_game=runs/games,runs_allowed_per_game=allowed/games)
+    if set(teams)!={pair['home_team_id'] for pair in artifact['preseason_matchups']}:
+        raise ValueError('Incomplete matchup context')
+    return dict(input_season=artifact['input_season'],source_sha256=artifact['totals_sha256'],teams=teams)
+
+
 def public_artifact(data):
     result = pick(data, ('schema_version', 'model_version', 'feature_names', 'data_through_date',
                          'trained_seasons', 'target_season', 'input_season', 'projection_status',
-                         'source_fetched_at', 'source_sha256', 'limitations', 'publication_status', 'source_usage'))
+                         'source_fetched_at', 'source_sha256', 'totals_sha256', 'limitations', 'publication_status', 'source_usage'))
     result['model'] = public_model(data['model'])
     result['feature_names'] = data['model']['feature_names']
     result['preseason_matchups'] = [pick(row, ('home_team_id', 'away_team_id', 'home_win_probability'))
@@ -433,6 +455,7 @@ def build(output):
         'artifact': public_artifact(read('model_artifact.json')),
         'metrics': public_metrics(read('model_metrics.json')),
         'preseason_artifact': public_artifact(read('preseason_artifact.json')),
+        'preseason_team_context': public_team_context(read('preseason_artifact.json')),
         'preseason_metrics': public_metrics(read('preseason_metrics.json')),
         'diagnostics': public_diagnostics(read('robustness_metrics.json')),
         'preseason_artifact_sha256': hashlib.sha256((ROOT / 'preseason_artifact.json').read_bytes()).hexdigest(),

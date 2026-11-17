@@ -21,6 +21,18 @@ ORIGINAL_MANUAL_IDS = {
 
 
 class StaticExportTest(unittest.TestCase):
+    def test_public_matchup_inputs_reproduce_frozen_probabilities(self):
+        import math
+        artifact=json.loads((build_static.ROOT/'preseason_artifact.json').read_bytes())
+        context=build_static.public_team_context(artifact)
+        self.assertEqual(len(context['teams']),30)
+        for pair in artifact['preseason_matchups']:
+            home=context['teams'][pair['home_team_id']];away=context['teams'][pair['away_team_id']]
+            values=[home['adjusted_win_rate']-away['adjusted_win_rate'],home['adjusted_run_difference']-away['adjusted_run_difference']]
+            z=artifact['model']['intercept']+sum(a*b for a,b in zip(artifact['model']['coefficients'],values))
+            self.assertAlmostEqual(1/(1+math.exp(-z)),pair['home_win_probability'],places=12)
+        self.assertNotIn('source_fetched_at',context['teams']['LAN'])
+
     def test_run_model_export_omits_nested_private_fields(self):
         data=json.loads((build_static.ROOT/'run_distribution_artifact.json').read_bytes())
         data['matchups'][0]['private_secret']='TEST_ONLY_PRIVATE_SENTINEL'

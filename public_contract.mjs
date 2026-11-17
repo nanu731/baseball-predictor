@@ -39,6 +39,16 @@ export function validateEvidence(data){
     requireValue(Number.isSafeInteger(m?.holdout?.n)&&m.holdout.n>0&&probability(m.holdout.accuracy)&&probability(m.holdout.brier)&&finite(m.holdout.log_loss)&&m.holdout.log_loss>=0,'held-out scores');
     requireValue(JSON.stringify(m.evaluated_model.feature_names)===JSON.stringify(a.model.feature_names),'track feature agreement');
   }
+  if(data.preseason_team_context){
+    const c=data.preseason_team_context,a=data.preseason_artifact;
+    requireValue(c.input_season===a.input_season&&c.source_sha256===a.totals_sha256&&Object.keys(c.teams??{}).length===30,'matchup input identity');
+    for(const [id,row] of Object.entries(c.teams))requireValue(teams.has(id)&&Number.isSafeInteger(row.games)&&row.games>0&&probability(row.adjusted_win_rate)&&['adjusted_run_difference','runs_scored_per_game','runs_allowed_per_game'].every(key=>finite(row[key]))&&row.runs_scored_per_game>=0&&row.runs_allowed_per_game>=0,'team context');
+    for(const pair of a.preseason_matchups){
+      const h=c.teams[pair.home_team_id],v=c.teams[pair.away_team_id],z=a.model.intercept+a.model.coefficients[0]*(h.adjusted_win_rate-v.adjusted_win_rate)+a.model.coefficients[1]*(h.adjusted_run_difference-v.adjusted_run_difference);
+      const p=Math.min(a.model.probability_clip[1],Math.max(a.model.probability_clip[0],1/(1+Math.exp(-z))));
+      requireValue(Math.abs(p-pair.home_win_probability)<1e-12,'matchup explanation parity');
+    }
+  }
   if(data.diagnostics){
     const d=data.diagnostics;
     requireValue(d.analysis_type==='post_evaluation_descriptive'&&d.evaluated_season===2025,'diagnostic scope');
