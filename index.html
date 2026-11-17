@@ -17,8 +17,7 @@
 <div class="section-head"><div><h2 id="schedule-heading">2027 matchups</h2><p>Schedules can change. Times are shown in your local time zone.</p></div></div>
 <div id="offseason" class="season-note" hidden><strong>Preseason preview.</strong> The 2027 season has not started.</div>
 <div class="toolbar"><div class="date-control"><button id="previous" aria-label="Previous day">←</button><div><label for="schedule-date">Game date</label><input id="schedule-date" type="date" required min="2027-01-01" max="2027-12-31" value="2027-04-01"></div><button id="next" aria-label="Next day">→</button></div><div><label for="team">Filter by team</label><select id="team"><option value="all">All teams</option></select></div></div>
-<div class="notice" id="forecast-notice"><strong>Current forecasts unavailable</strong><p class="forecast-scope">Team-strength estimates only; pitchers, lineups and current form are excluded.</p><details><summary>Forecast details and sources</summary><p id="freshness">Checking the model’s data cutoff. A published schedule does not confirm starting pitchers.</p><p id="operation-status">Checking recorded operation status.</p></details></div>
-<p id="coverage-summary" class="source">Checking coverage…</p><details class="coverage"><summary>Coverage and freshness details</summary><div id="coverage-detail"></div></details>
+<div class="notice" id="forecast-notice"><strong>Current forecasts unavailable</strong><p class="forecast-scope">Team-strength estimates only; pitchers, lineups and current form are excluded.</p><details class="coverage"><summary>Model, coverage and sources</summary><p id="freshness">Checking the model’s data cutoff. A published schedule does not confirm starting pitchers.</p><p id="operation-status">Checking recorded operation status.</p><p id="coverage-summary" class="source">Checking coverage…</p><div id="coverage-detail"></div></details></div>
 <div id="games" class="games" aria-busy="true"></div><p class="source" id="schedule-source"></p>
 </section>
 <section id="picks" role="tabpanel" aria-labelledby="tab-picks" hidden>
@@ -42,7 +41,7 @@
 <details><summary>Team performance for this filter</summary><div id="archive-team-summary" class="table-scroll"></div></details>
 <div id="archive-records" class="games" aria-busy="false"></div>
 <div id="replay-games" class="games" aria-busy="false" hidden></div>
-<div class="pagination"><button id="archive-previous" type="button">Previous games</button><span id="archive-page" aria-live="polite"></span><button id="archive-next" type="button">Next games</button></div>
+<div class="pagination"><button id="archive-previous" type="button">Previous games</button><span id="archive-page" aria-live="polite"></span><button id="archive-next" type="button">Next games</button><button id="archive-top" type="button">Back to filters</button></div>
 </section>
 <section id="markets" role="tabpanel" aria-labelledby="tab-markets" hidden>
 <div class="section-head"><div><h2 id="markets-heading">Model &amp; sportsbook prices</h2><p>Compare DraftKings and FanDuel where available. Prices are saved snapshots; estimated value is not guaranteed profit.</p></div></div>

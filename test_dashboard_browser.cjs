@@ -100,6 +100,10 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
   await page.locator('#archive-range').selectOption('all');
   assert.match(await page.locator('#archive-page').innerText(),/1–24 of/);
   await page.locator('#archive-next').click();assert.match(await page.locator('#archive-page').innerText(),/25–48 of/);
+  assert.ok(await page.locator('#replay-games .game').first().evaluate(node=>{const box=node.getBoundingClientRect();return box.top>=-1&&box.top<innerHeight;}));
+  const firstPoint=page.locator('#archive-chart [role=button]').first();
+  await firstPoint.locator('circle').last().click({force:true});
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.gameId),await firstPoint.getAttribute('data-game-id'));
   await page.locator('#archive-search').fill('Nonexistent synthetic team');assert.equal(await page.locator('#replay-games .game').count(),0);
   await page.locator('#archive-search').fill('');
   await page.locator('#archive-mode').selectOption('recorded');await page.locator('#archive-records .game').first().waitFor();
@@ -119,6 +123,12 @@ const base=process.argv[2]??'http://127.0.0.1:8951';
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.locator('#tab-picks').click();await page.waitForFunction(()=>document.querySelector('#daily-picks').getAttribute('aria-busy')==='false');
   assert.match(await page.locator('#daily-picks').innerText(),/2027 season has not started|No saved snapshot/);
+  await page.locator('#tab-markets').click();
+  await context.setOffline(true);
+  await page.locator('#refresh').click();await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+  await context.setOffline(false);
+  await page.locator('#refresh').click();await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+  assert.match(await page.locator('#status').innerText(),/Compare saved bookmaker quotes/);
   assert.deepEqual(errors,[]);
 
   // Validated synthetic market-day responses exercise availability gates and saved-price labeling.

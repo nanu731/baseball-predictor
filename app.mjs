@@ -33,7 +33,7 @@ function saveLocation(replace=false){
   if(url.href!==location.href)history[replace?'replaceState':'pushState'](null,'',url);
 }
 function readLocation(){
-  const params=new URL(location.href).searchParams;
+  const params=new URL(location.href).searchParams,priorTrack=$('replay-track').value;
   for(const [key,id] of Object.entries(urlControls)){
     const control=$(id),value=params.get(key);
     if(value===null){if(key==='search')control.value='';continue;}
@@ -41,6 +41,7 @@ function readLocation(){
     const previous=control.value;control.value=value;
     if(!control.checkValidity()||(control.tagName==='SELECT'&&!control.value))control.value=previous;
   }
+  if(priorTrack!==$('replay-track').value){replay=null;++replayRequest;replayLoading=false;}
   for(const id of ['picks-date','market-date'])$(id).value=$('schedule-date').value;
   archivePage=/^\d{1,5}$/.test(params.get('page')??'')?Number(params.get('page')):0;
   rangeMode=null;
@@ -163,7 +164,7 @@ function renderCoverage(){
   detail.replaceChildren(summary,el('p','A recorded forecast is not automatically timely public coverage. Missing observations do not count as a complete season.'));
 }
 function renderSchedule(){if(!schedule)return;renderCoverage();const games=schedule?.games??[],team=$('team').value;const filtered=games.filter(g=>team==='all'||g.home.id===team||g.away.id===team);$('games').replaceChildren(...filtered.map(g=>card(g)));if(!filtered.length)empty($('games'),games.length?'No games for this team':'No games on this date','Choose another date or select All teams to browse more matchups.');}
-function scheduleSummary(){if(!schedule)return 'Schedule unavailable.';const team=$('team').value,matching=schedule.games.filter(g=>team==='all'||g.home.id===team||g.away.id===team).length;const upcoming=schedule.games.filter(game=>currentGame(game).state==='upcoming').length,recorded=schedule.games.filter(game=>currentGame(game).state==='upcoming'&&recordedForecast(currentGame(game))).length,previews=schedule.games.filter(game=>!recordedForecast(currentGame(game))&&modelPreview(currentGame(game))).length;const stale=schedule.games.some(game=>currentGame(game).state==='awaiting_update');return `${stale?'Schedule status is stale after a start-time cutoff. ':''}${matching} matching game${matching===1?'':'s'} of ${schedule.games.length} scheduled for ${schedule.date}${team==='all'?'':` · ${names[team]}`}; ${upcoming} upcoming; ${recorded} recorded preseason estimates; ${previews} unrecorded model previews. Daily forecasts unavailable.`;}
+function scheduleSummary(){if(!schedule)return 'Schedule unavailable.';const team=$('team').value,matching=schedule.games.filter(g=>team==='all'||g.home.id===team||g.away.id===team).length;const upcoming=schedule.games.filter(game=>currentGame(game).state==='upcoming').length,recorded=schedule.games.filter(game=>currentGame(game).state==='upcoming'&&recordedForecast(currentGame(game))).length,previews=schedule.games.filter(game=>!recordedForecast(currentGame(game))&&modelPreview(currentGame(game))).length;const stale=schedule.games.some(game=>currentGame(game).state==='awaiting_update');return `${stale?'Schedule status is stale after a start-time cutoff. ':''}${matching} matching game${matching===1?'':'s'} of ${schedule.games.length} scheduled for ${schedule.date}${team==='all'?'':` · ${names[team]}`}; full schedule: ${upcoming} upcoming; ${recorded} recorded preseason estimates; ${previews} unrecorded model previews. Daily forecasts unavailable.`;}
 function setStatus(view,text){if(!$(view).hidden)$('status').textContent=text;}
 async function loadRecordedDate(date){
   if(!evidence?.archive_summary)return null;
@@ -246,15 +247,17 @@ function probabilityChart(rows,historical){
   const {figure,canvas}=chartFrame(historical?'Historical home win chances':'Recorded home win chances','Each circle is an original home-win probability. Select a circle with click, Enter or Space to focus its game card. Results and exact values are also listed below.');
   canvas.setAttribute('role','group');
   chartAxes(canvas,'Games in date order · this page','Home win chance');
+  const targets=[];
   rows.forEach((row,index)=>{
     const probability=row.home_win_probability;if(!Number.isFinite(probability))return;
     const x=rows.length===1?292:65+index*455/(rows.length-1),point=svg('g',{class:'chart-point-control',tabindex:0,role:'button','aria-label':`${names[row.away_team_id]} at ${names[row.home_team_id]}, ${pct(probability)} home win chance`,'data-game-id':row.game_id,'data-probability':probability});
     point.append(svg('circle',{cx:x,cy:260-probability*215,r:22,fill:'transparent'}),svg('circle',{cx:x,cy:260-probability*215,r:5,class:'chart-point'}));
     const select=()=>{const parent=$(historical?'replay-games':'archive-records'),target=parent.querySelector(`[data-game-id="${row.game_id}"]`);target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});};
-    point.addEventListener('click',select);point.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();select();}});point.append(svg('title',{},`${row.official_date}: ${names[row.away_team_id]} at ${names[row.home_team_id]} · Home ${pct(probability)}`));canvas.append(point);
+    targets.push({x,y:260-probability*215,select});point.addEventListener('keydown',event=>{if(['Enter',' '].includes(event.key)){event.preventDefault();select();}});point.append(svg('title',{},`${row.official_date}: ${names[row.away_team_id]} at ${names[row.home_team_id]} · Home ${pct(probability)}`));canvas.append(point);
     if(rows.length<=12||index%4===0)chartText(canvas,x,281,String(archivePage*pageSize+index+1),{'text-anchor':'middle'});
     if(row.home_score!==null&&row.home_score!==undefined&&row.away_score!==null&&row.away_score!==undefined){const homeWon=row.home_score>row.away_score;canvas.append(svg('path',{d:`M${x-4},${homeWon?35:267} h8`,class:'chart-result'}));}
   });
+  canvas.addEventListener('click',event=>{const position=canvas.createSVGPoint();position.x=event.clientX;position.y=event.clientY;const local=position.matrixTransform(canvas.getScreenCTM().inverse());const nearest=targets.map(point=>({...point,distance:Math.hypot(point.x-local.x,point.y-local.y)})).sort((a,b)=>a.distance-b.distance)[0];if(nearest?.distance<=22)nearest.select();});
   figure.append(el('p','Circles: saved home-win chance. Amber marks at the top/bottom: home won/lost. Games without a saved estimate have no circle.','chart-note'));return figure;
 }
 function recordedCard(row){
@@ -301,7 +304,7 @@ function renderReplay(){
   if(replayLoading||!replay||$('archive-mode').value!=='historical')return;
   const rows=archiveFilter(replay),page=archivePagination(rows);archiveAnalysis(rows);
   $('replay-games').replaceChildren(...page.map(row=>card(row,true)));$('archive-chart').replaceChildren(...(page.length?[probabilityChart(page,true)]:[]));
-  $('archive-summary').textContent=`${rows.length} evaluated games · 2025 retrospective replay. Reconstructed after the season; excluded from the recorded 2027 results.`;
+  $('archive-summary').textContent=`${rows.length} evaluated game${rows.length===1?'':'s'} · 2025 retrospective replay. Reconstructed after the season; excluded from the recorded 2027 results.`;
   if(!rows.length)empty($('replay-games'),'No evaluated games match','Clear the search or choose another date or team within the evaluated season. Postponed, tied or timing-ambiguous games may be excluded.');
 }
 async function loadReplay(){
@@ -380,13 +383,17 @@ function performanceCharts(preseason){
   monthly.canvas.append(svg('line',{x1:300,x2:300,y1:42,y2:265,class:'chart-zero'}));
   chartText(monthly.canvas,300,23,'Model minus home-team baseline',{'text-anchor':'middle'});
   for(const [index,row] of rows.entries()){
-    const y=55+index*29,value=row.log_loss_difference_vs_baseline,width=Math.abs(value)/maximum*140;
+    const y=55+index*29,value=row.log_loss_difference_vs_baseline,width=Math.abs(value)/maximum*100;
     const label=new Intl.DateTimeFormat(undefined,{month:'short',timeZone:'UTC'}).format(new Date(row.month+'-15T12:00:00Z'));
-    chartText(monthly.canvas,18,y+12,`${label} · ${row.n} games`);
+    chartText(monthly.canvas,18,y+12,`${label} · n=${row.n}`);
     const bar=svg('rect',{x:value<0?300-width:300,y,width:Math.max(1,width),height:17,class:value>0?'chart-bar chart-worse':'chart-bar','data-month':row.month,'data-difference':value});bar.append(svg('title',{},`${row.month}: ${value.toFixed(5)} log-loss difference, ${row.n} games`));monthly.canvas.append(bar);
     chartText(monthly.canvas,543,y+12,`${value>0?'+':''}${value.toFixed(4)}`,{'text-anchor':'end'});
   }
   chartText(monthly.canvas,160,285,'Model better',{'text-anchor':'middle'});chartText(monthly.canvas,300,285,'0',{'text-anchor':'middle'});chartText(monthly.canvas,437,285,'Baseline better',{'text-anchor':'middle'});
+  const monthlyTable=el('table',undefined,'metrics');monthlyTable.append(el('caption','Monthly probability comparison — exact values'));
+  const monthlyHead=el('tr');for(const label of ['Month','Games','Model minus baseline log loss'])monthlyHead.append(el('th',label));monthlyTable.append(monthlyHead);
+  for(const row of rows){const line=el('tr');line.append(el('th',row.month),el('td',String(row.n)),el('td',row.log_loss_difference_vs_baseline.toFixed(5)));monthlyTable.append(line);}
+  const monthlyDetails=el('details'),monthlyScroll=el('div',undefined,'table-scroll');monthlyScroll.tabIndex=0;monthlyScroll.setAttribute('role','region');monthlyScroll.setAttribute('aria-label','Monthly probability comparison');monthlyScroll.append(monthlyTable);monthlyDetails.append(el('summary','Read monthly chart values'),monthlyScroll);monthly.figure.append(monthlyDetails);
   monthly.figure.append(el('p','Lower log loss means better probability quality. Direction and signed values carry meaning alongside color; historical performance does not guarantee 2027 results.','chart-note'));group.append(monthly.figure);return group;
 }
 function renderEvidence(){
@@ -395,12 +402,13 @@ function renderEvidence(){
   if(!a||!m){$('freshness').textContent='Model data is not published. Current forecasts remain unavailable.';empty(root,'Model results unavailable','No training results have been published. Refresh data to try again.');return;}
   const baseline=m.baselines?.home_frequency,difference=m.holdout.log_loss-baseline?.log_loss,paired=evidence.diagnostics?.tracks?.[preseason?'preseason':'daily']?.blocks?.['14']?.intervals_95?.log_loss_difference_vs_baseline;
   root.replaceChildren(el('h3',`2025: ${pct(m.holdout.accuracy)} correct across ${m.holdout.n.toLocaleString()} games`),el('p','This is a reconstructed historical evaluation. It is separate from forecasts recorded and published before 2027 games.'));
+  root.append(el('p','Log loss measures probability quality and penalizes confident mistakes. The baseline gives every home team the same chance, learned from earlier games. Lower scores are better.'));
   if(baseline)root.append(el('p',`Probability quality was ${difference<0?'better':'worse'} than a constant home-team baseline: log loss ${decimal(m.holdout.log_loss)} versus ${decimal(baseline.log_loss)} (difference ${decimal(difference)}; lower is better).`));
   if(paired)root.append(el('p',`Paired 14-day block interval: ${decimal(paired[0])} to ${decimal(paired[1])}. ${paired[0]<=0&&paired[1]>=0?'The interval includes zero, so this comparison does not clearly distinguish the model from the baseline.':paired[1]<0?'This historical interval favors the model.':'This historical interval favors the baseline.'} It does not establish a betting edge or future performance.`));
   const explore=el('button','Explore these historical games');explore.addEventListener('click',()=>{$('archive-mode').value='historical';$('replay-track').value=preseason?'preseason':'daily';replay=null;archivePage=0;requestedRange='all';show('replay');});root.append(explore);
   const table=el('table',undefined,'metrics');table.append(el('caption','Probability quality: lower log loss and Brier score are better'));
   const head=el('tr');for(const title of ['Model','Accuracy','Log loss','Brier'])head.append(el('th',title));const thead=el('thead');thead.append(head);table.append(thead);
-  const tbody=el('tbody');for(const [name,row] of [['Selected model',m.holdout],...Object.entries(m.baselines??{}).map(([key,value])=>[key==='home_frequency'?'Constant home-team baseline':key==='elo'?'Elo team-rating baseline':key,value])]){const tr=el('tr');tr.append(el('th',name),el('td',pct(row.accuracy)),el('td',decimal(row.log_loss)),el('td',decimal(row.brier)));tbody.append(tr);}table.append(tbody);const scroll=el('div',undefined,'table-scroll');scroll.append(table);root.append(scroll,performanceCharts(preseason));
+  const tbody=el('tbody');for(const [name,row] of [['Selected model',m.holdout],...Object.entries(m.baselines??{}).map(([key,value])=>[key==='home_frequency'?'Constant home-team baseline':key==='elo'?'Elo team-rating baseline':key,value])]){const tr=el('tr');tr.append(el('th',name),el('td',pct(row.accuracy)),el('td',decimal(row.log_loss)),el('td',decimal(row.brier)));tbody.append(tr);}table.append(tbody);const scroll=el('div',undefined,'table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',table.querySelector('caption')?.textContent??'Research results');scroll.append(table);root.append(scroll,performanceCharts(preseason));
   const provenance=el('details'),dl=el('dl',undefined,'evidence');provenance.append(el('summary','Training dates, model identity and limitations'),dl);
   for(const [label,value] of [['Selected model',m.selected?.name??a.model?.type],['Evaluation fit through',Math.max(...m.split.training)],['Validation seasons',m.split.validation.join(', ')],['Held-out season',m.split.holdout.join(', ')],['Deployment refit through',Math.max(...a.trained_seasons)],[preseason?'2027 preseason input season':'Deployment state cutoff',preseason?a.input_season:a.data_through_date]]){const group=el('div');group.append(el('dt',label),el('dd',String(value??'Unavailable')));dl.append(group);}
   provenance.append(el('p','The held-out results use the saved pre-evaluation fit. The deployment refit includes 2025; these scores are not an independent test of that refit.'));
@@ -412,7 +420,7 @@ function renderEvidence(){
     const table=el('table',undefined,'metrics');table.append(el('caption','Same games within each season; lower log loss is better'));
     const head=el('tr');for(const label of ['Season','Model','Games','Log loss','Difference vs daily','Paired 95% interval'])head.append(el('th',label));table.append(head);
     for(const [year,season] of Object.entries(evidence.pitcher_research.seasons))for(const [name,model] of Object.entries(season.models)){const row=el('tr');row.append(el('td',year),el('th',({daily_baseline:'Daily baseline',starter:'Add starter history',bullpen:'Add relief workload',starter_and_bullpen:'Add both'})[name]),el('td',String(season.evaluated_games)),el('td',decimal(model.scores.log_loss)),el('td',decimal(model.log_loss_difference)),el('td',model.paired_daily_log_loss_95.map(decimal).join(' to ')));table.append(row);}
-    const scroll=el('div',undefined,'table-scroll');scroll.append(table);research.append(scroll,el('p','Starter history: trailing 365-day strikeouts minus walks per batter faced, shrunk toward a fixed 2015 prior. Workload: relief outs over the prior three calendar dates in retained games. Neither captures injuries, late scratches or actual reliever availability. Run-line and total recommendations remain withheld.'));root.append(research);
+    const scroll=el('div',undefined,'table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',table.querySelector('caption')?.textContent??'Research results');scroll.append(table);research.append(scroll,el('p','Starter history: trailing 365-day strikeouts minus walks per batter faced, shrunk toward a fixed 2015 prior. Workload: relief outs over the prior three calendar dates in retained games. Neither captures injuries, late scratches or actual reliever availability. Run-line and total recommendations remain withheld.'));root.append(research);
   }
 }
 
@@ -433,7 +441,7 @@ function renderDiagnostics(root,preseason){
     row.append(el('th',`${pct(bin.lower)}–${pct(bin.upper)}`),el('td',`${bin.n}${bin.sparse?' · sparse':''}`),el('td',pct(bin.mean_probability)),el('td',pct(bin.observed_home_win_rate)),el('td',`${pct(bin.wilson_95[0])}–${pct(bin.wilson_95[1])}`),el('td',gap?`${(100*gap[0]).toFixed(1)} to ${(100*gap[1]).toFixed(1)} percentage points; ${pct(bin.valid_bootstrap_fraction)} valid draws`:'Unavailable'));
     tbody.append(row);
   }
-  table.append(tbody);const scroll=el('div',undefined,'table-scroll');scroll.append(table);root.append(scroll);
+  table.append(tbody);const scroll=el('div',undefined,'table-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',table.querySelector('caption')?.textContent??'Research results');scroll.append(table);root.append(scroll);
   root.append(el('p','Observed-rate intervals use the Wilson independent-binomial approximation. Block gaps are observed minus mean predicted rates, using 14-calendar-day resampling to allow dependence within blocks; resamples with no games in a bin are excluded. Positive gaps mean home-win probabilities were too low. Tables scroll horizontally on small screens.','source'));
   const weaker=(d.monthly??[]).filter(row=>row.log_loss_difference_vs_baseline>0).map(row=>row.month);
   if(weaker.length)root.append(el('p',`The model had worse log loss than the home-frequency baseline in ${weaker.join(', ')}. Aggregate improvement was not consistent in every month.`,'source'));
@@ -550,7 +558,8 @@ async function loadMarketView(view){
   source.textContent='';root.replaceChildren();root.setAttribute('aria-busy','true');empty(root,'Loading the saved snapshot…','Checking model and market identities.');
   try{
     if(!input.checkValidity())throw new Error('Choose a valid game date in 2027.');
-    if(!evidence?.markets_sha256)throw new Error('Market snapshots are unavailable in this release.');
+    if(!evidence)throw new Error('Model evidence could not be retrieved. Check your connection and try Refresh.');
+    if(!evidence.markets_sha256)throw new Error('Market snapshots are unavailable in this release.');
     const index=marketsIndex??validateMarketsIndex(await get('/api/markets.json',evidence.markets_sha256));
     if(request!==marketRequest)return;marketsIndex=index;renderPaperStudy(index);
     let saved=$(isPicks?'picks-saved-dates':'markets-saved-dates');
@@ -562,15 +571,15 @@ async function loadMarketView(view){
       root.append(el('p',Object.keys(index.days).length?`Saved dates: ${Object.keys(index.days).sort().join(', ')}`:'No saved snapshot dates are available yet.','source'));
       for(const [label,target] of [['Browse scheduled games','schedule'],['Explore the archive','replay']]){const action=el('button',label);action.type='button';action.addEventListener('click',()=>show(target));root.append(action);}
       if(!isPicks)root.append(bookAvailability([]));
-      source.textContent=`DraftKings and FanDuel are the comparison feeds. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return;
+      source.textContent=`DraftKings and FanDuel are the comparison feeds. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return true;
     }
     const data=validatePicksDay(await get(`/api/picks-days/${input.value}.json`,entry.sha256));
     if(request!==marketRequest)return;
     if(data.official_date!==input.value)throw new Error('The saved snapshot belongs to another date.');
     const verified=entry.verified_at&&Date.parse(entry.verified_at)>=Date.parse(data.issued_at)&&Date.parse(entry.verified_at)<Date.parse(data.first_start);
     source.textContent=`Saved ${new Date(data.issued_at).toLocaleString()}. ${verified?`Publication before the first game verified ${new Date(entry.verified_at).toLocaleString()}.`:'Pregame publication not yet verified.'} These are archived prices, not current odds. ${Date.now()>=Date.parse(data.first_start)?'The first scheduled start has passed. ':''}Preseason research estimates; no pitcher, lineup or weather adjustment. No demonstrated betting return.`;
-    if(isPicks)renderPicks(data);else renderMarketGames(data);
-  }catch(error){if(request===marketRequest)empty(root,'Saved snapshot unavailable',error.message);}
+    if(isPicks)renderPicks(data);else renderMarketGames(data);return true;
+  }catch(error){if(request===marketRequest)empty(root,'Saved snapshot unavailable',error.message);return false;}
   finally{if(request===marketRequest)root.setAttribute('aria-busy','false');}
 }
 async function show(view,recordHistory=true){
@@ -580,7 +589,7 @@ async function show(view,recordHistory=true){
   if(recordHistory)saveLocation();
   if(view==='replay')await loadArchive();
   else if(view==='schedule'){if(schedule?.date!==$('schedule-date').value)await loadSchedule();else $('status').textContent=scheduleSummary();}
-  else if(['picks','markets'].includes(view)){await loadMarketView(view);setStatus(view,view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.');}
+  else if(['picks','markets'].includes(view)){const loaded=await loadMarketView(view);setStatus(view,loaded?(view==='picks'?'Daily picks require current eligible forecasts.':'Compare saved bookmaker quotes with model probabilities.'):'Saved market evidence unavailable. Check your connection and try Refresh.');}
   else if(view==='guide')setStatus('guide','How the model works, what it uses and how to read the forecasts.');
   else setStatus('method',`${$('evidence-track').selectedOptions[0].text} · held-out 2025 results.`);
   if(recordHistory)saveLocation(true);
@@ -603,7 +612,7 @@ $('archive-mode').addEventListener('change',()=>{rangeMode=null;archivePage=0;++
 for(const [id,view] of [['picks-date','picks'],['market-date','markets']])$(id).addEventListener('change',()=>{for(const target of ['schedule-date','picks-date','market-date'])$(target).value=$(id).value;loadMarketView(view);});
 $('archive-clear').addEventListener('click',()=>{$('archive-search').value='';$('archive-team').value='all';$('archive-range').value='all';archivePage=0;renderArchive();});
 for(const id of ['archive-range','archive-team','archive-search'])$(id).addEventListener(id==='archive-search'?'input':'change',()=>{archivePage=0;renderArchive();});
-for(const [id,delta] of [['archive-previous',-1],['archive-next',1]])$(id).addEventListener('click',()=>{archivePage+=delta;renderArchive();});
+for(const [id,delta] of [['archive-previous',-1],['archive-next',1]])$(id).addEventListener('click',()=>{archivePage+=delta;renderArchive();const first=$($('archive-mode').value==='historical'?'replay-games':'archive-records').querySelector('.game');first?.focus({preventScroll:true});first?.scrollIntoView({block:'start',behavior:'instant'});});
 $('replay-track').addEventListener('change',()=>{replay=null;archivePage=0;loadReplay().then(()=>saveLocation(true));});$('evidence-track').addEventListener('change',renderEvidence);
 for(const [id,delta] of [['previous',-1],['next',1]])$(id).addEventListener('click',()=>{if(!$('schedule-date').value||!$('schedule-date').checkValidity()){$('status').textContent='Choose a valid game date in 2027 first.';return;}const date=new Date(`${$('schedule-date').value}T12:00:00Z`);date.setUTCDate(date.getUTCDate()+delta);$('schedule-date').value=date.toISOString().slice(0,10);for(const target of ['picks-date','market-date'])$(target).value=$('schedule-date').value;loadSchedule();});
 $('refresh').addEventListener('click',async()=>{
@@ -611,7 +620,7 @@ $('refresh').addEventListener('click',async()=>{
   empty($('games'),'Refreshing data…','Loading model evidence and schedule.');$('games').setAttribute('aria-busy','true');empty($('model-results'),'Refreshing model evidence…','Waiting for the current evidence file.');replay=null;++replayRequest;replayLoading=false;$('replay-date').disabled=true;
   $('archive-chart').replaceChildren();empty($('replay-games'),'Refreshing replay…','Previous model values are cleared during refresh.');empty($('archive-records'),'Refreshing archive…','Checking recorded evidence.');
   for(const [id,source] of [['daily-picks','picks-source'],['market-comparison','market-source']]){empty($(id),'Refreshing saved snapshots…','Checking model and market identities.');$(id).setAttribute('aria-busy','true');$(source).textContent='';}
-  await loadEvidence();await loadSchedule();if(!$('replay').hidden)await loadArchive();for(const view of ['picks','markets'])if(!$(view).hidden)await loadMarketView(view);$('refresh').disabled=false;
+  await loadEvidence();await loadSchedule();await show(document.querySelector('[data-view][aria-selected="true"]').dataset.view,false);$('refresh').disabled=false;
 });
 for(const id of ['team','archive-team'])$(id).replaceChildren(new Option('All teams','all'),...Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b])).map(code=>new Option(names[code],code)));
 document.addEventListener('change',event=>{if(Object.values(urlControls).includes(event.target.id)||['picks-date','market-date'].includes(event.target.id))saveLocation();});
@@ -623,3 +632,5 @@ restoringLocation=true;const initialView=readLocation();renderReserved();await l
 for(const button of document.querySelectorAll('[data-guide-view]'))button.addEventListener('click',()=>show(button.dataset.guideView));
 
 $('archive-export').addEventListener('click',downloadArchive);
+
+$('archive-top').addEventListener('click',()=>{$('archive-mode').focus({preventScroll:true});$('archive-mode').scrollIntoView({block:'start',behavior:'instant'});});
