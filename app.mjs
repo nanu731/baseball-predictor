@@ -3,7 +3,7 @@ import {evidenceSha256} from './evidence_identity.mjs';
 import {TEAM_IDS} from './static_schedule.mjs';
 const $ = id => document.getElementById(id);
 const appearance=$('appearance'),themeChoices=['light','dark','system'],systemTheme=matchMedia('(prefers-color-scheme: dark)');
-let themeChoice='system';
+let themeChoice='light';
 try{const saved=localStorage.getItem('mlb-appearance');if(themeChoices.includes(saved))themeChoice=saved;}catch{}
 function applyAppearance(){
   const dark=themeChoice==='dark'||(themeChoice==='system'&&systemTheme.matches);
@@ -12,9 +12,9 @@ function applyAppearance(){
   appearance.value=themeChoice;
 }
 applyAppearance();
-appearance.addEventListener('change',()=>{themeChoice=themeChoices.includes(appearance.value)?appearance.value:'system';applyAppearance();try{localStorage.setItem('mlb-appearance',themeChoice);}catch{}});
+appearance.addEventListener('change',()=>{themeChoice=themeChoices.includes(appearance.value)?appearance.value:'light';applyAppearance();try{localStorage.setItem('mlb-appearance',themeChoice);}catch{}});
 systemTheme.addEventListener('change',()=>{if(themeChoice==='system')applyAppearance();});
-window.addEventListener('storage',event=>{if(event.key==='mlb-appearance'||event.key===null){themeChoice=themeChoices.includes(event.newValue)?event.newValue:'system';applyAppearance();}});
+window.addEventListener('storage',event=>{if(event.key==='mlb-appearance'||event.key===null){themeChoice=themeChoices.includes(event.newValue)?event.newValue:'light';applyAppearance();}});
 
 const names = {ANA:'Los Angeles Angels',ARI:'Arizona Diamondbacks',ATL:'Atlanta Braves',BAL:'Baltimore Orioles',BOS:'Boston Red Sox',CHA:'Chicago White Sox',CHN:'Chicago Cubs',CIN:'Cincinnati Reds',CLE:'Cleveland Guardians',COL:'Colorado Rockies',DET:'Detroit Tigers',HOU:'Houston Astros',KCA:'Kansas City Royals',LAN:'Los Angeles Dodgers',MIA:'Miami Marlins',MIL:'Milwaukee Brewers',MIN:'Minnesota Twins',NYA:'New York Yankees',NYN:'New York Mets',ATH:'Athletics',PHI:'Philadelphia Phillies',PIT:'Pittsburgh Pirates',SDN:'San Diego Padres',SEA:'Seattle Mariners',SFN:'San Francisco Giants',SLN:'St. Louis Cardinals',TBA:'Tampa Bay Rays',TEX:'Texas Rangers',TOR:'Toronto Blue Jays',WAS:'Washington Nationals'};
 const featureLabels = {elo_difference:'Team strength (Elo difference)',season_win_pct_difference:'Season win percentage difference',season_run_diff_difference:'Runs per game difference',recent_run_diff_difference:'Recent form difference',rest_days_difference:'Rest days difference',prior_win_pct_difference:'Prior-season win percentage difference',prior_run_diff_difference:'Prior-season runs per game difference'};

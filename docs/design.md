@@ -125,7 +125,7 @@ The frontmatter records the implemented palette.
 
 ### Appearance
 
-Light mode uses the unprefixed palette; dark mode uses the `dark-` equivalents. The Appearance selector offers Light, Dark and System, with System as the default. System follows the operating system preference. The selected appearance persists when browser storage is available and synchronizes across tabs. Invalid or unavailable stored preferences fall back to System.
+Light mode uses the unprefixed palette; dark mode uses the `dark-` equivalents. The Appearance selector offers Light, Dark and System, with Light as the default. System follows the operating system preference. The selected appearance persists when browser storage is available and synchronizes across tabs. Invalid or unavailable stored preferences fall back to Light.
 
 Higher-contrast preference uses the `contrast-` text and divider tokens in light mode and `dark-contrast-` tokens in dark mode. Brand and team marks retain a pale neutral backing with dark blue ink in dark mode. Dark header, panel and footer rules use the divider color instead of bright text ink.
 
