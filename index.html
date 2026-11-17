@@ -36,9 +36,10 @@
 </div>
 <div id="recorded-controls" class="toolbar"><div><label for="archive-date">Recorded game date</label><input id="archive-date" type="date" min="2027-01-01" max="2027-12-31" required></div></div>
 <div id="replay-controls" class="toolbar" hidden><div><label for="replay-track">Evaluation model</label><select id="replay-track"><option value="daily">Daily team model — historical research</option><option value="preseason" selected>Preseason model — 2025 evaluation</option></select></div><div><label for="replay-date">Evaluation date</label><input id="replay-date" type="date" required></div></div>
-<button id="archive-clear" type="button">Clear filters</button>
+<button id="archive-clear" type="button">Clear filters</button> <button id="archive-export" type="button" disabled>Export all filtered games (CSV)</button>
 <p id="archive-summary" class="source" role="status" aria-live="polite"></p>
-<div id="archive-chart"></div>
+<details><summary>Probability chart for this page</summary><div id="archive-chart"></div></details>
+<details><summary>Team performance for this filter</summary><div id="archive-team-summary" class="table-scroll"></div></details>
 <div id="archive-records" class="games" aria-busy="false"></div>
 <div id="replay-games" class="games" aria-busy="false" hidden></div>
 <div class="pagination"><button id="archive-previous" type="button">Previous games</button><span id="archive-page" aria-live="polite"></span><button id="archive-next" type="button">Next games</button></div>
