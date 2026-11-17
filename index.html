@@ -34,7 +34,8 @@
 <div><label for="archive-search">Find a matchup</label><input id="archive-search" type="search" placeholder="Team name" autocomplete="off"></div>
 </div>
 <div id="recorded-controls" class="toolbar"><div><label for="archive-date">Recorded game date</label><input id="archive-date" type="date" min="2027-01-01" max="2027-12-31" required></div></div>
-<div id="replay-controls" class="toolbar" hidden><div><label for="replay-track">Evaluation model</label><select id="replay-track"><option value="daily">Daily team model — historical research</option><option value="preseason" selected>Preseason team model — 2027 estimates</option></select></div><div><label for="replay-date">Evaluation date</label><input id="replay-date" type="date" required></div></div>
+<div id="replay-controls" class="toolbar" hidden><div><label for="replay-track">Evaluation model</label><select id="replay-track"><option value="daily">Daily team model — historical research</option><option value="preseason" selected>Preseason model — 2025 evaluation</option></select></div><div><label for="replay-date">Evaluation date</label><input id="replay-date" type="date" required></div></div>
+<button id="archive-clear" type="button">Clear filters</button>
 <p id="archive-summary" class="source" role="status" aria-live="polite"></p>
 <div id="archive-chart"></div>
 <div id="archive-records" class="games" aria-busy="false"></div>

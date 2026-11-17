@@ -28,6 +28,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.screenshot({path:'/tmp/mlb-static-desktop.png',fullPage:true});
   await page.locator('#team').selectOption('LAN');
   assert.equal(await page.locator('#games .game').count(),1);
+  assert.match(await page.locator('#status').innerText(),/1 matching game.*8 scheduled/);
   await page.locator('#team').selectOption('all');
   await page.locator('#tab-method').click();
   for(const [track,key] of [['daily','metrics'],['preseason','preseason_metrics']]){
@@ -48,6 +49,19 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   }
   const dailyRows=await (await context.request.get(base+'/api/replay-daily.json')).json();
   const preseasonRows=await (await context.request.get(base+'/api/replay-preseason.json')).json();
+  assert.match(await page.locator('#replay-track option:checked').innerText(),/2025 evaluation/);
+  await page.locator('#replay-date').fill('2025-06-01');
+  await page.locator('#replay-date').dispatchEvent('change');
+  await page.locator('#refresh').click();
+  await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+  assert.equal(await page.locator('#replay-date').inputValue(),'2025-06-01');
+  await page.locator('#archive-search').fill('zzzz');
+  assert.match(await page.locator('#replay-games').innerText(),/search/i);
+  await page.locator('#archive-clear').click();
+  assert.equal(await page.locator('#archive-search').inputValue(),'');
+  assert.ok(await page.locator('#replay-games .game').count()>0);
+  await page.locator('#replay-date').fill(preseasonRows[0].official_date);
+  await page.locator('#replay-date').dispatchEvent('change');
   const preseasonPct=(100*preseasonRows[0].home_win_probability).toFixed(1)+'%';
   let dailyStarted;
   const started=new Promise(resolve=>{dailyStarted=resolve;});
