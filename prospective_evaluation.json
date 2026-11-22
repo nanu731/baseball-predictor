@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "evaluated_as_of": "2026-11-22T20:26:58.991946+00:00",
+  "evaluated_as_of": "2026-11-22T20:30:37.945908+00:00",
   "status": "insufficient_evidence",
   "coverage_scope": "selected_observed_dates",
   "covered_dates": [
@@ -416,7 +416,7 @@
     "t1_forecast_ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "game_observations.jsonl": "ff75a6e4b5c77b81fbbdc1a066300e359058fd32d419021e3ae97f123b599608",
     "outcome_ledger.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "publication_receipts.jsonl": "a34c94eb611c6d067df81b009bebecdcf2be4fc5cd31834d58666d458d5f1fa2",
+    "publication_receipts.jsonl": "4a23035552e4ebc720c58262533e71c5a9a9ea41acdd7c5b553dbb7357728977",
     "preseason_artifact.json": "e0d3f6c9222d48318d709ac2be1e9bdeba53b261ad8a6f46ab76f06ad2372ca4",
     "reset_artifact.json": "512c833749c342782c636d98021bd78af0c55af179d50a6ea4f4ba716278d8e4"
   },
