@@ -102,7 +102,7 @@ a:hover { color: var(--accent); }
 .team-row.is-favored { color: var(--ink); }
 .is-favored .team-name { font-weight: 750; }
 .is-favored .probability { font-weight: 800; }
-.probability-legend { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: .35rem; font-size: var(--type-meta); color: var(--muted); margin-top: .55rem; }
+.probability-legend { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem; font-size: var(--type-meta); color: var(--muted); margin-top: .55rem; }
 .probability-legend>:last-child { text-align: right; }
 .probability-bar { display: block; width: 100%; height: 12px; margin: .3rem 0 .35rem; }
 .probability-home, .probability-away { fill: var(--probability-other); }
@@ -201,7 +201,7 @@ footer p { margin: 0; }
 @media (max-width: 700px) {
   .wrap { padding: 0 .9rem; }
   .header-row { padding: .9rem 0 .7rem; gap: .5rem; flex-wrap: wrap; }
-  .header-actions { width: 100%; justify-content: space-between; }
+  .header-actions { margin-left: auto; gap: .5rem; }
   .header-row h1 { font-size: 1.25rem; }
   .wordmark { align-items: center; gap: .35rem; }
   .brand-mark { flex-basis: 1.75rem; width: 1.75rem; height: 1.75rem; }
@@ -285,3 +285,15 @@ footer p { margin: 0; }
 .game:has(.matchup-prices[open]) { grid-column: 1 / -1; }
 .matchup-prices .game { padding-inline: 0; border: 0; }
 .archive-tools input { margin: .5rem; }
+
+/* Keep matchups close to their filters without reducing reading or touch sizes. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.status-row #refresh { border: 0; color: var(--accent); font-size: var(--type-meta); padding: .5rem; }
+#schedule .section-head { margin-top: .5rem; }
+#schedule-prices-status { margin-bottom: 0; }
+@media (max-width: 700px) {
+  .appearance-control select { max-width: 6rem; padding-inline: .4rem; font-size: var(--type-detail); }
+  #schedule .toolbar { margin-bottom: .5rem; }
+  #forecast-notice .coverage { margin-top: 0; }
+}

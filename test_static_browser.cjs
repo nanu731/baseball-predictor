@@ -23,7 +23,7 @@ async function navigate(page,view){
   assert.equal(upstream.status(),200);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('#games .game').count(),8);
-  assert.match(await page.locator('#forecast-notice').innerText(),/2027 preseason estimates/);
+  assert.match(await page.locator('#schedule-heading').innerText(),/2027 preseason matchups/);
   const raw=await upstream.json();
   assert.equal(raw.totalGames,8);
   assert.ok(raw.dates[0].games.some(g=>g.gameDate));
@@ -154,11 +154,11 @@ async function navigate(page,view){
   await page.locator('#schedule-date').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.match(await page.locator('#games').innerText(),/1:00 PM EDT/);
-  assert.match(await page.locator('#games').innerText(),/Preview · not included in tracked results/); // Synthetic ID 1 has no recorded forecast.
+  assert.match(await page.locator('#games').innerText(),/Preview · excluded from track record/); // Synthetic ID 1 has no recorded forecast.
   assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
   fixture.dates[0].games[0].status.startTimeTBD=true;
   await page.locator('#refresh').click();
-  await page.waitForFunction(()=>document.querySelector('#games').innerText.includes('Time to be announced'));
+  await page.waitForFunction(()=>document.querySelector('#games').innerText.includes('Time TBD'));
   await page.route('**/api/model.json',route=>route.abort());
   await page.locator('#refresh').click();
   await page.waitForFunction(()=>document.querySelector('#forecast-notice strong').innerText==='Current forecasts unavailable');
