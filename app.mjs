@@ -22,7 +22,7 @@ let evidence = null, replay = null, schedule = null, scheduleRequest = 0, replay
 let archiveRows=[],recordedArchive=null,archiveRequest=0,archivePage=0,archiveReady=false,chartId=0,rangeMode=null;
 let marketsIndex=null,marketRequest=0;
 const pageSize=24;
-const urlControls={date:'schedule-date',team:'team',archive:'archive-mode',model:'replay-track',results:'evidence-track',range:'archive-range',recordedDate:'archive-date',historicalDate:'replay-date',archiveTeam:'archive-team',search:'archive-search'};
+const urlControls={date:'schedule-date',team:'team',archive:'archive-mode',model:'replay-track',results:'evidence-track',range:'archive-range',recordedDate:'archive-date',historicalDate:'replay-date',archiveTeam:'archive-team'};
 let restoringLocation=false,requestedRange=null,navigationChanged=false;
 function saveLocation(replace=false){
   if(restoringLocation)return;
@@ -36,7 +36,7 @@ function readLocation(){
   const params=new URL(location.href).searchParams,priorTrack=$('replay-track').value;
   for(const [key,id] of Object.entries(urlControls)){
     const control=$(id),value=params.get(key);
-    if(value===null){if(key==='search')control.value='';continue;}
+    if(value===null)continue;
     if(key==='range'){requestedRange=value;continue;}
     const previous=control.value;control.value=value;
     if(!control.checkValidity()||(control.tagName==='SELECT'&&!control.value))control.value=previous;
@@ -221,8 +221,8 @@ function archiveRange(dates,mode){
   if(unique.length){input.min=unique[0];input.max=unique.at(-1);if(!input.value||input.value<input.min||input.value>input.max)input.value=mode==='historical'?unique[0]:unique.at(-1);}
 }
 function archiveFilter(rows){
-  const mode=$('archive-mode').value,range=$('archive-range').value,date=$(mode==='historical'?'replay-date':'archive-date').value,team=$('archive-team').value,search=$('archive-search').value.trim().toLowerCase();
-  return rows.filter(row=>(range==='all'||(range==='date'?row.official_date===date:row.official_date.startsWith(range)))&&(team==='all'||row.home_team_id===team||row.away_team_id===team)&&(!search||`${names[row.home_team_id]} ${names[row.away_team_id]}`.toLowerCase().includes(search))).sort((a,b)=>a.official_date.localeCompare(b.official_date)||a.game_id-b.game_id);
+  const mode=$('archive-mode').value,range=$('archive-range').value,date=$(mode==='historical'?'replay-date':'archive-date').value,team=$('archive-team').value;
+  return rows.filter(row=>(range==='all'||(range==='date'?row.official_date===date:row.official_date.startsWith(range)))&&(team==='all'||row.home_team_id===team||row.away_team_id===team)).sort((a,b)=>a.official_date.localeCompare(b.official_date)||a.game_id-b.game_id);
 }
 function filteredArchiveRows(){return archiveFilter($('archive-mode').value==='historical'?(replay??[]):archiveRows);}
 function archiveAnalysis(rows){
@@ -245,6 +245,10 @@ function downloadArchive(){
   const url=URL.createObjectURL(new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'})),link=el('a');link.href=url;link.download=`mlb-${historical?'historical':'recorded'}-filtered.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function archivePagination(rows){
+  const selectedDate=$('archive-range').value==='date';
+  $('recorded-controls').hidden=$('archive-mode').value!=='recorded'||!selectedDate;
+  $('replay-date').parentElement.hidden=!selectedDate;
+  $('archive-clear').hidden=$('archive-range').value==='all'&&$('archive-team').value==='all';
   archivePage=Math.min(archivePage,Math.max(0,Math.ceil(rows.length/pageSize)-1));
   $('archive-previous').disabled=archivePage===0;$('archive-next').disabled=(archivePage+1)*pageSize>=rows.length;
   $('archive-page').textContent=rows.length?`${archivePage*pageSize+1}–${Math.min(rows.length,(archivePage+1)*pageSize)} of ${rows.length} games`:'0 games';
@@ -300,7 +304,7 @@ function renderArchive(){
   $('archive-chart').replaceChildren(...(page.some(row=>Number.isFinite(row.home_win_probability))?[probabilityChart(page,false)]:[]));
   $('archive-summary').textContent=`${rows.length} observed games · ${graded.length} graded${graded.length?` · ${graded.filter(row=>row.score_status==='correct').length} correct`:''}. Selected observed dates only; this is not full-season coverage.`;
   setStatus('replay',`Recorded archive: ${rows.length} observed games; ${graded.length} graded.`);
-  if(!page.length)empty($('archive-records'),'No recorded games match','Clear the search or change the date range or team. Historical evaluation is available in the Archive selector.');
+  if(!page.length)empty($('archive-records'),'No recorded games match','Change the date range or team. Historical evaluation is available in the Archive selector.');
 }
 async function loadArchive(){
   const historical=$('archive-mode').value==='historical';$('recorded-controls').hidden=historical;$('replay-controls').hidden=!historical;$('archive-records').hidden=historical;$('replay-games').hidden=!historical;
@@ -321,7 +325,7 @@ function renderReplay(){
   const rows=archiveFilter(replay),page=archivePagination(rows);archiveAnalysis(rows);
   $('replay-games').replaceChildren(...page.map(row=>card(row,true)));$('archive-chart').replaceChildren(...(page.length?[probabilityChart(page,true)]:[]));
   $('archive-summary').textContent=`${rows.length} evaluated game${rows.length===1?'':'s'} · 2025 retrospective replay. Reconstructed after the season; excluded from the recorded 2027 results.`;
-  if(!rows.length)empty($('replay-games'),'No evaluated games match','Clear the search or choose another date or team within the evaluated season. Postponed, tied or timing-ambiguous games may be excluded.');
+  if(!rows.length)empty($('replay-games'),'No evaluated games match','Choose another date or team within the evaluated season. Postponed, tied or timing-ambiguous games may be excluded.');
 }
 async function loadReplay(){
   if(replay){renderReplay();setStatus('replay',`${$('replay-track').selectedOptions[0].text} replay loaded.`);return;}
@@ -635,8 +639,8 @@ $('replay-date').addEventListener('change',()=>{$('archive-range').value='date';
 $('archive-date').addEventListener('change',()=>{$('archive-range').value='date';archivePage=0;renderArchive();});
 $('archive-mode').addEventListener('change',()=>{rangeMode=null;archivePage=0;++replayRequest;replayLoading=false;loadArchive().then(()=>saveLocation(true));});
 for(const [id,view] of [['picks-date','picks'],['market-date','markets']])$(id).addEventListener('change',()=>{for(const target of ['schedule-date','picks-date','market-date'])$(target).value=$(id).value;loadMarketView(view);});
-$('archive-clear').addEventListener('click',()=>{$('archive-search').value='';$('archive-team').value='all';$('archive-range').value='all';archivePage=0;renderArchive();});
-for(const id of ['archive-range','archive-team','archive-search'])$(id).addEventListener(id==='archive-search'?'input':'change',()=>{archivePage=0;renderArchive();});
+$('archive-clear').addEventListener('click',()=>{$('archive-team').value='all';$('archive-range').value='all';archivePage=0;renderArchive();});
+for(const id of ['archive-range','archive-team'])$(id).addEventListener('change',()=>{archivePage=0;renderArchive();});
 for(const [id,delta] of [['archive-previous',-1],['archive-next',1]])$(id).addEventListener('click',()=>{archivePage+=delta;renderArchive();const first=$($('archive-mode').value==='historical'?'replay-games':'archive-records').querySelector('.game');first?.focus({preventScroll:true});first?.scrollIntoView({block:'start',behavior:'instant'});});
 $('replay-track').addEventListener('change',()=>{replay=null;archivePage=0;loadReplay().then(()=>saveLocation(true));});$('evidence-track').addEventListener('change',renderEvidence);
 for(const [id,delta] of [['previous',-1],['next',1]])$(id).addEventListener('click',()=>{if(!$('schedule-date').value||!$('schedule-date').checkValidity()){$('status').textContent='Choose a valid game date in 2027 first.';return;}const date=new Date(`${$('schedule-date').value}T12:00:00Z`);date.setUTCDate(date.getUTCDate()+delta);$('schedule-date').value=date.toISOString().slice(0,10);for(const target of ['picks-date','market-date'])$(target).value=$('schedule-date').value;loadSchedule();});
@@ -649,7 +653,6 @@ $('refresh').addEventListener('click',async()=>{
 });
 for(const id of ['team','archive-team'])$(id).replaceChildren(new Option('All teams','all'),...Object.keys(names).sort((a,b)=>names[a].localeCompare(names[b])).map(code=>new Option(names[code],code)));
 document.addEventListener('change',event=>{if(Object.values(urlControls).includes(event.target.id)||['picks-date','market-date'].includes(event.target.id))saveLocation();});
-document.addEventListener('input',event=>{if(event.target.id==='archive-search')saveLocation(true);});
 document.addEventListener('click',event=>{if(['previous','next','archive-previous','archive-next','archive-clear'].includes(event.target.closest('button')?.id))saveLocation();});
 window.addEventListener('popstate',async()=>{restoringLocation=true;try{const view=readLocation();renderSchedule();renderEvidence();await show(view,false);}finally{restoringLocation=false;}});
 restoringLocation=true;const initialView=readLocation();renderReserved();await loadEvidence();await loadSchedule();await show(navigationChanged?document.querySelector('[data-view][aria-selected="true"]').dataset.view:initialView,false);restoringLocation=false;saveLocation(true);

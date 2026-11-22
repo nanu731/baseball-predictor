@@ -38,7 +38,7 @@
 <div id="recorded-controls" class="toolbar"><div><label for="archive-date">Recorded game date</label><input id="archive-date" type="date" min="2027-01-01" max="2027-12-31" required></div></div>
 <div id="replay-controls" class="toolbar" hidden><div><label for="replay-track">Evaluation model</label><select id="replay-track"><option value="daily">Daily team model — historical research</option><option value="preseason" selected>Preseason model — 2025 evaluation</option></select></div><div><label for="replay-date">Evaluation date</label><input id="replay-date" type="date" required></div></div>
 <button id="archive-clear" type="button">Clear filters</button>
-<details class="archive-tools"><summary>Search and export</summary><label for="archive-search">Find a matchup</label><input id="archive-search" type="search" placeholder="Team name" autocomplete="off"> <button id="archive-export" type="button" disabled>Export all filtered games (CSV)</button></details>
+<details class="archive-tools"><summary>Download games</summary><button id="archive-export" type="button" disabled>Download filtered games (CSV)</button></details>
 <p id="archive-summary" class="source" role="status" aria-live="polite"></p>
 <details><summary>Probability chart for this page</summary><div id="archive-chart"></div></details>
 <details><summary>Team performance for this filter</summary><div id="archive-team-summary" class="table-scroll"></div></details>
