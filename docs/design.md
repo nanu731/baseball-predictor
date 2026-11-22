@@ -161,7 +161,7 @@ Controls use subtly rounded corners; game panels, chart panels and tabs remain s
 
 ### Header and navigation
 
-Keep the serif wordmark, Appearance selector and outlined Refresh action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. The six sections are Games, Picks, Archive, Vegas, Results and Guide. Tabs use muted text, with ink text and a (3px) blue inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
+Keep the serif wordmark, Appearance selector and outlined Refresh data action in a compact header. Appearance and Refresh share an action row with a (1rem) gap; the Appearance label and select have a (.5rem) gap. Both groups wrap when enlarged text needs more room; the Appearance group can shrink without forcing page overflow. Primary navigation is Games, Track record and About. Highest preseason win chance, saved sportsbook prices and historical performance remain secondary destinations with stable URLs; their tab appears only while selected. Each game offers an explanation and saved-price disclosure. Tabs use muted text, with ink text and a (3px) blue inset underline for the selected tab. Desktop tabs have a (1rem) gap; narrow tabs have no gap and use (.7rem .5rem) padding with metadata-size text.
 
 Use tablist, tab and tabpanel semantics with `aria-selected`, linked labels and one selected tab in the tab order. Left and right arrows wrap through tabs; Home and End select the first and last tab. Keyboard selection moves focus and displays the matching panel.
 
@@ -194,3 +194,7 @@ Evidence summaries wrap. Tables use transparent backgrounds, aligned tabular val
 - **Don't** expand the compact header into a separate filled masthead.
 - **Don't** encode unknown starters or stale projections only in color.
 - **Don't** populate design previews with invented player names, scores or model results.
+
+## Information hierarchy
+
+Games lead with the date, teams and probabilities. Keep the 2026 input season, omitted daily information and fixed-pairing limitation visible. Saved/preview and public-verification labels remain beside estimates. Track record preserves the distinction between recorded forecasts and historical tests. Technical diagnostics, archive search/export and experimental analyses use labelled disclosures. Saved prices retain quote timestamps, exact lines and the research-only warning; positive arithmetic is not a validated betting recommendation. Saved snapshot views use one available-date selector. Existing deep links and keyboard navigation remain supported.
