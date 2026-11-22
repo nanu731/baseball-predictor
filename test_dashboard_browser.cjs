@@ -27,6 +27,48 @@ async function navigate(page,view){
   assert.deepEqual(await page.locator('.tabs button:visible').allTextContents(),['Games','Track record','About']);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('#appearance').inputValue(),'light');
+  assert.equal(await page.locator('#games .matchup-prices').count(),0);
+  assert.equal(await page.locator('#schedule-prices-status').innerText(),'No saved sportsbook prices for this date.');
+  assert.equal(await page.locator('#forecast-notice strong').isHidden(),true);
+  assert.equal(await page.locator('#games .probability-legend span').count(),2);
+  assert.equal(await page.locator('#status').innerText(),'1 game');
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>scrollTo(0,0));
+  const opening=await page.locator('#games .game').first().boundingBox();
+  assert.ok(opening.y<550,'first matchup should appear before 550px at 390px width');
+  assert.ok(opening.y+opening.height<=844,'complete recorded matchup fits the initial mobile viewport');
+  assert.match(await page.locator('.forecast-scope').innerText(),/Excludes pitchers, lineups, roster changes and 2027 results/);
+  for(const size of ['100%','200%']){
+   await page.evaluate(size=>document.documentElement.style.fontSize=size,size);
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  }
+  await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+  await page.setViewportSize({width:1440,height:1000});
+  // An unavailable index is not a confirmed empty archive; retain the retry path.
+  const failedPrices=await context.newPage();
+  await failedPrices.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:schedule}));
+  await failedPrices.route('**/api/markets.json',route=>route.abort());
+  await failedPrices.goto(base);await failedPrices.locator('#games .game').waitFor();
+  assert.equal(await failedPrices.locator('#schedule-prices-status').isHidden(),true);
+  const failedDetail=failedPrices.locator('#games .matchup-prices');
+  await failedDetail.locator('summary').click();
+  await failedPrices.waitForFunction(()=>document.querySelector('.matchup-prices').innerText.includes('Close and reopen to retry'));
+  await failedPrices.close();
+  // Changed start times remain previews; exceptional statuses remain explicit.
+  const statePage=await context.newPage();
+  const changed=structuredClone(schedule),changedGame=changed.dates[0].games[0];
+  changedGame.gameDate=new Date(Date.parse(forecast.scheduled_start)+3600000).toISOString();
+  await statePage.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:changed}));
+  await statePage.goto(base);await statePage.locator('#games .game').waitFor();
+  assert.equal(await statePage.locator('#games .game').getAttribute('data-forecast-status'),'unrecorded_preview');
+  assert.match(await statePage.locator('#games .game-note').first().innerText(),/Preview · excluded from track record/);
+  changedGame.status={abstractGameState:'Final',codedGameState:'D',detailedState:'Postponed'};
+  await statePage.reload();await statePage.locator('#games .game').waitFor();
+  assert.equal(await statePage.locator('#games .tag').innerText(),'Postponed');
+  assert.equal(await statePage.locator('#games .game').getAttribute('data-forecast-status'),'unavailable');
+  assert.equal(await statePage.locator('#games .probability-bar').count(),0);
+  await statePage.close();
+
   await page.locator('#appearance').selectOption('dark');
   await page.reload();await page.locator('#games .game').waitFor();
   assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
