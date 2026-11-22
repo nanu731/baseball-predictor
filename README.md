@@ -4,7 +4,7 @@ Experimental probabilities for individual MLB games, targeting the 2027 season.
 Python produces portable model artifacts; a static website displays matchups,
 historical predictions, data freshness and evaluation evidence.
 
-The dashboard includes team logos, probability and performance charts, a searchable
+The dashboard includes team logos, probability and performance charts, a filterable
 forecast archive, daily selections, sportsbook comparisons and a plain-language Guide
 to the model, inputs and evaluation. DraftKings and FanDuel
 use the free odds feed. Each comparison shows the model probability, offered price,

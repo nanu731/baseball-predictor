@@ -251,6 +251,7 @@ function archivePagination(rows){
   $('replay-date').parentElement.hidden=!selectedDate;
   $('archive-clear').hidden=$('archive-range').value==='all'&&$('archive-team').value==='all';
   archivePage=Math.min(archivePage,Math.max(0,Math.ceil(rows.length/pageSize)-1));
+  $('archive-page').parentElement.hidden=!rows.length;
   $('archive-previous').hidden=$('archive-next').hidden=rows.length<=pageSize;
   $('archive-previous').disabled=archivePage===0;$('archive-next').disabled=(archivePage+1)*pageSize>=rows.length;
   $('archive-page').textContent=rows.length?`${archivePage*pageSize+1}–${Math.min(rows.length,(archivePage+1)*pageSize)} of ${rows.length} games`:'0 games';
@@ -308,7 +309,7 @@ function renderArchive(){
 }
 async function loadArchive(){
   const historical=$('archive-mode').value==='historical';$('recorded-controls').hidden=historical;$('replay-controls').hidden=!historical;$('archive-records').hidden=historical;$('replay-games').hidden=!historical;
-  ++archiveRequest;archiveAnalysis([]);archivePagination([]);$('archive-chart').parentElement.hidden=true;
+  ++archiveRequest;archiveAnalysis([]);$('archive-page').parentElement.hidden=true;$('archive-previous').hidden=$('archive-next').hidden=true;$('archive-page').textContent='';$('archive-chart').parentElement.hidden=true;
   if(historical){if(replay)archiveRange(replay.map(row=>row.official_date),'historical');await loadReplay();return;}
   setStatus('replay','Loading recorded archive…');
   const request=archiveRequest;archiveReady=false;$('archive-chart').replaceChildren();empty($('archive-records'),'Loading recorded forecasts…','');$('archive-records').setAttribute('aria-busy','true');
@@ -330,7 +331,7 @@ function renderReplay(){
 async function loadReplay(){
   if(replay){renderReplay();setStatus('replay',`${$('replay-track').selectedOptions[0].text} replay loaded.`);return;}
   const request=++replayRequest,track=$('replay-track').value,label=$('replay-track').selectedOptions[0].text;
-  replayLoading=true;replay=null;archiveAnalysis([]);archivePagination([]);$('archive-chart').parentElement.hidden=true;
+  replayLoading=true;replay=null;archiveAnalysis([]);$('archive-page').parentElement.hidden=true;$('archive-previous').hidden=$('archive-next').hidden=true;$('archive-page').textContent='';$('archive-chart').parentElement.hidden=true;
   $('replay-games').setAttribute('aria-busy','true');$('replay-date').disabled=true;
   empty($('replay-games'),`Loading ${label} replay…`,'');
   $('archive-chart').replaceChildren();$('archive-summary').textContent=`Loading ${label} replay…`;
@@ -342,7 +343,7 @@ async function loadReplay(){
     replay=validateReplay(data,track,evidence);replayLoading=false;
     const dates=replay.map(x=>x.official_date).sort();
     $('replay-date').min=dates[0];$('replay-date').max=dates.at(-1);if(!dates.includes($('replay-date').value))$('replay-date').value=dates[0];archiveRange(dates,'historical');renderReplay();
-    setStatus('replay',`${label} replay loaded: ${replay.length.toLocaleString()} evaluated games.`);
+    setStatus('replay',`${label} replay loaded.`);
   }catch(error){
     if(request===replayRequest){replay=null;replayLoading=false;$('archive-summary').textContent='Historical replay unavailable.';empty($('replay-games'),'Replay unavailable',error.message);setStatus('replay',`${label} replay unavailable. ${error.message}`);}
   }finally{if(request===replayRequest){$('replay-games').setAttribute('aria-busy','false');$('replay-date').disabled=!replay;}}
