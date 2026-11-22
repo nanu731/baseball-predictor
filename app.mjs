@@ -285,14 +285,12 @@ function probabilityChart(rows,historical){
 function recordedCard(row){
   const article=el('article',undefined,'game archive-game');article.dataset.gameId=String(row.game_id);article.tabIndex=-1;
   const top=el('div',undefined,'game-top'),status={correct:'Correct',incorrect:'Incorrect',pending:'Awaiting result',excluded:'Not graded',unavailable:'No eligible recorded forecast'};
-  top.append(el('span',row.official_date),el('span',status[row.score_status]??'Unavailable','tag'));article.append(top);
+  top.append(el('span',row.official_date),el('span',`${status[row.score_status]??'Unavailable'}${row.reason?` — ${row.reason.replaceAll('_',' ')}`:''}`,'tag'));article.append(top);
   const hasProbability=Number.isFinite(row.home_win_probability);
   article.append(teamRow(names[row.away_team_id],'Away',hasProbability?pct(1-row.home_win_probability):'—',row.away_team_id,hasProbability&&row.home_win_probability<.5),teamRow(names[row.home_team_id],'Home',hasProbability?pct(row.home_win_probability):'—',row.home_team_id,hasProbability&&row.home_win_probability>.5));
   if(hasProbability)article.append(probabilityBar(row.home_win_probability));
   if(row.home_score!==null&&row.away_score!==null)article.append(el('p',`Final: ${names[row.away_team_id]} ${row.away_score}, ${names[row.home_team_id]} ${row.home_score}.`,'game-note'));
-  else if(!row.reason)article.append(el('p','Awaiting result — not graded.','game-note'));
   if(row.issued_at)article.append(el('p',row.verified_at?'Saved · publication verified':'Saved · publication unverified','source'));
-  if(row.reason)article.append(el('p',`Not graded: ${row.reason.replaceAll('_',' ')}.`,'source'));
   const details=el('details'),summary=el('summary',`Forecast history: ${row.away_team_id} at ${row.home_team_id}`),body=el('div');details.append(summary,body);
   details.addEventListener('toggle',async()=>{if(!details.open||details.dataset.loaded)return;details.dataset.loaded='true';body.textContent='Loading the original record…';try{const data=await loadRecordedDate(row.official_date);const record=data?.forecast_archive.forecasts.find(record=>record.event_id===row.forecast_event_id);body.replaceChildren(el('p',record?`Model: ${record.model_version}. Original home-win probability: ${pct(record.home_win_probability)}. Scheduled start at issuance: ${new Date(record.scheduled_start).toLocaleString()}.`:'No original preseason record is available in this date file. The archived selection above remains separate from an unrecorded preview.'));const revisions=(data?.forecast_archive.forecasts??[]).filter(item=>item.game_id===row.game_id).sort((a,b)=>Date.parse(a.issued_at)-Date.parse(b.issued_at));
       const list=el('ol');for(const revision of revisions){const proof=(data.publication_membership??[]).find(item=>item.forecast_event_id===revision.event_id);list.append(el('li',`${new Date(revision.issued_at).toLocaleString()}: ${pct(revision.home_win_probability)} home; scheduled ${new Date(revision.scheduled_start).toLocaleString()}. ${proof?'Publicly verified '+new Date(proof.verified_at).toLocaleString():'Publication unverified'}.${revision.event_id===row.forecast_event_id?' Selected for this archive row.':''}`));}body.append(list,el('p','Revisions retained on this recorded date; this is not a complete record of every schedule or price change.'));}catch(error){body.textContent='Original record unavailable. Close and reopen to retry.';delete details.dataset.loaded;}});
@@ -304,8 +302,8 @@ function renderArchive(){
   const rows=archiveFilter(archiveRows),page=archivePagination(rows),graded=rows.filter(row=>['correct','incorrect'].includes(row.score_status));
   archiveAnalysis(rows);$('archive-chart').parentElement.hidden=!graded.length;$('archive-records').replaceChildren(...page.map(recordedCard));
   $('archive-chart').replaceChildren(...(page.some(row=>Number.isFinite(row.home_win_probability))?[probabilityChart(page,false)]:[]));
-  $('archive-summary').textContent=`${rows.length} observed games · ${graded.length} graded${graded.length?` · ${graded.filter(row=>row.score_status==='correct').length} correct`:''}. Selected observed dates only; this is not full-season coverage.${graded.length?'':' Performance summaries appear after games are graded.'}`;
-  setStatus('replay',`Recorded archive: ${rows.length} observed games; ${graded.length} graded.`);
+  $('archive-summary').textContent=`${rows.length} observed games · ${graded.length} graded${graded.length?` · ${graded.filter(row=>row.score_status==='correct').length} correct`:''}. Selected dates only—not full-season coverage.${graded.length?'':' Performance summaries appear after games are graded.'}`;
+  setStatus('replay','Recorded forecasts loaded.');
   if(!page.length)empty($('archive-records'),'No recorded games match','Change the date range or team. Historical evaluation is available in the Archive selector.');
 }
 async function loadArchive(){
