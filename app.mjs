@@ -591,14 +591,13 @@ async function loadMarketView(view){
     if(request!==marketRequest)return;marketsIndex=index;renderPaperStudy(index);
     let saved=$(isPicks?'picks-saved-dates':'markets-saved-dates');
     if(!saved){const label=el('label','Available snapshots');saved=el('select');saved.id=isPicks?'picks-saved-dates':'markets-saved-dates';label.htmlFor=saved.id;input.parentElement.append(label,saved);input.hidden=true;input.parentElement.querySelector('label[for="'+input.id+'"]').hidden=true;saved.addEventListener('change',()=>{if(saved.value){input.value=saved.value;input.dispatchEvent(new Event('change',{bubbles:true}));}});}
-    saved.replaceChildren(new Option('Choose a saved date',''),...Object.keys(index.days).sort().reverse().map(day=>new Option(day,day)));saved.value=index.days[input.value]?input.value:'';saved.disabled=!Object.keys(index.days).length;
+    saved.replaceChildren(new Option('Choose a saved date',''),...Object.keys(index.days).sort().reverse().map(day=>new Option(day,day)));saved.value=index.days[input.value]?input.value:'';saved.disabled=!Object.keys(index.days).length;input.parentElement.hidden=saved.disabled;
     const entry=index.days[input.value];
     if(!entry){
-      empty(root,new Date().getFullYear()<2027?'The 2027 season has not started':'No saved snapshot for this date',isPicks?'Winner picks need eligible recorded games. Run-line and total picks also need a supported model and timely quote.':marketReason(index.reason));
-      root.append(el('p',Object.keys(index.days).length?`Saved dates: ${Object.keys(index.days).sort().join(', ')}`:'No saved snapshot dates are available yet.','source'));
-      for(const [label,target] of [['Browse scheduled games','schedule']]){const action=el('button',label);action.type='button';action.addEventListener('click',()=>show(target));root.append(action);}
-      if(!isPicks)root.append(bookAvailability([]));
-      source.textContent=`DraftKings and FanDuel are the comparison feeds. ${index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.'} Scheduling is best effort.`;return true;
+      const hasDates=Object.keys(index.days).length>0;
+      empty(root,hasDates?'No saved snapshot for this date':isPicks?'No saved picks yet':'No saved prices yet',hasDates?'Choose an available snapshot above.':index.reason?marketReason(index.reason):'');
+      const action=el('button','Browse games');action.type='button';action.addEventListener('click',()=>show('schedule'));root.append(action);
+      source.textContent=index.checked_at?`Last collection check: ${new Date(index.checked_at).toLocaleString()}.`:'No collection check has been recorded.';return true;
     }
     const data=validatePicksDay(await get(`/api/picks-days/${input.value}.json`,entry.sha256));
     if(request!==marketRequest)return;
