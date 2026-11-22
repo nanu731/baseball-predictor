@@ -28,9 +28,9 @@
 </section>
 <section id="replay" role="tabpanel" aria-labelledby="tab-replay" hidden>
 <div class="section-head"><div><h2 id="replay-heading">Track record</h2><p>Saved forecasts and reconstructed historical tests are separate records.</p></div></div>
-<p class="section-links"><button data-guide-view="method">Check historical performance</button></p>
+<p class="section-links"><button data-guide-view="method">Historical summary</button></p>
 <div class="toolbar archive-toolbar">
-<div><label for="archive-mode">Archive</label><select id="archive-mode"><option value="recorded">2027 recorded forecasts</option><option value="historical">2025 historical evaluation</option></select></div>
+<div><label for="archive-mode">Archive</label><select id="archive-mode"><option value="recorded">2027 recorded forecasts</option><option value="historical">2025 historical games</option></select></div>
 <div><label for="archive-range">Date range</label><select id="archive-range"><option value="date">Selected date</option></select></div>
 <div><label for="archive-team">Team</label><select id="archive-team"><option value="all">All teams</option></select></div>
 
@@ -38,7 +38,7 @@
 <div id="recorded-controls" class="toolbar"><div><label for="archive-date">Recorded game date</label><input id="archive-date" type="date" min="2027-01-01" max="2027-12-31" required></div></div>
 <div id="replay-controls" class="toolbar" hidden><div><label for="replay-track">Evaluation model</label><select id="replay-track"><option value="daily">Daily team model — historical research</option><option value="preseason" selected>Preseason model — 2025 evaluation</option></select></div><div><label for="replay-date">Evaluation date</label><input id="replay-date" type="date" required></div></div>
 <button id="archive-clear" type="button">Clear filters</button>
-<details class="archive-tools"><summary>Search and export</summary><label for="archive-search">Find a matchup</label><input id="archive-search" type="search" placeholder="Team name" autocomplete="off"> <button id="archive-export" type="button" disabled>Export all filtered games (CSV)</button></details>
+<details class="archive-tools"><summary>Download games</summary><button id="archive-export" type="button" disabled>Download filtered games (CSV)</button></details>
 <p id="archive-summary" class="source" role="status" aria-live="polite"></p>
 <details><summary>Probability chart for this page</summary><div id="archive-chart"></div></details>
 <details><summary>Team performance for this filter</summary><div id="archive-team-summary" class="table-scroll"></div></details>
@@ -49,18 +49,19 @@
 <section id="markets" role="tabpanel" aria-labelledby="tab-markets" hidden>
 <div class="section-head"><div><h2 id="markets-heading">Saved sportsbook prices</h2><p>DraftKings and FanDuel snapshots, not live offers. Research only — not validated betting recommendations.</p></div></div>
 <div class="toolbar"><div><label for="market-date">Market snapshot date</label><input id="market-date" type="date" min="2027-01-01" max="2027-12-31" value="2027-04-01" required></div></div><p id="market-source" class="source"></p>
-<details class="market-explainer"><summary>How to read these price comparisons</summary><p>Model win and push probabilities include all outcomes. Break-even probability is conditional on no push. Expected net per $100 and model EV account for refunded pushes; a negative value means a model-estimated loss over repeated bets, not a prediction for this game. The preseason model excludes pitchers, lineups and weather.</p></details>
+
 <div id="market-comparison" class="market-grid" aria-live="polite"></div>
+<details class="market-explainer"><summary>How to read these price comparisons</summary><p>Model win and push probabilities include all outcomes. Break-even probability is conditional on no push. Expected net per $100 and model EV account for refunded pushes; a negative value means a model-estimated loss over repeated bets, not a prediction for this game. The preseason model excludes pitchers, lineups and weather.</p></details>
 <details class="method-copy"><summary>Paper results, calibration and price movement</summary><div id="paper-results"></div></details>
 </section>
 <section id="method" role="tabpanel" aria-labelledby="tab-method" hidden><div class="section-head"><div><h2 id="method-heading">Historical performance</h2><p>Reconstructed 2025 test, not forecasts issued before those games. Historical results do not establish 2027 performance or betting profitability.</p></div></div><div class="toolbar"><div><label for="evidence-track">Results for model</label><select id="evidence-track"><option value="daily">Daily team model</option><option value="preseason" selected>Preseason model</option></select></div></div><div id="model-results"></div><details class="method-copy"><summary>Model inputs and research notes</summary><h3>What goes into a matchup</h3><p id="method-experiment">The preseason model uses the previous full season’s team totals. Its regularization setting was selected before the held-out season was evaluated.</p><p id="method-inputs">Preseason inputs use the previous full season’s win-percentage and runs-per-game differences. Starting pitchers, lineups, injuries, weather and betting markets are not included in this version. Unknown pitchers are never filled in with guesses.</p><div id="experimental-research"></div><h3>How to read the results</h3><p>Accuracy measures how often the more likely team won. Log loss and Brier score judge probability quality; lower is better. Compare the model with the home-team baseline on the same games.</p><p>Historical evaluation does not establish a betting edge or guarantee 2027 performance. Newer data, roster changes and missing pitcher information can materially change a matchup.</p><p><a href="/api/model">Download model evidence</a> · <a href="/api/forecasts">Download recorded forecasts (manual capture)</a> · <a id="replay-download" href="/api/replay?model=preseason">Download held-out replay</a></p></details></section>
 <section id="guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
-<div class="section-head"><div><h2 id="guide-heading">About these estimates</h2><p>What the percentages mean, how the model learns and which information goes into a game.</p></div></div>
+<div class="section-head"><div><h2 id="guide-heading">About these estimates</h2></div></div>
 <div class="season-note"><strong>Preseason team estimates</strong><p>The current 2027 estimates use 2026 team records. They are a starting point for team strength, not an assessment of today’s starting pitchers or lineups.</p></div>
-<div class="toolbar" aria-label="Guide shortcuts"><button data-guide-view="schedule">Read a matchup</button><button data-guide-view="method">Check historical performance</button></div>
+<div class="toolbar" aria-label="Guide shortcuts"><button data-guide-view="method">Historical summary</button></div>
 <div class="guide-copy">
 <h3>Read the chance, not just the favorite</h3>
-<p>A 60% win chance means about 60 wins in 100 comparable games if the model is well calibrated. It still leaves a 40% chance of losing. This is an illustrative example, not a measured result. The two teams’ probabilities add to 100%.</p>
+<p>A well-calibrated 60% estimate would win about 60 of 100 similar games—and lose about 40. This is an illustration, not a measured result.</p>
 <p>The team with the higher probability is the model’s favorite. A favorite is not automatically a good bet: the price matters too.</p>
 </div>
 <details><summary>How team records become a win chance</summary><h3 class="guide-title">From team records to a win chance</h3>
@@ -71,9 +72,9 @@
 </ol></details>
 <div class="chart-grid guide-factors">
 <article class="chart-panel"><h3>Inputs used today</h3><dl>
-<dt>Previous-season win rate</dt><dd>A summary of how often each team won, adjusted toward 50% using a fixed 30-game allowance.</dd>
-<dt>Previous-season run differential</dt><dd>Runs scored minus runs allowed, divided by games played plus 30. This adds information about scoring strength beyond wins and losses.</dd>
-<dt>Home / away designation</dt><dd>The comparison is home minus away. The model learns an average home-side tendency; it does not apply a ballpark-specific bonus.</dd>
+<dt>Previous-season win rate</dt><dd>Last season’s win rate, adjusted toward 50%.</dd>
+<dt>Previous-season run differential</dt><dd>Last season’s scoring margin per game, adjusted toward zero. This adds information beyond wins and losses.</dd>
+<dt>Home / away designation</dt><dd>Accounts for average home-field advantage, not individual ballparks.</dd>
 </dl></article>
 <article class="chart-panel"><h3>Not included in today’s estimates</h3><p>Starting pitchers, confirmed lineups, injuries, bullpen availability, weather, ballpark and neutral-site effects, and offseason roster changes are excluded.</p><p>Recent form, rest and 2027 game results do not update these estimates. The same home/away pairing receives the same preseason probability all season.</p><p>Sportsbook odds are used for comparison only. They do not feed into the win model.</p></article>
 </div>

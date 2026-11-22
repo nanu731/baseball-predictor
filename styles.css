@@ -152,7 +152,7 @@ details p { margin: .5rem 0 .75rem; }
 .chart-bar { fill: var(--accent); }
 .chart-worse { fill: var(--warning); }
 .chart-note { font-size: var(--type-meta); max-width: 74ch; margin-top: .75rem; color: var(--muted); }
-.archive-toolbar { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; max-width: 68rem; }
+.archive-toolbar { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; max-width: 68rem; }
 .archive-toolbar select, .archive-toolbar input { width: 100%; }
 #archive-summary { margin: 0 0 1.5rem; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; margin: .75rem 0; }
@@ -220,7 +220,9 @@ footer p { margin: 0; }
   .games { grid-template-columns: 1fr; gap: .75rem; margin-top: .75rem; }
   .game { padding: .85rem 1rem; }
   .game-top { flex-wrap: wrap; }
-  .team-row { grid-template-columns: 2.5rem minmax(0,1fr) auto; gap: .5rem; }
+  .team-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .team-row .team-name { flex: 1 1 7rem; }
+  .team-row .probability { margin-left: auto; }
   .team-name { font-size: .95rem; }
   .probability { font-size: 2rem; }
   .chart-panel { padding-inline: .8rem; }
@@ -284,7 +286,7 @@ footer p { margin: 0; }
 .matchup-prices { grid-column: 1 / -1; }
 .game:has(.matchup-prices[open]) { grid-column: 1 / -1; }
 .matchup-prices .game { padding-inline: 0; border: 0; }
-.archive-tools input { margin: .5rem; }
+
 
 /* Keep matchups close to their filters without reducing reading or touch sizes. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
