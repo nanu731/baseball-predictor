@@ -2,6 +2,13 @@ const assert=require('node:assert/strict');
 // Use an existing Playwright installation; this check installs nothing.
 const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
 
+async function navigate(page,view){
+ if(['picks','markets','method'].includes(view)){
+  await page.locator('#tab-'+(view==='method'?'replay':'schedule')).click();
+  await page.locator('[data-guide-view="'+view+'"]:visible').first().click();
+ }else await page.locator('#tab-'+view).click();
+}
+
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.MLB_BROWSER_EXECUTABLE?{executablePath:process.env.MLB_BROWSER_EXECUTABLE}:{})});
  try {
@@ -16,7 +23,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   assert.equal(upstream.status(),200);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('#games .game').count(),8);
-  assert.match(await page.locator('#forecast-notice').innerText(),/2027 recorded preseason estimates/);
+  assert.match(await page.locator('#forecast-notice').innerText(),/2027 preseason estimates/);
   const raw=await upstream.json();
   assert.equal(raw.totalGames,8);
   assert.ok(raw.dates[0].games.some(g=>g.gameDate));
@@ -26,26 +33,26 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.locator('.coverage summary').click();
   const first=await page.locator('#games .game').first().innerText();
   assert.match(first,/\d+\.\d%/);
-  assert.match(first,/preseason team estimate/i);
+  assert.match(first,/Saved · publication verified/i);
   await page.locator('#games details').first().locator(':scope > summary').click();
   assert.match(await page.locator('#games details').first().innerText(),/Not announced/);
   assert.match(await page.locator('#games details').first().innerText(),/Why this win chance/);
   assert.match(await page.locator('#games details').first().innerText(),/not a confirmed starter/);
-  assert.match(await page.locator('#games details').first().innerText(),/T1 recent-season adjustment/);
+  assert.doesNotMatch(await page.locator('#games details').first().innerText(),/T1 recent-season adjustment/);
   assert.match(await page.locator('#games details').first().innerText(),/Runs scored.*context/);
   await page.screenshot({path:'/tmp/mlb-static-desktop.png',fullPage:true});
   await page.locator('#team').selectOption('LAN');
   assert.equal(await page.locator('#games .game').count(),1);
-  assert.match(await page.locator('#status').innerText(),/1 matching game.*8 scheduled/);
+  assert.match(await page.locator('#status').innerText(),/1 of 8 games/);
   await page.locator('#team').selectOption('all');
-  await page.locator('#tab-markets').click();
+  await navigate(page,'markets');
   await page.waitForFunction(()=>document.querySelector('#market-comparison').getAttribute('aria-busy')==='false');
   assert.match(await page.locator('#market-comparison').innerText(),/No saved snapshot dates/);
   await page.getByRole('button',{name:'Browse scheduled games'}).click();
   assert.equal(await page.locator('#schedule').isVisible(),true);
   await page.locator('#schedule-date').fill('2027-04-02');
   await page.locator('#schedule-date').dispatchEvent('change');
-  await page.locator('#tab-markets').click();
+  await navigate(page,'markets');
   assert.equal(await page.locator('#market-date').inputValue(),'2027-04-02');
   assert.equal(new URL(page.url()).searchParams.get('view'),'markets');
   await page.reload();
@@ -57,7 +64,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   assert.equal(await page.locator('#schedule-date').inputValue(),'2027-04-02');
   await page.locator('#schedule-date').fill('2027-04-01');
   await page.locator('#schedule-date').dispatchEvent('change');
-  await page.locator('#tab-method').click();
+  await navigate(page,'method');
   for(const [track,key] of [['daily','metrics'],['preseason','preseason_metrics']]){
    await page.locator('#evidence-track').selectOption(track);
    assert.match(await page.locator('#model-results').innerText(),new RegExp((100*evidence[key].holdout.accuracy).toFixed(1).replace('.','\\.')+'%'));
@@ -92,6 +99,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.locator('#refresh').click();
   await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
   assert.equal(await page.locator('#replay-date').inputValue(),'2025-06-01');
+  await page.locator('.archive-tools > summary').click();
   await page.locator('#archive-search').fill('zzzz');
   assert.match(await page.locator('#replay-games').innerText(),/search/i);
   await page.locator('#archive-clear').click();
@@ -124,7 +132,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.locator('#tab-schedule').focus();
   await page.keyboard.press('End');
   assert.equal(await page.locator('#tab-guide').evaluate(node=>{const a=node.getBoundingClientRect(),b=node.parentElement.getBoundingClientRect();return a.left>=b.left&&a.right<=b.right;}),true);
-  await page.locator('#tab-method').click();
+  await navigate(page,'method');
   assert.equal(await page.locator('.chart-viewport').first().evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
   await page.locator('#tab-schedule').click();
   assert.match(await page.locator('#games summary').first().getAttribute('aria-label'),/at/);
@@ -146,7 +154,7 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
   await page.locator('#schedule-date').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.match(await page.locator('#games').innerText(),/1:00 PM EDT/);
-  assert.match(await page.locator('#games').innerText(),/Unrecorded model preview — excluded from prospective scoring/); // Synthetic ID 1 has no recorded forecast.
+  assert.match(await page.locator('#games').innerText(),/Preview · not included in tracked results/); // Synthetic ID 1 has no recorded forecast.
   assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
   fixture.dates[0].games[0].status.startTimeTBD=true;
   await page.locator('#refresh').click();
