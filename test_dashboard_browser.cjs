@@ -5,11 +5,8 @@ const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const base=process.argv[2]??'http://127.0.0.1:8951';
 async function navigate(page,view){
- if(['picks','markets','method'].includes(view)){
-  await page.locator('#tab-'+(view==='method'?'replay':'schedule')).click();
-  await page.locator('[data-guide-view="'+view+'"]:visible').first().click();
-  assert.equal(await page.locator('#tab-'+view).evaluate(node=>node===document.activeElement),true);
- }else await page.locator('#tab-'+view).click();
+ if(await page.locator('#mobile-sections').isVisible()) await page.locator('#mobile-sections').selectOption(view);
+ else await page.locator('#tab-'+view).click();
 }
 
 (async()=>{
@@ -24,15 +21,28 @@ async function navigate(page,view){
   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:schedule}));
   await page.goto(base);await page.locator('#games .game').waitFor();
-  assert.deepEqual(await page.locator('.tabs button:visible').allTextContents(),['Games','Track record','About']);
+  assert.deepEqual(await page.locator('.tabs button:visible').allTextContents(),['Games','Highest win chance','Track record','Saved prices','Historical performance','Guide']);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   assert.equal(await page.locator('#appearance').inputValue(),'light');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedView=text;}}}));
+  await page.locator('#copy-view-link').click();
+  assert.equal(await page.evaluate(()=>window.copiedView),page.url());
+  assert.equal(await page.locator('#link-status').innerText(),'Link copied.');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Denied');}}}));
+  await page.locator('#copy-view-link').click();
+  assert.match(await page.locator('#link-status').innerText(),/Copy the address/);
+  await page.evaluate(()=>document.querySelector('#link-status').textContent='');
+  assert.deepEqual(await page.locator('#games .forecast-table thead th').allTextContents(),['Team','Win chance']);
+
   assert.equal(await page.locator('#games .matchup-prices').count(),0);
   assert.equal(await page.locator('#schedule-prices-status').innerText(),'No saved sportsbook prices for this date.');
   assert.equal(await page.locator('#forecast-notice strong').isHidden(),true);
   assert.equal(await page.locator('#games .probability-legend span').count(),2);
   assert.equal(await page.locator('#status').innerText(),'1 game');
   await page.setViewportSize({width:390,height:844});
+  await navigate(page,'guide');assert.equal(await page.locator('#guide').isVisible(),true);
+  await navigate(page,'schedule');assert.equal(await page.locator('#schedule').isVisible(),true);
+
   await page.evaluate(()=>scrollTo(0,0));
   const opening=await page.locator('#games .game').first().boundingBox();
   assert.ok(opening.y<550,'first matchup should appear before 550px at 390px width');
@@ -84,6 +94,16 @@ async function navigate(page,view){
   await page.evaluate(()=>localStorage.setItem('mlb-appearance','invalid'));
   await page.reload();await page.locator('#games .game').waitFor();
   assert.equal(await page.locator('#appearance').inputValue(),'light');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedView=text;}}}));
+  await page.locator('#copy-view-link').click();
+  assert.equal(await page.evaluate(()=>window.copiedView),page.url());
+  assert.equal(await page.locator('#link-status').innerText(),'Link copied.');
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Denied');}}}));
+  await page.locator('#copy-view-link').click();
+  assert.match(await page.locator('#link-status').innerText(),/Copy the address/);
+  await page.evaluate(()=>document.querySelector('#link-status').textContent='');
+  assert.deepEqual(await page.locator('#games .forecast-table thead th').allTextContents(),['Team','Win chance']);
+
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   const noStorage=await context.newPage();
   await noStorage.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage blocked');}}));
@@ -138,7 +158,7 @@ async function navigate(page,view){
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.screenshot({path:'/tmp/mlb-dashboard-results-mobile.png',fullPage:true});
   await navigate(page,'picks');
-  await page.locator('#tab-replay').click();await page.locator('#archive-records .game').first().waitFor();
+  await navigate(page,'replay');await page.locator('#archive-records .game').first().waitFor();
   assert.match(await page.locator('#status').innerText(),/Recorded forecasts loaded/);
   assert.equal(await page.locator('#archive-mode').inputValue(),'recorded');
   const graded=archive.games.filter(row=>['correct','incorrect'].includes(row.score_status)).length;
@@ -191,7 +211,7 @@ async function navigate(page,view){
   assert.equal(await page.locator('#archive-records .game').count(),0);
   await page.unroute('**/api/recorded-archive.json');
   await page.route('**/assets/team-logos/**',route=>route.abort());
-  await page.locator('#tab-schedule').click();await page.locator('#refresh').click();await page.locator('#games .game').waitFor();
+  await navigate(page,'schedule');await page.locator('#refresh').click();await page.locator('#games .game').waitFor();
   await page.locator('#games .team-logo img').evaluateAll(images=>images.forEach(image=>image.src+='?failed-logo-check'));
   await page.waitForFunction(()=>document.querySelectorAll('#games .team-logo img').length===0);
   assert.equal(await page.locator('#games .team-logo').count(),2);
