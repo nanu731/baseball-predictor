@@ -3,10 +3,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
 
 async function navigate(page,view){
- if(['picks','markets','method'].includes(view)){
-  await page.locator('#tab-'+(view==='method'?'replay':'schedule')).click();
-  await page.locator('[data-guide-view="'+view+'"]:visible').first().click();
- }else await page.locator('#tab-'+view).click();
+ if(await page.locator('#mobile-sections').isVisible()) await page.locator('#mobile-sections').selectOption(view);
+ else await page.locator('#tab-'+view).click();
 }
 
 (async()=>{
@@ -129,14 +127,13 @@ async function navigate(page,view){
   assert.ok((await page.locator('#replay-games').innerText()).includes(preseasonPct));
   await page.unroute('**/api/replay-daily.json');
   await page.unroute('**/api/replay-preseason.json');
-  await page.locator('#tab-schedule').click();
+  await navigate(page,'schedule');
   await page.setViewportSize({width:390,height:844});
-  await page.locator('#tab-schedule').focus();
-  await page.keyboard.press('End');
-  assert.equal(await page.locator('#tab-guide').evaluate(node=>{const a=node.getBoundingClientRect(),b=node.parentElement.getBoundingClientRect();return a.left>=b.left&&a.right<=b.right;}),true);
+  await page.locator('#mobile-sections').selectOption('guide');
+  assert.equal(await page.locator('#guide').isVisible(),true);
   await navigate(page,'method');
   assert.equal(await page.locator('.chart-viewport').first().evaluate(node=>node.scrollWidth<=node.clientWidth+1),true);
-  await page.locator('#tab-schedule').click();
+  await navigate(page,'schedule');
   assert.match(await page.locator('#games summary').first().getAttribute('aria-label'),/at/);
   await page.screenshot({path:'/tmp/mlb-static-mobile.png',fullPage:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);

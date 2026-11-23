@@ -71,6 +71,17 @@ function teamLogo(code){
   return badge;
 }
 function teamRow(name,side,probability,code,favored=false){const row=el('div',undefined,`team-row${favored?' is-favored':''}`),label=el('div',name,'team-name');label.prepend(el('span',`${side}${favored?' · Favored':''}`,'team-side'));row.append(teamLogo(code),label,el('span',probability,'probability'));return row;}
+function forecastTable(...rows){
+  const table=el('table',undefined,'forecast-table'),head=el('thead'),heading=el('tr'),body=el('tbody');
+  for(const text of ['Team','Win chance']){const cell=el('th',text);cell.scope='col';heading.append(cell);}
+  head.append(heading);
+  for(const source of rows){
+    const row=el('tr',undefined,source.className),team=el('th'),identity=el('div',undefined,'forecast-team'),chance=el('td');team.scope='row';
+    const [logo,name,probability]=source.children;identity.append(logo,name);chance.append(probability);team.append(identity);row.append(team,chance);body.append(row);
+  }
+  table.append(head,body);return table;
+}
+
 function probabilityBar(homeProbability){
   const bar=svg('svg',{viewBox:'0 0 100 5',preserveAspectRatio:'none','aria-hidden':'true',class:'probability-bar'});
   bar.append(svg('rect',{width:100,height:5,class:`probability-home${homeProbability>.5?' is-favored':''}`}),svg('rect',{width:100*(1-homeProbability),height:5,class:`probability-away${homeProbability<.5?' is-favored':''}`}),svg('line',{x1:50,x2:50,y1:0,y2:5,class:'probability-midpoint'}));
@@ -130,8 +141,7 @@ function card(game,historical=false){
   if(!historical){article.dataset.gameId=String(game.id);article.dataset.forecastStatus=recorded?'recorded':preview?'unrecorded_preview':'unavailable';}
   if(recorded)article.dataset.forecastId=recorded.event_id;
   const probability=historical?game.home_win_probability:recorded?.home_win_probability??preview?.home_win_probability;const hasProbability=Number.isFinite(probability)&&probability>=0&&probability<=1;
-  article.append(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id,hasProbability&&probability>.5));
-  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Away win chance'),el('span','Home win chance'));article.append(legend,probabilityBar(probability));}
+  article.append(forecastTable(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id,hasProbability&&probability>.5)));
   const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt(recorded)?`public availability verified ${new Date(publicationReceipt(recorded).verified_at).toLocaleString()}`:'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
   article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:recorded?`Saved · ${publicationReceipt(recorded)?'publication verified':'publication unverified'}`:preview?'Preview · excluded from track record':'Forecast unavailable','game-note'));
   const detail=el('details'),summary=el('summary','Why this estimate?');summary.setAttribute('aria-label',`Why this estimate? ${away.name} at ${home.name}`);detail.append(summary);if(!historical){
@@ -142,6 +152,7 @@ function card(game,historical=false){
   if(!historical){if(hasProbability&&(!recorded||recorded.artifact_sha256===evidence.preseason_artifact_sha256))detail.append(matchupExplanation(home,away));detail.append(el('p',`Away probable pitcher: ${away.pitcher??'Not announced'}`),el('p',`Home probable pitcher: ${home.pitcher??'Not announced'}`));if(game.venue)detail.append(el('p',`Ballpark: ${game.venue}`));}
 
   else {const dl=el('dl');for(const name of ($('replay-track').value==='preseason'?evidence?.preseason_artifact:evidence?.artifact)?.feature_names??[]){if(Number.isFinite(game[name]))dl.append(el('dt',featureLabels[name]??name.replaceAll('_',' ')),el('dd',game[name].toFixed(3)));}detail.append(dl);detail.append(el('p','These are input differences (home minus away), not percentage-point contributions to the probability.'));}
+  if(hasProbability){const legend=el('div',undefined,'probability-legend');legend.append(el('span','Away win chance'),el('span','Home win chance'));detail.append(legend,probabilityBar(probability));}
   detail.append(el('p','Home means the designated home team. Neutral-site and venue-specific advantages are not adjusted.','game-note'));
   article.append(detail);if(!historical&&(!marketsIndex||marketsIndex.days[game.date]))article.append(matchupPrices(game));return article;
 }
@@ -288,7 +299,7 @@ function recordedCard(row){
   const top=el('div',undefined,'game-top'),status={correct:'Correct',incorrect:'Incorrect',pending:'Awaiting result',excluded:'Not graded',unavailable:'No eligible recorded forecast'};
   top.append(el('span',row.official_date),el('span',`${status[row.score_status]??'Unavailable'}${row.reason?` — ${row.reason.replaceAll('_',' ')}`:''}`,'tag'));article.append(top);
   const hasProbability=Number.isFinite(row.home_win_probability);
-  article.append(teamRow(names[row.away_team_id],'Away',hasProbability?pct(1-row.home_win_probability):'—',row.away_team_id,hasProbability&&row.home_win_probability<.5),teamRow(names[row.home_team_id],'Home',hasProbability?pct(row.home_win_probability):'—',row.home_team_id,hasProbability&&row.home_win_probability>.5));
+  article.append(forecastTable(teamRow(names[row.away_team_id],'Away',hasProbability?pct(1-row.home_win_probability):'—',row.away_team_id,hasProbability&&row.home_win_probability<.5),teamRow(names[row.home_team_id],'Home',hasProbability?pct(row.home_win_probability):'—',row.home_team_id,hasProbability&&row.home_win_probability>.5)));
   if(hasProbability)article.append(probabilityBar(row.home_win_probability));
   if(row.home_score!==null&&row.away_score!==null)article.append(el('p',`Final: ${names[row.away_team_id]} ${row.away_score}, ${names[row.home_team_id]} ${row.home_score}.`,'game-note'));
   if(row.issued_at)article.append(el('p',row.verified_at?'Saved · publication verified':'Saved · publication unverified','source'));
@@ -611,7 +622,8 @@ async function loadMarketView(view){
 }
 async function show(view,recordHistory=true){
   if(recordHistory)navigationChanged=true;
-  for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).hidden=['picks','markets','method'].includes(id)&&id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
+  for(const id of ['schedule','picks','replay','markets','method','guide']){$(id).hidden=id!==view;$(`tab-${id}`).setAttribute('aria-selected',String(id===view));$(`tab-${id}`).tabIndex=id===view?0:-1;}
+  $('mobile-sections').value=view;
   $(`tab-${view}`).scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   if(recordHistory)saveLocation();
   if(view==='replay')await loadArchive();
@@ -621,6 +633,11 @@ async function show(view,recordHistory=true){
   else setStatus('method',`${$('evidence-track').selectedOptions[0].text} · held-out 2025 results.`);
   if(recordHistory)saveLocation(true);
 }
+$('mobile-sections').addEventListener('change',()=>show($('mobile-sections').value));
+$('copy-view-link').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(location.href);$('link-status').textContent='Link copied.';}
+  catch{$('link-status').textContent='Could not copy. Copy the address from your browser.';}
+});
 document.addEventListener('visibilitychange',activateSchedule);
 window.addEventListener('focus',activateSchedule);
 const tabs=[...document.querySelectorAll('[data-view]')];
