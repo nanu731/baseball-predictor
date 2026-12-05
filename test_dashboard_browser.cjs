@@ -114,7 +114,6 @@ async function navigate(page,view){
   await noStorage.locator('#appearance').selectOption('dark');
   assert.equal(await noStorage.locator('html').getAttribute('data-theme'),'dark');
   await noStorage.close();
-  await page.waitForFunction(()=>[...document.querySelectorAll('#games .team-logo img')].every(image=>image.complete&&image.naturalWidth>0));
   assert.equal(await page.locator('#games .probability-bar').count(),1);
   await page.locator('#tab-guide').focus();await page.keyboard.press('Enter');
   assert.equal(await page.locator('#guide').isVisible(),true);
@@ -211,10 +210,9 @@ async function navigate(page,view){
   assert.equal(await page.locator('#archive-chart svg').count(),0);
   assert.equal(await page.locator('#archive-records .game').count(),0);
   await page.unroute('**/api/recorded-archive.json');
-  await page.route('**/assets/team-logos/**',route=>route.abort());
   await navigate(page,'schedule');await page.locator('#refresh').click();await page.locator('#games .game').waitFor();
-  await page.locator('#games .team-logo img').evaluateAll(images=>images.forEach(image=>image.src+='?failed-logo-check'));
-  await page.waitForFunction(()=>document.querySelectorAll('#games .team-logo img').length===0);
+  assert.equal(await page.locator('#games .team-logo img').count(),0);
+  assert.ok((await page.locator('#games .team-logo').allTextContents()).every(code=>/^[A-Z]{2,3}$/.test(code)));
   assert.equal(await page.locator('#games .team-logo').count(),2);
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -319,6 +317,6 @@ async function navigate(page,view){
    assert.equal(await testPage.locator('#market-comparison .comparison-table').count(),0);
    await testPage.close();
   }
-  console.log('Dashboard checks passed: real chart parity, logo fallback, archive separation/filtering/pagination/hash failure, keyboard selection, mobile/zoom, offseason and gated saved-market fixtures.');
+  console.log('Dashboard checks passed: real chart parity, team abbreviations, archive separation/filtering/pagination/hash failure, keyboard selection, mobile/zoom, offseason and gated saved-market fixtures.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
