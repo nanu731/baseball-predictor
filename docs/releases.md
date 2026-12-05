@@ -4,6 +4,13 @@ These entries describe recorded changes and evidence. Deployment timestamps are
 UTC. A source commit, its export intent and the later receipt commit can differ;
 use the exact source named in a receipt when reproducing a published release.
 
+## Schedule privacy and team identification review
+
+The candidate uses team abbreviations and names. The public export omits the
+30 team logo files while their source copies remain available for rights review.
+A regression check supplies IPv4 and IPv6 examples to the schedule handler and
+compares the complete header list it passes to its upstream request.
+
 ## 2026-12-05 UTC · Schedule request privacy
 
 The browser requests the schedule from the predictor. Its Worker retrieves the

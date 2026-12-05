@@ -1,6 +1,5 @@
 import {validateEvidence,validateReplay,validateRecordedArchive,validateMarketsIndex,validatePicksDay} from './public_contract.mjs';
 import {evidenceSha256} from './evidence_identity.mjs';
-import {TEAM_IDS} from './static_schedule.mjs';
 const $ = id => document.getElementById(id);
 const appearance=$('appearance'),themeChoices=['light','dark','system'],systemTheme=matchMedia('(prefers-color-scheme: dark)');
 let themeChoice='light';
@@ -66,8 +65,6 @@ async function get(path,expectedHash=null){
 function svg(tag,attributes={},text){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [name,value] of Object.entries(attributes))node.setAttribute(name,String(value));if(text!==undefined)node.textContent=text;return node;}
 function teamLogo(code){
   const badge=el('span',code??'MLB','team-logo');badge.setAttribute('aria-hidden','true');
-  const id=Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code);
-  if(id){const image=el('img');image.alt='';image.width=40;image.height=40;image.loading='lazy';image.decoding='async';image.src=`/assets/team-logos/${id}.svg`;image.addEventListener('error',()=>image.remove());badge.append(image);}
   return badge;
 }
 function teamRow(name,side,probability,code,favored=false){const row=el('div',undefined,`team-row${favored?' is-favored':''}`),label=el('div',name,'team-name');label.prepend(el('span',`${side}${favored?' · Favored':''}`,'team-side'));row.append(teamLogo(code),label,el('span',probability,'probability'));return row;}

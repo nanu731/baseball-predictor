@@ -21,3 +21,18 @@ assert.equal((await handler(new Request('https://example.test/',{method:'POST'})
 const broken=createHandler({assets:{},fetcher:async()=>{throw new Error('network');}});
 assert.equal((await broken(new Request('https://example.test/api/schedule?date=2027-04-01'))).status,503);
 console.log('App checks passed: dates, stale forecast gating, mapping, missing pitchers, errors, methods and security headers.');
+
+// Only the server's explicit header may reach the upstream fetch call.
+for (const ip of ['192.0.2.173', '2001:db8::173']) {
+  let outbound;
+  const schedule = createHandler({assets:{}, fetcher:async (url, options) => {
+    outbound = new Request(url, options);
+    return Response.json({dates:[], totalGames:0});
+  }});
+  const headers = Object.fromEntries(['CF-Connecting-IP','CF-Connecting-IPv6','True-Client-IP',
+    'X-Forwarded-For','Forwarded','X-Real-IP','X-Custom','Cookie','Referer'].map(key => [key,ip]));
+  const response = await schedule(new Request('https://example.test/api/schedule?date=2027-04-01',{headers}));
+  assert.equal(response.status,200);
+  assert.equal(outbound.url,'https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&date=2027-04-01&hydrate=probablePitcher');
+  assert.deepEqual([...outbound.headers],[['accept','application/json']]);
+}
