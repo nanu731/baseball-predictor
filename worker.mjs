@@ -1,4 +1,4 @@
-// Retained legacy handler for regression checks; dev_app.mjs previews the static export.
+// The public Worker exposes only the schedule route from this handler.
 import {normalizeSchedule,validDate} from './static_schedule.mjs';
 export {TEAM_IDS,validDate} from './static_schedule.mjs';
 const headers = {'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",'Permissions-Policy':'camera=(), microphone=(), geolocation=()'};

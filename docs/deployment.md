@@ -1,8 +1,7 @@
 # Static deployment
 
 The website is published as allowlisted Cloudflare static assets. The supported
-configuration has no Worker script, server-side training, bindings or dynamic
-request proxy. `/api/` paths are generated JSON assets, not compute endpoints.
+Worker handles `/api/schedule`. Model and archive requests read generated JSON assets.
 The public origin is [MLB Match Predictor](https://mlbpredictions.happybuddha1008.workers.dev/).
 
 ## Export boundary
@@ -13,8 +12,8 @@ uploaded. Raw source responses, full internal model state, credentials, Git
 metadata and private cache files remain outside the export. Invalid evidence
 fails explicitly rather than producing convincing fallback numbers.
 
-The browser fetches schedules directly from MLB. Source failures or changed
-browser-access behavior produce an unavailable state. Production headers include
+The browser requests the schedule from the site. The Worker validates the date,
+fetches the MLB schedule and checks the response. Upstream failures produce an unavailable state. Production headers include
 the required content-security, MIME-sniffing, referrer and permissions policies.
 Local preview does not emulate Cloudflare header processing or caching.
 
@@ -34,8 +33,7 @@ A source commit, later intent commit and later receipt commit can differ; recove
 the exact source named by the retained intent/receipt rather than the latest branch.
 
 `deploy_static.py` is the low-level uploader, not a substitute for that transaction.
-`deploy_app.py` and `worker.mjs` are legacy inspection/regression tools and are not
-the supported preview or production deployment. `node dev_app.mjs` previews a
+`deploy_app.py` is a legacy publisher. The schedule entry point uses the existing handler in `worker.mjs`. `node dev_app.mjs` previews a
 validated public export on loopback without exposing the repository root.
 
 Recorded dry runs, failures, recovery and small-archive deployments are in

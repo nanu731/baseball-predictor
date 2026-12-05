@@ -29,7 +29,7 @@ tests remain colocated; published evidence also binds historical source paths.
 | Validate and build the website export | [build_static.py](build_static.py), [validate_public_inputs.py](validate_public_inputs.py), [public_contract.mjs](public_contract.mjs) | [Deployment](docs/deployment.md), export/contract tests |
 | Publish and verify exact bytes | [deploy_static.py](deploy_static.py), [verify_publication.cjs](verify_publication.cjs), [publication_verification.cjs](publication_verification.cjs) | Use through the [operator transaction](docs/operations.md) |
 | Page, styling and interactions | `index.html`, `styles.css`, [app.mjs](app.mjs) | [Design](docs/design.md), application/browser checks |
-| Browser schedule normalization | [static_schedule.mjs](static_schedule.mjs) | [test_static_schedule.mjs](test_static_schedule.mjs), [test_audit_schedule.mjs](test_audit_schedule.mjs) |
+| Server-side schedule normalization | [static_schedule.mjs](static_schedule.mjs) | [test_static_schedule.mjs](test_static_schedule.mjs), [test_audit_schedule.mjs](test_audit_schedule.mjs) |
 | Public evidence identity | [evidence_identity.mjs](evidence_identity.mjs), [public_contract.mjs](public_contract.mjs) | [test_public_contract.mjs](test_public_contract.mjs) |
 | Local preview | [dev_app.mjs](dev_app.mjs) | [test_dev_preview.py](test_dev_preview.py); validated temporary export on loopback |
 | Uncertainty and precision | [analyze_robustness.py](analyze_robustness.py), [assess_precision.py](assess_precision.py) | [Uncertainty](docs/uncertainty.md), [precision](docs/precision-study.md) |

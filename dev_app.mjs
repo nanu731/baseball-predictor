@@ -1,4 +1,8 @@
 // Preview the validated public export, never the repository or private raw inputs.
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname} from 'node:path';
+import scheduleWorker from './schedule_worker.mjs';
 import {spawn} from 'node:child_process';
 import {existsSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -14,10 +18,12 @@ if (!/^\d+$/.test(port) || Number(port) > 65535 || process.argv.length > 3) {
 }
 const output = mkdtempSync(join(tmpdir(), 'mlb-preview-'));
 process.on('exit', () => rmSync(output, {recursive: true, force: true}));
-let child, stopping = false;
+let child, server, stopping = false;
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => {
   stopping = true;
   child?.kill(signal);
+  server?.close();
+  server?.closeAllConnections();
 });
 function run(args) {
   return new Promise((resolve, reject) => {
@@ -29,8 +35,26 @@ function run(args) {
 try {
   await run(['build_static.py', '--output', output]);
   if (!stopping) {
-    console.log('Local static preview; rebuild after edits. Ctrl+C stops and removes the temporary export.');
-    await run(['-u', '-m', 'http.server', port, '--bind', '127.0.0.1', '--directory', output]);
+    const types = {'.html':'text/html', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml'};
+    server = createServer(async (request, response) => {
+      try {
+        const url = new URL(request.url, 'http://127.0.0.1');
+        if (url.pathname === '/api/schedule') {
+          const result = await scheduleWorker.fetch(new Request(url, {method:request.method}));
+          response.writeHead(result.status, Object.fromEntries(result.headers));
+          response.end(await result.text());
+          return;
+        }
+        const name = url.pathname === '/' ? '/index.html' : url.pathname;
+        const data = await readFile(join(output, name));
+        response.writeHead(200, {'Content-Type':types[extname(name)] ?? 'application/octet-stream'});
+        response.end(data);
+      } catch {
+        response.writeHead(404);
+        response.end('Page not found');
+      }
+    });
+    server.listen(Number(port), '127.0.0.1', () => console.log('Local preview: http://127.0.0.1:' + server.address().port + '/'));
   }
 } catch (error) {
   console.error(`Preview failed: ${error.message}`);

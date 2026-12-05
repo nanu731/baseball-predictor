@@ -397,13 +397,13 @@ def finish_publication(intent, wrangler, root=ROOT, recovering=False):
                 verify(intent, assets, active_version(), root)
             except (ValueError, OSError, subprocess.CalledProcessError):
                 # Re-publish only the durable original intent; later verification stays later.
-                output = publish_assets(assets, wrangler)
+                output = publish_assets(assets, wrangler, source=assets.parent)
                 version = re.search(r"Current Version ID:\s*([a-f0-9-]{36})", output)
                 if not version:
                     raise ValueError("Publisher did not return an identifiable version")
                 verify(intent, assets, version.group(1), root)
         else:
-            output = publish_assets(assets, wrangler)
+            output = publish_assets(assets, wrangler, source=assets.parent)
             version = re.search(r"Current Version ID:\s*([a-f0-9-]{36})", output)
             if not version:
                 raise ValueError("Publisher did not return an identifiable version")
@@ -432,7 +432,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="mlb-operation-check-") as directory:
             assets = build_source(git("rev-parse", "HEAD"), Path(directory))
             from deploy_static import publish_assets
-            publish_assets(assets, args.wrangler, dry_run=True)
+            publish_assets(assets, args.wrangler, dry_run=True, source=assets.parent)
         print(json.dumps({"status": "validated_without_publication", "durable_state_changed": False}))
         return
     if args.mode == "operate" and not operating_window(now()):

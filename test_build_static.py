@@ -198,10 +198,10 @@ class StaticExportTest(unittest.TestCase):
                 self.assertTrue(all(row['season'] == 2025 for row in rows))
                 self.assertIn('Retrosheet', data[key]['attribution'])
             app = (output / 'app.mjs').read_text()
-            self.assertIn('fetchSchedule(date)', app)
-            self.assertNotIn('/api/schedule?', app)
-            self.assertNotIn('15 minutes', app)
-            self.assertIn('https://statsapi.mlb.com', (output / '_headers').read_text())
+            self.assertNotIn('fetchSchedule(date)', app)
+            self.assertIn('/api/schedule?', app)
+            self.assertIn('15 minutes', app)
+            self.assertNotIn('https://statsapi.mlb.com', (output / '_headers').read_text())
             with self.assertRaisesRegex(ValueError, 'empty output'):
                 build_static.build(folder)
 
@@ -214,15 +214,16 @@ class StaticExportTest(unittest.TestCase):
         self.assertNotIn('DO_NOT_EXPORT', json.dumps(build_static.public_metrics(metrics)))
         self.assertNotIn('/private/local', json.dumps(build_static.public_metrics(metrics)))
 
-    def test_publisher_has_no_server_entry_or_bindings(self):
+    def test_publisher_routes_only_schedule_to_worker(self):
         run_command = deploy_static.subprocess.run
         def check(command, **options):
             if '--config' not in command:
                 return run_command(command, **options)
             config = json.loads(Path(command[command.index('--config') + 1]).read_text())
-            self.assertEqual(set(config), {'name', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets'})
+            self.assertEqual(set(config), {'name', 'compatibility_date', 'workers_dev', 'preview_urls', 'assets', 'main'})
             self.assertEqual(config['assets']['not_found_handling'], '404-page')
-            self.assertNotIn('run_worker_first', config['assets'])
+            self.assertEqual(config['assets']['run_worker_first'], ['/api/schedule'])
+            self.assertEqual(config['main'], 'schedule_worker.mjs')
             self.assertTrue((Path(config['assets']['directory']) / 'index.html').is_file())
             self.assertTrue(options['check'])
             return deploy_static.subprocess.CompletedProcess(command, 0, stdout='synthetic dry-run output\n', stderr='')

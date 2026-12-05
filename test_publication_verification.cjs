@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const {rebuildExport,assertSourceExport,requiredHeaders,assertHeaders,deploymentIdentity}=require('./publication_verification.cjs');
 
 // Synthetic local source/deployment/header fixtures; nothing here publishes a site.
-const policy="/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self' https://statsapi.mlb.com\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/api/*\n  Cache-Control: no-cache\n";
+const policy="/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n/api/*\n  Cache-Control: no-cache\n";
 const headers=requiredHeaders(policy,'/');
 assertHeaders(headers,headers);
 for(const key of Object.keys(headers))assert.throws(()=>assertHeaders({...headers,[key]:key==='content-security-policy'?headers[key]+"; script-src 'unsafe-inline'":'weakened'},headers));

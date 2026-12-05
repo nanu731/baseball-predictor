@@ -1,3 +1,4 @@
+const {replyWithSchedule}=require('./schedule_fixture.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
 const base=process.argv[2]??'http://127.0.0.1:8900';
@@ -10,7 +11,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   const context=await browser.newContext();
   const page=await context.newPage();
   let games=[fixtureGame(1)];
-  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:{totalGames:new Set(games.map(game=>game.gamePk)).size,dates:[{date:'2027-04-01',games}]}}));
+  await page.route('**/api/schedule?*',route=>replyWithSchedule(route,{totalGames:new Set(games.map(game=>game.gamePk)).size,dates:[{date:'2027-04-01',games}]}));
   await page.goto(base);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   await page.locator('#tab-replay').click();

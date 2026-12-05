@@ -456,8 +456,6 @@ def build(output):
     replacements = {
         "get('/api/model')": "get('/api/model.json')",
         "get(`/api/replay?model=${$('replay-track').value}`)": "get(`/api/replay-${$('replay-track').value}.json`)",
-        "get(`/api/schedule?date=${encodeURIComponent(date)}`)": "fetchSchedule(date)",
-        'Schedule responses may be cached for up to 15 minutes.': 'Loaded directly from MLB; schedules can change.',
         "'/api/replay?model=preseason'": "'/api/replay-preseason.json'",
         "'/api/replay?model=daily'": "'/api/replay-daily.json'",
     }
@@ -465,7 +463,7 @@ def build(output):
         if old not in app:
             raise ValueError(f'App integration changed; static replacement missing: {old}')
         app = app.replace(old, new)
-    (output / 'app.mjs').write_text("import {fetchSchedule} from './static_schedule.mjs';\n" + app)
+    (output / 'app.mjs').write_text(app)
     html = (output / 'index.html').read_text().replace('href="/api/model"', 'href="/api/model.json"')
     html = html.replace('href="/api/forecasts"', 'href="/api/forecasts.json"')
     html = html.replace('href="/api/replay?model=daily"', 'href="/api/replay-daily.json"')
@@ -553,7 +551,7 @@ def build(output):
     (output / '_headers').write_text("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://statsapi.mlb.com; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /api/*
   Cache-Control: no-cache
