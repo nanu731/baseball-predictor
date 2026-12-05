@@ -124,7 +124,7 @@ its evaluation policy remain unchanged.
    Record the real successful-push acknowledgment, then commit/push that evidence.
 3. Commit and push the derived evaluation. Let this source be A.
 4. Rebuild A, hash every export file, then commit/push its publication intent.
-5. Publish that exact static export, with no Worker script or bindings.
+5. Publish that exact static export, with the schedule Worker from the same source commit.
 6. Verify the active provider version, exact public bytes and required headers.
 7. Append and durably commit/push the real receipt and completion before
    reevaluating coverage. Then commit/push the derived report. A scoring error

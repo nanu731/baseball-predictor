@@ -1,3 +1,4 @@
+const {replyWithSchedule}=require('./schedule_fixture.cjs');
 // Browser-only synthetic responses; no production forecast, quote, result or receipt is written.
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
@@ -19,7 +20,7 @@ async function navigate(page,view){
   const {TEAM_IDS}=await import('./static_schedule.mjs'),numeric=code=>Number(Object.keys(TEAM_IDS).find(id=>TEAM_IDS[id]===code));
   const schedule={totalGames:1,dates:[{date:forecast.official_date,games:[{gamePk:forecast.game_id,season:'2027',officialDate:forecast.official_date,gameType:'R',gameDate:forecast.scheduled_start,status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:numeric(forecast.home_team_id),name:'Recorded home'}},away:{team:{id:numeric(forecast.away_team_id),name:'Recorded away'}}}}]}]};
   const page=await context.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:schedule}));
+  await page.route('**/api/schedule?*',route=>replyWithSchedule(route,schedule));
   await page.goto(base);await page.locator('#games .game').waitFor();
   assert.deepEqual(await page.locator('.tabs button:visible').allTextContents(),['Games','Highest win chance','Track record','Saved prices','Historical performance','Guide']);
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
@@ -57,7 +58,7 @@ async function navigate(page,view){
   await page.setViewportSize({width:1440,height:1000});
   // An unavailable index is not a confirmed empty archive; retain the retry path.
   const failedPrices=await context.newPage();
-  await failedPrices.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:schedule}));
+  await failedPrices.route('**/api/schedule?*',route=>replyWithSchedule(route,schedule));
   await failedPrices.route('**/api/markets.json',route=>route.abort());
   await failedPrices.goto(base);await failedPrices.locator('#games .game').waitFor();
   assert.equal(await failedPrices.locator('#schedule-prices-status').isHidden(),true);
@@ -69,7 +70,7 @@ async function navigate(page,view){
   const statePage=await context.newPage();
   const changed=structuredClone(schedule),changedGame=changed.dates[0].games[0];
   changedGame.gameDate=new Date(Date.parse(forecast.scheduled_start)+3600000).toISOString();
-  await statePage.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:changed}));
+  await statePage.route('**/api/schedule?*',route=>replyWithSchedule(route,changed));
   await statePage.goto(base);await statePage.locator('#games .game').waitFor();
   assert.equal(await statePage.locator('#games .game').getAttribute('data-forecast-status'),'unrecorded_preview');
   assert.match(await statePage.locator('#games .game-note').first().innerText(),/Preview · excluded from track record/);
@@ -107,7 +108,7 @@ async function navigate(page,view){
   assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
   const noStorage=await context.newPage();
   await noStorage.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage blocked');}}));
-  await noStorage.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:schedule}));
+  await noStorage.route('**/api/schedule?*',route=>replyWithSchedule(route,schedule));
   await noStorage.goto(base);await noStorage.locator('#games .game').waitFor();
   assert.equal(await noStorage.locator('html').getAttribute('data-theme'),'light');
   await noStorage.locator('#appearance').selectOption('dark');
@@ -246,7 +247,7 @@ async function navigate(page,view){
    const initialModelGate=new Promise(resolve=>{releaseInitial=resolve;});
    await testPage.clock.install({time:new Date('2027-04-01T17:00:00Z')});
    testPage.on('request',request=>requests.push(request.url()));
-   await testPage.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:{totalGames:0,dates:[]}}));
+   await testPage.route('**/api/schedule?*',route=>replyWithSchedule(route,{totalGames:0,dates:[]}));
    await testPage.route('**/api/model.json',async route=>{await initialModelGate;await route.fulfill({contentType:'application/json',body:model});});
    await testPage.route('**/evidence_identity.mjs',route=>route.fulfill({contentType:'text/javascript',body:`export const evidenceSha256='${hash(model)}';`}));
    await testPage.route('**/api/markets.json',route=>route.fulfill({contentType:'application/json',body:index}));
@@ -303,7 +304,7 @@ async function navigate(page,view){
    await testPage.reload();await testPage.locator('#market-comparison .comparison-table').first().waitFor();
    assert.equal(await testPage.locator('#markets-saved-dates').inputValue(),'2027-04-01');
    const matchingSchedule=structuredClone(schedule);matchingSchedule.dates[0].games[0].gameDate=data.first_start;
-   await testPage.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:matchingSchedule}));
+   await testPage.route('**/api/schedule?*',route=>replyWithSchedule(route,matchingSchedule));
    await navigate(testPage,'schedule');await testPage.locator('#refresh').click();await testPage.locator('#games .game').first().waitFor();
    const inline=testPage.locator('#games .matchup-prices').first();
    await inline.locator(':scope > summary').click();await inline.locator('.comparison-table').first().waitFor();

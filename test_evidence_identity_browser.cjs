@@ -1,3 +1,4 @@
+const {replyWithSchedule}=require('./schedule_fixture.cjs');
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
 const base=process.argv[2]??'http://127.0.0.1:8912';
@@ -7,7 +8,7 @@ const base=process.argv[2]??'http://127.0.0.1:8912';
   const context=await browser.newContext();
   const original=await (await context.request.get(base+'/api/model.json')).json();
   const page=await context.newPage();
-  await page.route('https://statsapi.mlb.com/**',route=>route.fulfill({json:{totalGames:0,dates:[]}}));
+  await page.route('**/api/schedule?*',route=>replyWithSchedule(route,{totalGames:0,dates:[]}));
   for(const mutate of [
    d=>{d.preseason_artifact.preseason_matchups[0].home_win_probability=.99;},
    d=>{d.artifact.model.intercept+=.1;},

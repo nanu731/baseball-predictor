@@ -4,6 +4,12 @@ These entries describe recorded changes and evidence. Deployment timestamps are
 UTC. A source commit, its export intent and the later receipt commit can differ;
 use the exact source named in a receipt when reproducing a published release.
 
+## 2026-12-05 UTC · Schedule request privacy
+
+The browser requests the schedule from the predictor. Its Worker retrieves the
+game list from MLB and validates it. The release binds the revised publisher
+and schedule handler to the existing prospective evaluation protocol.
+
 ## 2026-11-13 — Sportsbook value comparisons
 
 Compare each sportsbook's paired moneyline, run line and total independently.

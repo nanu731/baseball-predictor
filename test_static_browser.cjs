@@ -1,3 +1,4 @@
+const {replyWithSchedule}=require('./schedule_fixture.cjs');
 const assert=require('node:assert/strict');
 // Use an existing Playwright installation; this check installs nothing.
 const {chromium}=require(process.env.MLB_PLAYWRIGHT_MODULE??'playwright');
@@ -15,7 +16,9 @@ async function navigate(page,view){
   page.on('pageerror',e=>errors.push(e.message));
   const base=process.argv[2]??'http://127.0.0.1:8898';
   const evidence=await (await context.request.get(base+'/api/model.json')).json();
-  const scheduleResponse=page.waitForResponse(r=>r.url().startsWith('https://statsapi.mlb.com/api/v1/schedule'));
+  const mlbRequests=[];
+  page.on('request',r=>{if(/(^|\.)mlb\.com$/.test(new URL(r.url()).hostname))mlbRequests.push(r.url());});
+  const scheduleResponse=page.waitForResponse(r=>r.url().startsWith(base+'/api/schedule?'));
   await page.goto(base);
   const upstream=await scheduleResponse;
   assert.equal(upstream.status(),200);
@@ -23,8 +26,8 @@ async function navigate(page,view){
   assert.equal(await page.locator('#games .game').count(),8);
   assert.match(await page.locator('#schedule-heading').innerText(),/2027 preseason matchups/);
   const raw=await upstream.json();
-  assert.equal(raw.totalGames,8);
-  assert.ok(raw.dates[0].games.some(g=>g.gameDate));
+  assert.equal(raw.games.length,8);
+  assert.ok(raw.games.some(g=>g.time));
   await page.locator('.coverage summary').click();
   assert.match(await page.locator('#coverage-summary').innerText(),/8 scheduled/);
   assert.match(await page.locator('#coverage-detail').innerText(),/not full-season coverage/i);
@@ -142,13 +145,13 @@ async function navigate(page,view){
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.match(await page.locator('#games').innerText(),/No games on this date/);
   assert.equal(await page.locator('#previous').isDisabled(),true);
-  await page.route('https://statsapi.mlb.com/**',r=>r.abort());
+  await page.route('**/api/schedule?*',r=>r.fulfill({status:503,body:'Unavailable'}));
   await page.locator('#refresh').click();
   await page.waitForFunction(()=>document.querySelector('#games').innerText.includes('Schedule unavailable'));
   assert.match(await page.locator('#status').innerText(),/could not be loaded/);
-  await page.unroute('https://statsapi.mlb.com/**');
+  await page.unroute('**/api/schedule?*');
   const fixture={totalGames:1,dates:[{date:'2027-04-01',games:[{gamePk:1,season:'2027',officialDate:'2027-04-01',gameType:'R',gameDate:'2027-04-01T17:00:00Z',status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:119,name:'Los Angeles Dodgers'}},away:{team:{id:112,name:'Chicago Cubs'}}}}]}]};
-  await page.route('https://statsapi.mlb.com/**',r=>r.fulfill({json:fixture}));
+  await page.route('**/api/schedule?*',r=>replyWithSchedule(r,fixture));
   await page.locator('#schedule-date').fill('2027-04-01');
   await page.locator('#schedule-date').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
@@ -164,6 +167,7 @@ async function navigate(page,view){
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.doesNotMatch(await page.locator('#games').innerText(),/\d+\.\d%/);
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({base,realScheduleGames:raw.totalGames,cors:'direct browser fetch succeeded',preseasonProbabilities:'real artifact match',replays:'daily and preseason',results:'both 2426-game holdouts',mobileOverflow:false,errors,checked:'team filter, empty schedule, previous boundary, unavailable schedule, TBD pitchers/time, America/New_York conversion, replay request race, failed model evidence clears probabilities'}));
+  assert.deepEqual(mlbRequests,[]);
+  console.log(JSON.stringify({base,realScheduleGames:raw.games.length,scheduleSource:'same origin',preseasonProbabilities:'real artifact match',replays:'daily and preseason',results:'both 2426-game holdouts',mobileOverflow:false,errors,checked:'team filter, empty schedule, previous boundary, unavailable schedule, TBD pitchers/time, America/New_York conversion, replay request race, failed model evidence clears probabilities'}));
  } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
