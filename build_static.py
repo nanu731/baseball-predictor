@@ -445,6 +445,11 @@ def build(output):
     validate_inputs(ROOT)
     for name in ('index.html', 'styles.css', 'app.mjs', 'static_schedule.mjs', 'public_contract.mjs', 'evidence_identity.mjs'):
         shutil.copyfile(ROOT / name, output / name)
+    from capture_forecasts import MLB_TEAM_IDS
+    for team_id in MLB_TEAM_IDS:
+        logo = Path('assets/team-logos') / f'{team_id}.svg'
+        (output / logo).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / logo, output / logo)
     # Keep the local research server usable while exporting its browser-only counterpart.
     app = (output / 'app.mjs').read_text()
     replacements = {

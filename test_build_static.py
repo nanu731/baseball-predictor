@@ -148,6 +148,8 @@ class StaticExportTest(unittest.TestCase):
                                     'api/model.json', 'api/forecasts.json', 'api/publications.json', 'api/reset-research.json', 'api/t1-forecasts.json', 'api/prospective-evaluation.json', 'api/publication-membership.json', 'api/replay-daily.json', 'api/replay-preseason.json',
                                     '_headers', '404.html'}
             expected.update(('api/recorded-archive.json','api/markets.json','api/run-distribution.json'))
+            from capture_forecasts import MLB_TEAM_IDS
+            expected.update(f'assets/team-logos/{team_id}.svg' for team_id in MLB_TEAM_IDS)
             expected.update('api/picks-days/'+path.name for path in (build_static.ROOT/'cache/picks').glob('????-??-??.json'))
             expected.update(f"api/forecast-days/{row['official_date']}.json" for rows in actual.values() for row in rows)
             lock = build_static.ROOT / 'prospective_lock.json'

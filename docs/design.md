@@ -171,7 +171,7 @@ Native controls use visible borders, the control radius and a minimum height of 
 
 ### Game panels
 
-Use square white surfaces, token padding and top/bottom rules. At the narrow breakpoint, padding becomes (.85rem 1rem). Align each team abbreviation, name and probability in a row. Weight and color emphasize the favored team. Probability bars are (12px) high and include a midpoint marker. Supporting notes use dividers; disclosures retain a minimum height of (44px).
+Use square white surfaces, token padding and top/bottom rules. At the narrow breakpoint, padding becomes (.85rem 1rem). Align each team logo, name and probability in a row; use its abbreviation if the image fails. Weight and color emphasize the favored team. Probability bars are (12px) high and include a midpoint marker. Supporting notes use dividers; disclosures retain a minimum height of (44px).
 
 ### Notices and empty states
 

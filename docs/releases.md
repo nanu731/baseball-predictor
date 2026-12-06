@@ -4,6 +4,13 @@ These entries describe recorded changes and evidence. Deployment timestamps are
 UTC. A source commit, its export intent and the later receipt commit can differ;
 use the exact source named in a receipt when reproducing a published release.
 
+## Team logo restoration
+
+Restored the 30 bundled MLB team logos at the owner’s request, with abbreviation
+fallbacks for failed images. Exports require every team logo, and browser checks
+require loaded images rather than passing on empty image lists. The revised runtime
+lock retains the existing model, evaluation policy and prior publication lineage.
+
 ## Schedule privacy and team identification review
 
 The candidate uses team abbreviations and names. The public export omits the
