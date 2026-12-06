@@ -24,6 +24,8 @@ async function navigate(page,view){
   assert.equal(upstream.status(),200);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('#games .game').count(),8);
+  await page.locator('#games .team-logo img').evaluateAll(images=>images.forEach(image=>image.loading='eager'));
+  await page.waitForFunction(()=>{const images=[...document.querySelectorAll('#games .team-logo img')];return images.length===16&&images.every(image=>image.complete&&image.naturalWidth>0);});
   assert.match(await page.locator('#schedule-heading').innerText(),/2027 preseason matchups/);
   const raw=await upstream.json();
   assert.equal(raw.games.length,8);
