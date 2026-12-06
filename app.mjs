@@ -1,3 +1,4 @@
+import {TEAM_IDS} from './static_schedule.mjs';
 import {validateEvidence,validateReplay,validateRecordedArchive,validateMarketsIndex,validatePicksDay} from './public_contract.mjs';
 import {evidenceSha256} from './evidence_identity.mjs';
 const $ = id => document.getElementById(id);
