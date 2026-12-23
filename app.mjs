@@ -52,7 +52,24 @@ function el(tag, text, className) {const node=document.createElement(tag); if(te
 const pct = value => Number.isFinite(value) ? `${(100*value).toFixed(1)}%` : 'Unavailable';
 const decimal = value => Number.isFinite(value) ? value.toFixed(4) : 'Unavailable';
 function empty(parent,title,text){const box=el('div',undefined,'empty');box.append(el('h3',title),el('p',text));parent.replaceChildren(box);}
+const verifiedDays=new Map();
 async function get(path,expectedHash=null){
+  if(!expectedHash || !/^\/api\/(forecast|picks)-days\//.test(path))
+    return JSON.parse(await fetchText(path,expectedHash));
+  const key=path+':'+expectedHash;
+  let pending=verifiedDays.get(key);
+  if(!pending){
+    pending=fetchText(path,expectedHash);
+    if(verifiedDays.size>=4)verifiedDays.delete(verifiedDays.keys().next().value);
+    verifiedDays.set(key,pending);
+  }
+  try{return JSON.parse(await pending);}
+  catch(error){
+    if(verifiedDays.get(key)===pending)verifiedDays.delete(key);
+    throw error;
+  }
+}
+async function fetchText(path,expectedHash){
   const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!response.ok)throw new Error('Data could not be loaded. Try Refresh data.');
   const text=await response.text();
@@ -61,7 +78,7 @@ async function get(path,expectedHash=null){
     const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
     if(hash!==expected)throw new Error('Model evidence does not match this validated release. Refresh data to try again.');
   }
-  return JSON.parse(text);
+  return text;
 }
 function svg(tag,attributes={},text){const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [name,value] of Object.entries(attributes))node.setAttribute(name,String(value));if(text!==undefined)node.textContent=text;return node;}
 function teamLogo(code){
