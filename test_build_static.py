@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import build_public
 import build_static
 import deploy_static
 import deploy_app
@@ -42,7 +43,11 @@ class StaticExportTest(unittest.TestCase):
     def test_public_matchup_inputs_reproduce_frozen_probabilities(self):
         import math
         artifact=json.loads((build_static.ROOT/'preseason_artifact.json').read_bytes())
-        context=build_static.public_team_context(artifact)
+        with tempfile.TemporaryDirectory() as folder:
+            output = build_public.build_public(folder)
+            context = json.loads((output / 'api/model.json').read_bytes())['preseason_team_context']
+            self.assertEqual((output / 'evidence_identity.mjs').read_text(),
+                             f"export const evidenceSha256='{build_public.MODEL_SHA256}';\n")
         self.assertEqual(len(context['teams']),30)
         for pair in artifact['preseason_matchups']:
             home=context['teams'][pair['home_team_id']];away=context['teams'][pair['away_team_id']]

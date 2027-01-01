@@ -33,7 +33,7 @@ function run(args) {
   });
 }
 try {
-  await run(['build_static.py', '--output', output]);
+  await run(['build_public.py', '--output', output]);
   if (!stopping) {
     const types = {'.html':'text/html', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml'};
     server = createServer(async (request, response) => {

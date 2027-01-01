@@ -15,6 +15,21 @@ so run-line and total value picks are withheld; winner selections use P0.
 **[Live website](https://mlbpredictions.happybuddha1008.workers.dev/)** ·
 [Documentation](docs/README.md) · [Codebase map](CODEBASE.md)
 
+## Reproduce the live site
+
+Use a full clone with all remote branches. The evidence checks read historical
+commits from the operations branch. Run the following from the repository root
+with a new output directory.
+
+```sh
+python3 build_public.py --output dist
+```
+
+The public build and local preview use the frozen exporter and the published
+team aggregates. They check the complete model against the Cloudflare release
+hash. Refresh the aggregates and hash together after a verified evidence
+release. The private publishing workflow still uses the frozen exporter.
+
 ## Local development
 
 Use Python 3.13 and Node.js 24. Python dependencies are pinned in
