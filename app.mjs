@@ -204,9 +204,18 @@ async function loadRecordedDate(date){
 }
 async function loadSchedule(){
   const date=$('schedule-date').value;
-  if(!$('schedule-date').checkValidity()){setStatus('schedule','Choose a valid game date in 2027.');return;}
   const request=++scheduleRequest;
-  clearTimeout(scheduleExpiryTimer);schedule=null;renderCoverage();$('schedule-prices-status').hidden=true;
+  clearTimeout(scheduleExpiryTimer);
+  schedule=null;
+  renderCoverage();
+  $('schedule-prices-status').hidden=true;
+  $('schedule-source').textContent='';
+  if(!$('schedule-date').checkValidity()){
+    $('games').replaceChildren();
+    $('games').setAttribute('aria-busy','false');
+    setStatus('schedule','Choose a valid game date in 2027.');
+    return;
+  }
   empty($('games'),'Loading schedule…','');
   $('games').setAttribute('aria-busy','true');
   setStatus('schedule','Loading the MLB schedule…');
@@ -679,3 +688,109 @@ restoringLocation=true;const initialView=readLocation();renderReserved();await l
 $('archive-export').addEventListener('click',downloadArchive);
 
 $('archive-top').addEventListener('click',()=>{$('archive-mode').focus({preventScroll:true});$('archive-mode').scrollIntoView({block:'start',behavior:'instant'});});
+
+// Keep the current team filter when changing the order of results.
+;(() => {
+  const get = (id) => document.getElementById(id);
+  const results = get('games');
+  const team = get('team');
+  if (!results || !team) return;
+  document.documentElement.dataset.slate = 'baseball';
+  const node = (tag, text, name) => {
+    const el = document.createElement(tag);
+    if (name) el.className = name;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const stamp = node('p', '', 'slate-source');
+  stamp.hidden = true;
+  get('schedule-heading').after(stamp);
+  const actions = document.querySelector('.header-actions');
+  const options = node('details', '', 'slate-options');
+  options.append(node('summary', 'Options'));
+  actions.before(options);
+  options.append(actions);
+  options.after(get('refresh'));
+  const wide = matchMedia('(min-width: 55rem)');
+  options.open = wide.matches;
+  wide.addEventListener('change', () => {
+    options.open = wide.matches;
+  });
+  const filter = node('button', 'Clear team', 'clear-team');
+  filter.type = 'button';
+  team.after(filter);
+  filter.addEventListener('click', () => {
+    team.value = 'all';
+    team.focus({ preventScroll: true });
+    team.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const mode = node('div', '', 'slate-order');
+  const toggle = node('button', 'Widest gaps first');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-pressed', 'false');
+  const note = node('span');
+  note.setAttribute('role', 'status');
+  mode.append(toggle, note);
+  results.before(mode);
+  const order = new WeakMap();
+  let sort = false;
+  function probability(row) {
+    if (row.dataset.forecastStatus !== 'recorded') return;
+    const values = [
+      ...row.querySelectorAll(':scope > .forecast-table .probability'),
+    ].map((el) => parseFloat(el.textContent));
+    if (values.length === 2 && values.every(Number.isFinite))
+      return Math.abs(Math.round(values[0] * 10) - Math.round(values[1] * 10));
+  }
+  function update() {
+    observer.disconnect();
+    const checked = Date.parse(schedule?.retrieved_at);
+    stamp.hidden =
+      !Number.isFinite(checked) || !results.querySelector('article');
+    if (!stamp.hidden)
+      stamp.textContent =
+        'Schedule checked · ' +
+        new Date(checked).toLocaleString(undefined, {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZoneName: 'short',
+        });
+    filter.hidden = !team.value || team.value === 'all';
+    const lists = [results];
+    let count = 0;
+    for (const list of lists) {
+      const rows = [...list.querySelectorAll(':scope > article')];
+      const items = rows.map((row, i) => {
+        if (!order.has(row)) order.set(row, i);
+        return { row, gap: probability(row) };
+      });
+      const gaps = items.filter((g) => Number.isFinite(g.gap));
+      if (gaps.length < 2) continue;
+      count += gaps.length;
+      gaps.sort(
+        (a, b) =>
+          (sort ? b.gap - a.gap : 0) || order.get(a.row) - order.get(b.row),
+      );
+      const sorted = sort
+        ? [...gaps, ...items.filter((g) => !Number.isFinite(g.gap))]
+        : items.sort((a, b) => order.get(a.row) - order.get(b.row));
+      if (rows.some((row, i) => row !== sorted[i].row))
+        list.append(...sorted.map((g) => g.row));
+    }
+    mode.hidden = count < 2;
+    note.textContent = sort
+      ? 'Saved forecasts by win chance gap · previews last'
+      : '';
+    toggle.setAttribute('aria-pressed', String(sort));
+    observer.observe(results, { childList: true });
+  }
+  const observer = new MutationObserver(update);
+  toggle.addEventListener('click', () => {
+    sort = !sort;
+    update();
+  });
+  team.addEventListener('change', () => queueMicrotask(update));
+  update();
+})();
