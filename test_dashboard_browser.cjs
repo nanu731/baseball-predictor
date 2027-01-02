@@ -52,7 +52,7 @@ async function navigate(page,view){
   for(const size of ['100%','200%']){
    await page.evaluate(size=>document.documentElement.style.fontSize=size,size);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-   assert.ok(await page.locator('#games .team-name').first().evaluate(node=>node.getBoundingClientRect().width>=100),'enlarged team names must retain readable line lengths');
+   assert.ok(await page.locator('#games .quick-match span').first().evaluate(node=>node.getBoundingClientRect().width>=100),'enlarged team names must retain readable line lengths');
   }
   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
   await page.setViewportSize({width:1440,height:1000});
@@ -62,6 +62,7 @@ async function navigate(page,view){
   await failedPrices.route('**/api/markets.json',route=>route.abort());
   await failedPrices.goto(base);await failedPrices.locator('#games .game').waitFor();
   assert.equal(await failedPrices.locator('#schedule-prices-status').isHidden(),true);
+  await failedPrices.locator('.quick-view').click();
   const failedDetail=failedPrices.locator('#games .matchup-prices');
   await failedDetail.locator('summary').click();
   await failedPrices.waitForFunction(()=>document.querySelector('.matchup-prices').innerText.includes('Close and reopen to retry'));
@@ -114,6 +115,7 @@ async function navigate(page,view){
   await noStorage.locator('#appearance').selectOption('dark');
   assert.equal(await noStorage.locator('html').getAttribute('data-theme'),'dark');
   await noStorage.close();
+  await page.locator('.quick-view').click();
   await page.waitForFunction(()=>{const images=[...document.querySelectorAll('#games .team-logo img')];return images.length===2&&images.every(image=>image.complete&&image.naturalWidth>0);});
   assert.equal(await page.locator('#games .probability-bar').count(),1);
   await page.locator('#tab-guide').focus();await page.keyboard.press('Enter');
@@ -307,6 +309,7 @@ async function navigate(page,view){
    const matchingSchedule=structuredClone(schedule);matchingSchedule.dates[0].games[0].gameDate=data.first_start;
    await testPage.route('**/api/schedule?*',route=>replyWithSchedule(route,matchingSchedule));
    await navigate(testPage,'schedule');await testPage.locator('#refresh').click();await testPage.locator('#games .game').first().waitFor();
+   await testPage.locator('.quick-view').click();
    const inline=testPage.locator('#games .matchup-prices').first();
    await inline.locator(':scope > summary').click();await inline.locator('.comparison-table').first().waitFor();
    assert.match(await inline.innerText(),/Archived prices, not live offers/);
