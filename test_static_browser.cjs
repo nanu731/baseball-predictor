@@ -24,6 +24,16 @@ async function navigate(page,view){
   assert.equal(upstream.status(),200);
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');
   assert.equal(await page.locator('#games .game').count(),8);
+  const quick=page.locator('.quick-view'), rows=page.locator('.quick-match');
+  assert.equal(await quick.getAttribute('aria-pressed'),'true');
+  assert.equal(await rows.count(),8);
+  const selected=await rows.nth(1).locator('..').getAttribute('data-game-id');
+  await rows.nth(1).press('Enter');
+  assert.equal(await page.locator('#games article:focus').getAttribute('data-game-id'),selected);
+  assert.equal(await page.locator('#games details[open]').count(),1);
+  await quick.click();
+  assert.ok(await rows.nth(1).evaluate(row=>document.activeElement===row));
+  await quick.click();
   await page.locator('#games .team-logo img').evaluateAll(images=>images.forEach(image=>image.loading='eager'));
   await page.waitForFunction(()=>{const images=[...document.querySelectorAll('#games .team-logo img')];return images.length===16&&images.every(image=>image.complete&&image.naturalWidth>0);});
   assert.match(await page.locator('#schedule-heading').innerText(),/2027 preseason matchups/);
@@ -142,6 +152,7 @@ async function navigate(page,view){
   assert.match(await page.locator('#games summary').first().getAttribute('aria-label'),/at/);
   await page.screenshot({path:'/tmp/mlb-static-mobile.png',fullPage:true});
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
+  await page.route('**/api/schedule?date=2027-01-01',route=>replyWithSchedule(route,{totalGames:0,dates:[]}));
   await page.locator('#schedule-date').fill('2027-01-01');
   await page.locator('#schedule-date').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');

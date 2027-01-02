@@ -30,6 +30,7 @@ const base=process.argv[2]??'http://127.0.0.1:8913';
   const numeric=code=>Number(Object.keys(TEAM_IDS).find(key=>TEAM_IDS[key]===code));
   await page.route('**/api/schedule?*',route=>replyWithSchedule(route,{totalGames:1,dates:[{date:existing.official_date,games:[{gamePk:existing.game_id,season:'2027',officialDate:existing.official_date,gameType:'R',gameDate:existing.scheduled_start,status:{abstractGameState:'Preview',codedGameState:'S',detailedState:'Scheduled'},teams:{home:{team:{id:numeric(existing.home_team_id),name:'Home'}},away:{team:{id:numeric(existing.away_team_id),name:'Away'}}}}]}]}));
   await page.goto(base);
+  await page.locator('.quick-match').click();
   await page.locator('#games .game').waitFor();
   assert.match(await page.locator('#games').innerText(),/public availability verified/);
   assert.doesNotMatch(await page.locator('#games').innerText(),/public verification pending/);

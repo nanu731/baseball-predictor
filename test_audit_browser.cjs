@@ -39,11 +39,12 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
    assert.match(await page.locator('#method .method-copy').innerText(),/three logistic regularization/);
    assert.match(await page.locator('#experimental-research').innerText(),/not a new untouched test/);
    assert.match(await page.locator('#experimental-research').innerText(),/includes zero/);
+   await page.getByText('Statistical details and uncertainty',{exact:true}).click();
    assert.match(await page.locator('#model-results').innerText(),/Post-evaluation descriptive diagnostics/);
    assert.match(await page.locator('#model-results').innerText(),/independent-binomial approximation/);
    const data=await (await context.request.get(base+'/api/model.json')).json();
    const firstBin=data.diagnostics.tracks.preseason.calibration[0];
-   const calibration=page.locator('#model-results table').nth(1);
+   const calibration=page.locator('#model-results table').filter({hasText:'2025 reliability by predicted probability band'});
    const cells=await calibration.locator('tbody tr').first().locator('td').allTextContents();
    assert.match(cells[0],new RegExp('^'+firstBin.n));
    assert.equal(cells[1],(100*firstBin.mean_probability).toFixed(1)+'%');
@@ -58,7 +59,9 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
    const card=page.locator('#games .game').filter({has:page.locator('.tag',{hasText:new RegExp('^'+status+'$')})});
    try{assert.doesNotMatch(await card.locator('.probability').allTextContents().then(x=>x.join(' ')),/\d+\.\d%/);}catch{failures.push('ineligible probability: '+status);}
   }
-  try{assert.match(await page.locator('#status').innerText(),/1 upcoming/);}catch{failures.push('upcoming count includes ineligible games');}
+  assert.equal(await page.locator('#games .tag').filter({hasText:'Scheduled'}).count(),1);
+  assert.equal(await page.locator('#games [data-forecast-status=unrecorded_preview]').count(),1);
+  assert.equal(await page.locator('#games [data-forecast-status=unavailable]').count(),4);
   const evidence=await (await context.request.get(base+'/api/model.json')).json();
   const record=(await (await context.request.get(base+'/api/forecasts.json')).json()).forecasts[0];
   const {TEAM_IDS}=await import('./static_schedule.mjs');
@@ -66,6 +69,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   const actual={...fixtureGame(record.game_id),gameDate:record.scheduled_start,teams:{home:{team:{id:numeric(record.home_team_id),name:'Recorded home team'}},away:{team:{id:numeric(record.away_team_id),name:'Recorded away team'}}}};
   async function refreshGame(game){games=[game];await page.locator('#refresh').click();await page.waitForFunction(()=>document.querySelector('#games').getAttribute('aria-busy')==='false');}
   await refreshGame(actual);
+  await page.locator('.quick-match').click();
   assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/);
   assert.ok((await page.locator('#games').innerText()).includes((100*record.home_win_probability).toFixed(1)+'%'));
   const changedModel=structuredClone(evidence);changedModel.preseason_artifact_sha256='f'.repeat(64);
@@ -76,6 +80,7 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
   await page.unroute('**/api/model.json');
   const rescheduledStart=new Date(record.scheduled_start);rescheduledStart.setUTCHours(rescheduledStart.getUTCHours()+1);
   await refreshGame({...actual,gameDate:rescheduledStart.toISOString()});
+  await page.locator('#games summary').first().click();
   assert.match(await page.locator('#games').innerText(),/Unrecorded model preview/);
   assert.equal(await page.locator('#games [data-forecast-id]').count(),0);
   assert.match(await page.locator('#games').innerText(),/excluded from prospective scoring/);
@@ -84,8 +89,11 @@ const fixtureGame=(id,status={abstractGameState:'Preview',codedGameState:'S',det
    assert.doesNotMatch((await page.locator('#games .probability').allTextContents()).join(' '),/\d+\.\d%/);
   }
   await refreshGame({...actual,status:{abstractGameState:'Final',codedGameState:'F',detailedState:'Final'}});
+  await page.locator('#games summary').first().click();
   assert.match(await page.locator('#games').innerText(),/Archived recorded pregame estimate/);
-  assert.match(await page.locator('#status').innerText(),/0 upcoming; 0 recorded/);
+  assert.equal(await page.locator('#games .tag').innerText(),'Final');
+  assert.equal(await page.locator('#games .tag').filter({hasText:'Scheduled'}).count(),0);
+  assert.equal(await page.locator('#games [data-forecast-status=unrecorded_preview]').count(),0);
   await refreshGame({...actual,gamePk:undefined,officialDate:'2026-04-01',season:'2026'});
   assert.match(await page.locator('#games').innerText(),/Schedule unavailable/);
   assert.equal(await page.locator('#games .probability').count(),0);

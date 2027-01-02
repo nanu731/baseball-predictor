@@ -137,13 +137,27 @@ function card(game,historical=false){
   article.dataset.gameId=String(historical?game.game_id:game.id);article.tabIndex=-1;
   article.setAttribute('aria-label',`${away.name} at ${home.name}`);
   const top=el('div',undefined,'game-top');let time='Time TBD';if(game.time&&!Number.isNaN(Date.parse(game.time)))time=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(game.time));top.append(el('span',historical?game.official_date:time),el('span',historical?'Retrospective replay':game.status,'tag'));article.append(top);
+  if(!historical&&schedule.games.some(g=>g.id!==game.id&&g.home.id===home.id&&g.away.id===away.id&&g.time===game.time)){
+    top.firstChild.textContent+=` · MLB game ${game.id}`;
+  }
   const recorded=historical?null:recordedForecast(game),archived=recorded&&game.state!=='upcoming',preview=!historical&&!recorded?modelPreview(game):null;
   if(!historical){article.dataset.gameId=String(game.id);article.dataset.forecastStatus=recorded?'recorded':preview?'unrecorded_preview':'unavailable';}
   if(recorded)article.dataset.forecastId=recorded.event_id;
   const probability=historical?game.home_win_probability:recorded?.home_win_probability??preview?.home_win_probability;const hasProbability=Number.isFinite(probability)&&probability>=0&&probability<=1;
-  article.append(forecastTable(teamRow(away.name,'Away',hasProbability?pct(1-probability):'—',away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',hasProbability?pct(probability):'—',home.id,hasProbability&&probability>.5)));
+  const awayChance=hasProbability?pct(1-probability):'—',homeChance=hasProbability?pct(probability):'—';
+  article.append(forecastTable(teamRow(away.name,'Away',awayChance,away.id,hasProbability&&probability<.5),teamRow(home.name,'Home',homeChance,home.id,hasProbability&&probability>.5)));
   const forecastNote=historical?'':recorded?`${archived?'Archived recorded pregame estimate':'Recorded preseason team estimate'} · 2026 team totals only. Recorded ${new Date(recorded.issued_at).toLocaleString()}; ${publicationReceipt(recorded)?`public availability verified ${new Date(publicationReceipt(recorded).verified_at).toLocaleString()}`:'public verification pending'}. Not updated for pitchers, lineups or 2027 results.`:preview?`Unrecorded model preview — excluded from prospective scoring. 2026 team totals only; not updated for pitchers, lineups or 2027 results.${game.time?'':' Start time unannounced.'}`:`No current pregame forecast: game is ${game.state??'unverified'} or its start-time cutoff has been reached.`;
-  article.append(el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:recorded?`Saved · ${publicationReceipt(recorded)?'publication verified':'publication unverified'}`:preview?'Preview · excluded from track record':'Forecast unavailable','game-note'));
+  const summaryNote=el('p',historical?`Final result: ${away.name} ${game.away_score}, ${home.name} ${game.home_score}. ${$('replay-track').value==='preseason'?'Preseason probabilities used the previous full season’s totals only.':'Daily probabilities used only earlier completed dates.'}`:recorded?`Saved · ${publicationReceipt(recorded)?'publication verified':'publication unverified'}`:preview?'Preview · excluded from track record':'Forecast unavailable','game-note');
+  article.append(summaryNote);
+  if(!historical){
+    const row=el('button',undefined,'quick-match');
+    row.type='button';
+    const arrow=el('span','›');
+    arrow.setAttribute('aria-hidden','true');
+    const info=[top.firstChild.textContent,game.status==='Scheduled'?'':game.status,summaryNote.textContent].filter(Boolean).join(' · ');
+    row.append(el('span',away.name),el('strong',awayChance),el('span',home.name),el('strong',homeChance),el('small',info),arrow);
+    article.append(row);
+  }
   const detail=el('details'),summary=el('summary','Why this estimate?');summary.setAttribute('aria-label',`Why this estimate? ${away.name} at ${home.name}`);detail.append(summary);if(!historical){
     detail.append(el('p',forecastNote),el('h4','Baseball context · not model inputs'),el('p',`Probable pitchers and venue checked ${schedule?.retrieved_at?new Date(schedule.retrieved_at).toLocaleString():'at an unavailable time'}. A probable pitcher is not a confirmed starter. Pitcher statistics and lineup confirmation are not collected here.`));
     const links=el('p');for(const [label,path] of [['Check MLB lineups','starting-lineups'],['Compare MLB probable pitchers','probable-pitchers']]){const link=el('a',label);link.href=`https://www.mlb.com/${path}/${game.date}`;link.target='_blank';link.rel='noopener noreferrer';links.append(link,document.createTextNode(' · '));}detail.append(links);
@@ -730,8 +744,38 @@ $('archive-top').addEventListener('click',()=>{$('archive-mode').focus({preventS
   toggle.setAttribute('aria-pressed', 'false');
   const note = node('span');
   note.setAttribute('role', 'status');
-  mode.append(toggle, note);
+  const quick = node('button', 'Quick view', 'quick-view');
+  quick.type = 'button';
+  quick.setAttribute('aria-pressed', 'true');
+  quick.setAttribute('aria-controls', 'games');
+  const caption = node('span', 'Win chance · Away first');
+  mode.append(quick, toggle, note, caption);
   results.before(mode);
+  let selected;
+  function showQuick(enabled) {
+    results.classList.toggle('compact', enabled);
+    quick.setAttribute('aria-pressed', String(enabled));
+    caption.hidden = !enabled || mode.hidden;
+  }
+  showQuick(true);
+  quick.addEventListener('click', () => {
+    const enabled = !results.classList.contains('compact');
+    showQuick(enabled);
+    if (enabled && selected) {
+      const game = [...results.children].find(row => row.dataset.gameId === selected);
+      game?.querySelector('.quick-match')?.focus();
+      selected = null;
+    }
+  });
+  results.addEventListener('click', event => {
+    const game = event.target.closest('.quick-match')?.closest('article');
+    if (!game) return;
+    selected = game.dataset.gameId;
+    showQuick(false);
+    game.querySelector('details').open = true;
+    game.focus({preventScroll:true});
+    game.scrollIntoView({block:'center'});
+  });
   const order = new WeakMap();
   let sort = false;
   function probability(row) {
@@ -779,7 +823,10 @@ $('archive-top').addEventListener('click',()=>{$('archive-mode').focus({preventS
       if (rows.some((row, i) => row !== sorted[i].row))
         list.append(...sorted.map((g) => g.row));
     }
-    mode.hidden = count < 2;
+    mode.hidden = !results.querySelector('article');
+    toggle.hidden = count < 2;
+    note.hidden = toggle.hidden;
+    caption.hidden = mode.hidden || !results.classList.contains('compact');
     note.textContent = sort
       ? 'Saved forecasts by win chance gap · previews last'
       : '';

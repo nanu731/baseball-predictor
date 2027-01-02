@@ -17,6 +17,7 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
   await page.clock.install({time:new Date(Date.parse(row.scheduled_start)-60000)});
   await page.route('**/api/schedule?*',route=>replyWithSchedule(route,payload));
   await page.goto(base);
+  await page.locator('.quick-match').click();
   await eventually(async()=>assert.match(await page.locator('#games').innerText(),/Recorded preseason team estimate/));
   await page.locator('#tab-method').click();
   await page.locator('#method .method-copy > summary').click();
@@ -33,6 +34,7 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
   await page.screenshot({path:'/tmp/mlb-r3-default-desktop.png',fullPage:true});
   for(const track of ['daily','preseason']){
    await page.locator('#evidence-track').selectOption(track);
+   await page.getByText('Training dates, model identity and limitations',{exact:true}).click();
    const groups=await page.locator('#model-results .evidence > div').allInnerTexts();
    assert.ok(groups.some(text=>text.includes('Evaluation fit through')&&text.includes('2024')));
    assert.ok(groups.some(text=>text.includes('Deployment refit through')&&text.includes('2025')));
@@ -41,7 +43,8 @@ const eventually=async check=>{let error;for(let n=0;n<30;n++){try{await check()
   assert.match(await page.locator('#games').innerText(),/Neutral-site and venue-specific advantages are not adjusted/);
   await page.clock.pauseAt(new Date(Date.parse(row.scheduled_start)-30000));
   await page.clock.fastForward(31000);
-  await eventually(async()=>assert.match(await page.locator('#status').innerText(),/0 upcoming; 0 recorded/));
+  await eventually(async()=>assert.match(await page.locator('#status').innerText(),/Schedule needs refreshing after a game start/));
+  await page.locator('#games summary').first().click();
   assert.match(await page.locator('#games').innerText(),/Archived recorded pregame estimate/);
   assert.match(await page.locator('#games').innerText(),/status unverified/);
   await page.unroute('**/api/schedule?*');
